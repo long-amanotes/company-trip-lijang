@@ -79,13 +79,7 @@ export default defineConfig({
       output: {
         entryFileNames: "assets/[name]-[hash].js",
         chunkFileNames: "assets/[name]-[hash].js",
-        assetFileNames: "assets/[name]-[hash].[ext]",
-        manualChunks: {
-          "vendor-react": ["react", "react-dom", "react-router"],
-          "vendor-refine": ["@refinedev/core", "@refinedev/react-router", "@refinedev/supabase"],
-          "vendor-ui": ["framer-motion", "lucide-react", "leaflet", "react-leaflet"],
-          "vendor-supabase": ["@supabase/supabase-js"]
-        }
+        assetFileNames: "assets/[name]-[hash].[ext]"
       },
       treeshake: {
         moduleSideEffects: true,
