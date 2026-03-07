@@ -1,0 +1,146 @@
+import type { AuthProvider } from "@refinedev/core";
+import { supabaseClient } from "@/utility/supabase-client";
+import type { AppIdentity, AppRole } from "@/types/app";
+
+const auth0Domain = import.meta.env.VITE_AUTH0_DOMAIN || "amanotes-sport.us.auth0.com";
+const auth0ClientId = import.meta.env.VITE_AUTH0_CLIENT_ID || "";
+const auth0Audience = import.meta.env.VITE_AUTH0_AUDIENCE || "";
+
+type ProfileRecord = {
+  email?: string;
+  display_name?: string | null;
+  avatar_url?: string | null;
+};
+
+type RoleRecord = {
+  role?: AppRole;
+};
+
+function buildAuth0AuthorizeUrl() {
+  const redirectUri = `${window.location.origin}/auth/callback`;
+  const params = new URLSearchParams({
+    response_type: "code",
+    client_id: auth0ClientId,
+    redirect_uri: redirectUri,
+    scope: "openid profile email",
+    connection: "google-oauth2"
+  });
+
+  if (auth0Audience) {
+    params.set("audience", auth0Audience);
+  }
+
+  return `https://${auth0Domain}/authorize?${params.toString()}`;
+}
+
+const authProvider: AuthProvider = {
+  login: async () => {
+    if (!auth0ClientId) {
+      return {
+        success: false,
+        error: {
+          name: "Auth0 client id missing",
+          message: "Set VITE_AUTH0_CLIENT_ID before login"
+        }
+      };
+    }
+
+    window.location.assign(buildAuth0AuthorizeUrl());
+
+    return {
+      success: true
+    };
+  },
+
+  logout: async () => {
+    await supabaseClient.auth.signOut();
+
+    const returnTo = encodeURIComponent(window.location.origin);
+    const clientId = encodeURIComponent(auth0ClientId);
+    window.location.assign(
+      `https://${auth0Domain}/v2/logout?client_id=${clientId}&returnTo=${returnTo}`
+    );
+
+    return {
+      success: true,
+      redirectTo: "/"
+    };
+  },
+
+  check: async () => {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+      return {
+        authenticated: false,
+        redirectTo: "/"
+      };
+    }
+
+    return {
+      authenticated: true
+    };
+  },
+
+  getPermissions: async () => {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const userId = sessionData.session?.user.id;
+
+    if (!userId) {
+      return null;
+    }
+
+    const { data } = await supabaseClient
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    return ((data as RoleRecord | null)?.role ?? "user") as AppRole;
+  },
+
+  getIdentity: async () => {
+    const { data, error } = await supabaseClient.auth.getUser();
+
+    if (error || !data.user) {
+      return null;
+    }
+
+    const { data: profileData } = await supabaseClient
+      .from("profiles")
+      .select("display_name, avatar_url, email")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    const { data: roleData } = await supabaseClient
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+
+    const profile = profileData as ProfileRecord | null;
+    const role = (roleData as RoleRecord | null)?.role ?? "user";
+
+    const identity: AppIdentity = {
+      id: data.user.id,
+      email: profile?.email ?? data.user.email ?? "",
+      displayName: profile?.display_name ?? null,
+      avatarUrl: profile?.avatar_url ?? null,
+      role
+    };
+
+    return identity;
+  },
+
+  onError: async (error) => {
+    if (error?.status === 401 || error?.statusCode === 401) {
+      return {
+        logout: true
+      };
+    }
+
+    return { error };
+  }
+};
+
+export default authProvider;
