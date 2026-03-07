@@ -1,0 +1,4 @@
+project_id = "qnailqrvbkivicocetzs"
+
+[functions.location-images]
+verify_jwt = false

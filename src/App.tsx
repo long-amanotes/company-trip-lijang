@@ -1,0 +1,99 @@
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { ThemeProvider } from "next-themes";
+import { AuthProvider } from "@/providers/auth-provider";
+import { useAuth } from "@/modules/auth/hooks/use-auth";
+import { useUserRole } from "@/hooks/useUserRole";
+import { AppLayout } from "@/components/AppLayout";
+import Index from "@/modules/dashboard/pages/index";
+import Flights from "@/modules/flights/pages/flights";
+import Schedule from "./pages/Schedule";
+import QnA from "./pages/QnA";
+import Info from "./pages/Info";
+import Login from "@/modules/auth/pages/login";
+import AuthCallback from "@/modules/auth/pages/auth-callback";
+import NotFound from "./pages/NotFound";
+import AdminFlights from "./pages/admin/AdminFlights";
+import AdminSchedule from "./pages/admin/AdminSchedule";
+import AdminContent from "./pages/admin/AdminContent";
+import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
+import AdminSeatLayouts from "./pages/admin/AdminSeatLayouts";
+import AdminQnA from "./pages/admin/AdminQnA";
+
+const queryClient = new QueryClient();
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-pulse text-muted-foreground">Loading...</div>
+      </div>
+    );
+  }
+  if (!user) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { isAdmin, isLoading } = useUserRole();
+  if (isLoading) {
+    return <div className="flex items-center justify-center py-20 text-muted-foreground">Checking permissions...</div>;
+  }
+  if (!isAdmin) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
+function AppRoutes() {
+  const location = useLocation();
+  return (
+    <Routes location={location} key={location.pathname}>
+      <Route path="/login" element={<Login />} />
+      <Route path="/auth/callback" element={<AuthCallback />} />
+      <Route
+        path="/*"
+        element={
+          <ProtectedRoute>
+            <AppLayout>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/flights" element={<Flights />} />
+                <Route path="/schedule" element={<Schedule />} />
+                <Route path="/qna" element={<QnA />} />
+                <Route path="/info" element={<Info />} />
+                <Route path="/admin/flights" element={<AdminRoute><AdminFlights /></AdminRoute>} />
+                <Route path="/admin/schedule" element={<AdminRoute><AdminSchedule /></AdminRoute>} />
+                <Route path="/admin/content" element={<AdminRoute><AdminContent /></AdminRoute>} />
+                <Route path="/admin/announcements" element={<AdminRoute><AdminAnnouncements /></AdminRoute>} />
+                <Route path="/admin/seat-layouts" element={<AdminRoute><AdminSeatLayouts /></AdminRoute>} />
+                <Route path="/admin/qna" element={<AdminRoute><AdminQnA /></AdminRoute>} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
+    </Routes>
+  );
+}
+
+const App = () => (
+  <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </ThemeProvider>
+);
+
+export default App;
