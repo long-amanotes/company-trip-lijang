@@ -1,6 +1,6 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Luggage, Heart, Compass, Globe } from "lucide-react";
-import { useContentBlocks } from "@/hooks/useSupabaseData";
+import { useContentBlocks } from "@/modules/info/hooks/use-content-blocks";
 import type { LucideIcon } from "lucide-react";
 
 const sectionMeta: Record<string, { icon: LucideIcon; title: string }> = {

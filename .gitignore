@@ -35,4 +35,5 @@ dist-ssr
 .cursor/
 .shared/
 .serena/
-.kiro
+.kiro/
+plans/

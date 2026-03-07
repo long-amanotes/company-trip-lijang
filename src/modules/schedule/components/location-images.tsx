@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useLocationImages, useScheduleItemImages } from "@/hooks/useSupabaseData";
+import { useLocationImages } from "@/modules/schedule/hooks/use-location-images";
+import { useScheduleItemImages } from "@/modules/schedule/hooks/use-schedule-images";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageOff } from "lucide-react";
 import { ImageLightbox } from "@/modules/schedule/components/image-lightbox";

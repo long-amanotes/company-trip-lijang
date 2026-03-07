@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFlights } from "@/hooks/useSupabaseData";
+import { useFlights } from "@/modules/flights/hooks/use-flights";
 import { useFlightsMutation } from "@/hooks/useAdminMutations";
 import { PageHeader } from "@/modules/admin/components/page-header";
 import { DataTable, Column } from "@/modules/admin/components/data-table";

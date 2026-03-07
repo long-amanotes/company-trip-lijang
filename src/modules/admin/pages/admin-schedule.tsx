@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
-import { useScheduleItems, useScheduleItemImages } from "@/hooks/useSupabaseData";
+import { useScheduleItems } from "@/modules/schedule/hooks/use-schedule-items";
+import { useScheduleItemImages } from "@/modules/schedule/hooks/use-schedule-images";
 import { useScheduleMutation, useScheduleImagesMutation } from "@/hooks/useAdminMutations";
 import { PageHeader } from "@/modules/admin/components/page-header";
 import { DataTable, Column } from "@/modules/admin/components/data-table";

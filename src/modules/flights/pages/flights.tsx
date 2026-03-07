@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFlights } from "@/hooks/useSupabaseData";
+import { useFlights } from "@/modules/flights/hooks/use-flights";
 import { FlightCard } from "@/modules/flights/components/flight-card";
 import { FlightMap } from "@/modules/flights/components/flight-map";
 import { FlightDetailPanel } from "@/modules/flights/components/flight-detail-panel";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useContentBlocks } from "@/hooks/useSupabaseData";
+import { useContentBlocks } from "@/modules/info/hooks/use-content-blocks";
 import { useContentMutation } from "@/hooks/useAdminMutations";
 import { PageHeader } from "@/modules/admin/components/page-header";
 import { DataTable, Column } from "@/modules/admin/components/data-table";

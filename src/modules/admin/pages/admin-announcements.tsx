@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAnnouncements } from "@/hooks/useSupabaseData";
+import { useAnnouncements } from "@/modules/dashboard/hooks/use-announcements";
 import { useAnnouncementsMutation } from "@/hooks/useAdminMutations";
 import { PageHeader } from "@/modules/admin/components/page-header";
 import { DataTable, Column } from "@/modules/admin/components/data-table";

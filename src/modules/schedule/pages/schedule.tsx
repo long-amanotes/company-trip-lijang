@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useScheduleItems, useScheduleItemImages } from "@/hooks/useSupabaseData";
+import { useScheduleItems } from "@/modules/schedule/hooks/use-schedule-items";
+import { useScheduleItemImages } from "@/modules/schedule/hooks/use-schedule-images";
 import { Clock, MapPin, Sun, Sunset, Moon, ArrowRight, ChevronDown, ChevronUp, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";

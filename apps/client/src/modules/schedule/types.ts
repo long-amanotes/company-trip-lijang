@@ -1,3 +1,3 @@
-import type { Tables } from "@/integrations/supabase/types";
+import type { Tables } from "@shared/types";
 
 export type ScheduleRow = Tables<"schedule_items">;

@@ -1,5 +1,6 @@
 import { CountdownTimer } from "@/modules/dashboard/components/countdown-timer";
-import { useFlights, useAnnouncements } from "@/hooks/useSupabaseData";
+import { useFlights } from "@/modules/flights/hooks/use-flights";
+import { useAnnouncements } from "@/modules/dashboard/hooks/use-announcements";
 import { Plane, Calendar, MapPin, Megaphone, Users, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
