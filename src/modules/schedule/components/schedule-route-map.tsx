@@ -4,9 +4,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useTheme } from "next-themes";
 import { getLocationCoords } from "@/data/scheduleLocations";
-import type { Tables } from "@/integrations/supabase/types";
-
-type ScheduleRow = Tables<"schedule_items">;
+import type { ScheduleRow } from "@/modules/schedule/types";
 
 const LIGHT_TILES = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
 const DARK_TILES = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";

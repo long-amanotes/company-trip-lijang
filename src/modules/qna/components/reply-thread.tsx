@@ -72,7 +72,6 @@ function ReplyItem({ reply, questionId, depth }: { reply: QaReply; questionId: s
 export function ReplyThread({ questionId }: { questionId: string }) {
   const { data: replies = [] } = useReplies(questionId);
 
-  // Build tree: top-level replies + children
   const topLevel = replies.filter((r) => !r.parent_reply_id);
   const children = (parentId: string) => replies.filter((r) => r.parent_reply_id === parentId);
 

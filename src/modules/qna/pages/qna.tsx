@@ -1,10 +1,10 @@
 import { useState, useMemo } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { QuestionForm } from "@/components/qna/QuestionForm";
-import { QuestionCard } from "@/components/qna/QuestionCard";
-import { PollCard } from "@/components/qna/PollCard";
-import { PollForm } from "@/components/qna/PollForm";
+import { QuestionForm } from "@/modules/qna/components/question-form";
+import { QuestionCard } from "@/modules/qna/components/question-card";
+import { PollCard } from "@/modules/qna/components/poll-card";
+import { PollForm } from "@/modules/qna/components/poll-form";
 import { useQuestions, usePolls, useQnARealtime } from "@/hooks/useQnA";
 import { useUserRole } from "@/hooks/useUserRole";
 

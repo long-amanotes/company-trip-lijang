@@ -4,11 +4,9 @@ import { Clock, MapPin, Sun, Sunset, Moon, ArrowRight, ChevronDown, ChevronUp, I
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { ScheduleRouteMap } from "@/components/ScheduleRouteMap";
-import { LocationImages } from "@/components/LocationImages";
-import type { Tables } from "@/integrations/supabase/types";
-
-type ScheduleRow = Tables<"schedule_items">;
+import { ScheduleRouteMap } from "@/modules/schedule/components/schedule-route-map";
+import { LocationImages } from "@/modules/schedule/components/location-images";
+import type { ScheduleRow } from "@/modules/schedule/types";
 
 const periodIcons: Record<string, typeof Sun> = { morning: Sun, afternoon: Sunset, evening: Moon };
 const periodLabels: Record<string, string> = { morning: "Morning", afternoon: "Afternoon", evening: "Evening" };

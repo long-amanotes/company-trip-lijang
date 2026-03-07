@@ -3,8 +3,8 @@ import { Pin, Trash2, MessageCircle, Shield, ChevronDown, ChevronUp, Reply } fro
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { LikeChips } from "./LikeChips";
-import { ReplyThread } from "./ReplyThread";
+import { LikeChips } from "@/modules/qna/components/like-chips";
+import { ReplyThread } from "@/modules/qna/components/reply-thread";
 import { useQuestionMutations, useReplyMutations, useUserIsAdmin, type QaQuestion } from "@/hooks/useQnA";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { useUserRole } from "@/hooks/useUserRole";

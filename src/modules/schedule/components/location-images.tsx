@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocationImages, useScheduleItemImages } from "@/hooks/useSupabaseData";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageOff } from "lucide-react";
-import { ImageLightbox } from "@/components/ImageLightbox";
+import { ImageLightbox } from "@/modules/schedule/components/image-lightbox";
 
 interface Props {
   location: string | null;
