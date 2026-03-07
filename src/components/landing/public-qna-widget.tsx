@@ -1,6 +1,6 @@
 import { MessageSquare, ThumbsUp } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useCreate, useList } from "@refinedev/core";
+import { useCreate } from "@refinedev/core";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,8 +8,6 @@ import { supabaseClient } from "@/utility/supabase-client";
 import type { Database } from "@/types/database";
 
 type QAQuestion = Database["public"]["Tables"]["qa_questions"]["Row"];
-type QAReply = Database["public"]["Tables"]["qa_replies"]["Row"];
-
 interface QAWithCounts extends QAQuestion {
   like_count: number;
   reply_count: number;
@@ -65,8 +63,7 @@ export function PublicQnAWidget() {
               `
               content,
               author_id,
-              profiles!qa_replies_author_id_fkey(display_name),
-              user_roles!inner(role)
+              profiles!qa_replies_author_id_fkey(display_name)
             `
             )
             .eq("question_id", q.id)
@@ -78,7 +75,7 @@ export function PublicQnAWidget() {
             latestReply = {
               content: reply.content,
               author_name: reply.profiles?.display_name || null,
-              is_admin: reply.user_roles?.role === "admin"
+              is_admin: false
             };
           }
 
