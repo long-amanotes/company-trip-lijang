@@ -6,8 +6,18 @@ import { supabaseClient } from "@/utility/supabase-client";
 import type { Database } from "@/types/database";
 
 type Announcement = Database["public"]["Tables"]["announcements"]["Row"];
+type AnnouncementSeverity = Announcement["severity"];
 
-const severityConfig = {
+const severityConfig: Record<
+  AnnouncementSeverity,
+  {
+    icon: typeof AlertCircle;
+    label: string;
+    color: string;
+    bgColor: string;
+    borderColor: string;
+  }
+> = {
   critical: {
     icon: AlertCircle,
     label: "Urgent",
@@ -50,10 +60,11 @@ export function AnnouncementsWidget() {
 
       if (error) throw error;
 
-      const sortedData = (data || []).sort((a, b) => {
-        const severityOrder = { critical: 1, warning: 2, info: 3 };
-        const aOrder = severityOrder[a.severity as keyof typeof severityOrder];
-        const bOrder = severityOrder[b.severity as keyof typeof severityOrder];
+      const severityOrder: Record<AnnouncementSeverity, number> = { critical: 1, warning: 2, info: 3 };
+      const typedData = (data ?? []) as Announcement[];
+      const sortedData = typedData.sort((a, b) => {
+        const aOrder = severityOrder[a.severity];
+        const bOrder = severityOrder[b.severity];
         return aOrder - bOrder;
       });
 
@@ -74,7 +85,7 @@ export function AnnouncementsWidget() {
 
       <div className="flex flex-col gap-8">
         {announcements.map((announcement) => {
-          const config = severityConfig[announcement.severity as keyof typeof severityConfig];
+          const config = severityConfig[announcement.severity];
           const Icon = config.icon;
 
           return (

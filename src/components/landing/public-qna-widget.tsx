@@ -25,7 +25,8 @@ export function PublicQnAWidget() {
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [qaData, setQaData] = useState<QAWithCounts[]>([]);
 
-  const { mutate: createQuestion, isPending } = useCreate();
+  const { mutate: createQuestion, mutation } = useCreate();
+  const isSubmitting = mutation.isPending;
 
   useEffect(() => {
     fetchQAData();
@@ -218,10 +219,10 @@ export function PublicQnAWidget() {
           </label>
           <Button
             onClick={handleSubmit}
-            disabled={isPending || !question.trim()}
+            disabled={isSubmitting || !question.trim()}
             className="bg-primary text-white text-xs font-bold py-2 px-5 rounded-lg hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"
           >
-            {isPending ? "Sending..." : "Send"}
+            {isSubmitting ? "Sending..." : "Send"}
           </Button>
         </div>
       </div>
