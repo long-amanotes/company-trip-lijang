@@ -3,7 +3,9 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type"
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400"
 };
 
 type Auth0TokenPayload = {
@@ -13,6 +15,8 @@ type Auth0TokenPayload = {
   expires_in: number;
   token_type: string;
 };
+
+type VerifyOtpType = "signup" | "invite" | "magiclink" | "recovery" | "email_change" | "email";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -79,80 +83,136 @@ serve(async (req) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!supabaseUrl || !serviceRoleKey) {
-      return new Response(JSON.stringify({ error: "SUPABASE_URL or SERVICE_ROLE key missing" }), {
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!supabaseUrl || !serviceRoleKey || !anonKey) {
+      return new Response(
+        JSON.stringify({ error: "SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / SUPABASE_ANON_KEY are required" }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        }
+      );
+    }
+
+    const admin = createClient(supabaseUrl, serviceRoleKey);
+    const authClient = createClient(supabaseUrl, anonKey);
+
+    const email = userInfo?.email;
+    if (!email) {
+      return new Response(JSON.stringify({ error: "Auth0 user info does not contain email." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
+
+    const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({
+      type: "magiclink",
+      email,
+      options: {
+        redirectTo: Deno.env.get("APP_BASE_URL") ?? redirect_uri
+      }
+    });
+
+    if (linkError) {
+      return new Response(JSON.stringify({ error: linkError.message }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
     }
 
-    const admin = createClient(supabaseUrl, serviceRoleKey);
+    const userId = linkData.user?.id;
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Unable to resolve Supabase user from Auth0 profile." }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
 
-    const email = userInfo?.email;
-    if (email) {
-      const { data: existingProfile } = await admin
-        .from("profiles")
-        .select("id")
-        .eq("email", email)
-        .maybeSingle();
+    const { error: updateUserError } = await admin.auth.admin.updateUserById(userId, {
+      email_confirm: true,
+      user_metadata: {
+        full_name: userInfo?.name,
+        avatar_url: userInfo?.picture,
+        auth0_sub: userInfo?.sub
+      }
+    });
+    if (updateUserError) {
+      return new Response(JSON.stringify({ error: updateUserError.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
 
-      let userId = existingProfile?.id as string | undefined;
+    const { error: profileError } = await admin.from("profiles").upsert(
+      {
+        id: userId,
+        auth0_id: userInfo?.sub ?? null,
+        email,
+        display_name: userInfo?.name ?? null,
+        avatar_url: userInfo?.picture ?? null
+      },
+      { onConflict: "id" }
+    );
+    if (profileError) {
+      return new Response(JSON.stringify({ error: profileError.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
 
-      if (!userId) {
-        const { data: created, error: createError } = await admin.auth.admin.createUser({
-          email,
-          email_confirm: true,
-          user_metadata: {
-            full_name: userInfo?.name,
-            avatar_url: userInfo?.picture,
-            auth0_sub: userInfo?.sub
-          }
-        });
+    const { error: roleError } = await admin.from("user_roles").upsert(
+      {
+        user_id: userId,
+        role: "user"
+      },
+      { onConflict: "user_id" }
+    );
+    if (roleError) {
+      return new Response(JSON.stringify({ error: roleError.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
 
-        if (createError) {
-          return new Response(JSON.stringify({ error: createError.message }), {
-            status: 500,
-            headers: { ...corsHeaders, "Content-Type": "application/json" }
-          });
+    const tokenHash = linkData.properties?.hashed_token;
+    const verificationType = linkData.properties?.verification_type as VerifyOtpType | undefined;
+    if (!tokenHash || !verificationType) {
+      return new Response(JSON.stringify({ error: "Supabase magic link did not return token metadata." }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
+
+    const { data: verifyData, error: verifyError } = await authClient.auth.verifyOtp({
+      token_hash: tokenHash,
+      type: verificationType
+    });
+
+    if (verifyError || !verifyData.session) {
+      return new Response(
+        JSON.stringify({
+          error: verifyError?.message ?? "Could not mint Supabase session from Auth0 identity."
+        }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
         }
-
-        userId = created.user.id;
-      }
-
-      if (userId) {
-        await admin.from("profiles").upsert(
-          {
-            id: userId,
-            auth0_id: userInfo?.sub ?? null,
-            email,
-            display_name: userInfo?.name ?? null,
-            avatar_url: userInfo?.picture ?? null
-          },
-          { onConflict: "id" }
-        );
-
-        await admin.from("user_roles").upsert(
-          {
-            user_id: userId,
-            role: "user"
-          },
-          { onConflict: "user_id" }
-        );
-      }
+      );
     }
 
     return new Response(
       JSON.stringify({
-        error:
-          "Auth0 code exchange completed, but Supabase session minting must be finalized for your Auth0 tenant. See docs/implementation/auth0-session-bridge.md.",
-        auth0_tokens: {
-          access_token: tokenPayload.access_token,
-          id_token: tokenPayload.id_token,
-          expires_in: tokenPayload.expires_in
-        }
+        session: {
+          access_token: verifyData.session.access_token,
+          refresh_token: verifyData.session.refresh_token,
+          token_type: verifyData.session.token_type,
+          expires_in: verifyData.session.expires_in,
+          expires_at: verifyData.session.expires_at
+        },
+        user: verifyData.user
       }),
       {
-        status: 501,
+        status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" }
       }
     );

@@ -1,18 +1,19 @@
 # Auth0 -> Supabase Session Bridge (Implementation Note)
 
-Current scaffold already exchanges Auth0 authorization code and synchronizes profile/role records.
+The `auth0-callback` edge function now completes the full bridge flow:
 
-## Remaining work
+1. Exchange Auth0 authorization code for Auth0 tokens.
+2. Resolve Auth0 user profile from `/userinfo`.
+3. Ensure Supabase auth user exists via `auth.admin.generateLink({ type: "magiclink" })`.
+4. Sync `profiles` + `user_roles`.
+5. Mint a Supabase session via `auth.verifyOtp({ token_hash, type })`.
+6. Return `{ session: { access_token, refresh_token, ... } }` to frontend callback page.
 
-`supabase/functions/auth0-callback/index.ts` currently returns `501` after token exchange because session minting strategy depends on the tenant-level identity settings.
+## Required function secrets
 
-## Recommended completion path
+- `AUTH0_DOMAIN`
+- `AUTH0_CLIENT_ID`
+- `AUTH0_CLIENT_SECRET`
+- `APP_BASE_URL` (used as redirect fallback during link generation)
 
-1. Configure Supabase External OAuth / OIDC to trust Auth0 issuer.
-2. Use supported server-side method to convert Auth0 identity token to Supabase session.
-3. Return `{ access_token, refresh_token }` in callback payload.
-4. Keep current profile/role upsert as idempotent post-processing.
-
-## Why this is separated
-
-The bridge mechanics vary by Auth0 and Supabase tenant setup, while the project scaffold should remain environment-agnostic and safe to commit.
+`SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are also required by the function runtime.
