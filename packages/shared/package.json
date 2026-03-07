@@ -1,0 +1,24 @@
+{
+  "name": "@amanotes/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./supabase": "./src/supabase/supabase.ts",
+    "./types": "./src/types/index.ts",
+    "./ui/*": "./src/ui/*.tsx",
+    "./utils": "./src/utils/index.ts",
+    "./lib/utils": "./src/lib/utils.ts"
+  },
+  "peerDependencies": {
+    "@radix-ui/react-slot": "*",
+    "@supabase/supabase-js": "*",
+    "class-variance-authority": "*",
+    "clsx": "*",
+    "lucide-react": "*",
+    "react": "*",
+    "react-dom": "*",
+    "tailwind-merge": "*"
+  }
+}
