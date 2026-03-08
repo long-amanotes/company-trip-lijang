@@ -18,6 +18,46 @@ cp .env.example .env
 pnpm dev
 ```
 
+## Auth0 + Supabase Setup
+
+This app uses an Auth0-to-Supabase bridge instead of Supabase native Google OAuth.
+
+Required frontend env in `.env`:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+- `VITE_AUTH0_DOMAIN`
+- `VITE_AUTH0_CLIENT_ID`
+
+Required Edge Function secrets:
+
+- `AUTH0_DOMAIN`
+- `AUTH0_CLIENT_ID`
+- `AUTH0_CLIENT_SECRET`
+- `APP_BASE_URL`
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+Auth0 must be configured as a `Regular Web Application` with these URLs:
+
+- Callback: `https://trip-lijang.vercel.app/auth/callback`, `http://127.0.0.1:3000/auth/callback`, `http://localhost:3000/auth/callback`
+- Logout: `https://trip-lijang.vercel.app`, `http://127.0.0.1:3000`, `http://localhost:3000`
+- Web Origins: `https://trip-lijang.vercel.app`, `http://127.0.0.1:3000`, `http://localhost:3000`
+
+Supabase Auth should use:
+
+- Site URL: `https://trip-lijang.vercel.app` in production
+- Additional Redirect URLs: include the three callback URLs above
+
+Deploy the bridge after updating secrets:
+
+```bash
+supabase functions deploy auth0-callback --no-verify-jwt
+```
+
+If login fails, inspect the JSON body from `POST /functions/v1/auth0-callback`. The function now returns `stage`, `hint`, and `details` fields to pinpoint Auth0 credential mismatches, callback URL problems, or Supabase redirect configuration errors.
+
 ## Scripts
 
 ```bash

@@ -17,6 +17,74 @@ type Auth0TokenPayload = {
 };
 
 type VerifyOtpType = "signup" | "invite" | "magiclink" | "recovery" | "email_change" | "email";
+type DebugDetails = Record<string, string | number | boolean | null>;
+
+function jsonResponse(payload: Record<string, unknown>, status: number) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" }
+  });
+}
+
+function errorResponse(
+  status: number,
+  stage: string,
+  error: string,
+  options?: {
+    hint?: string;
+    details?: DebugDetails;
+    cause?: unknown;
+  }
+) {
+  const payload: Record<string, unknown> = { error, stage };
+
+  if (options?.hint) {
+    payload.hint = options.hint;
+  }
+
+  if (options?.details) {
+    payload.details = options.details;
+  }
+
+  console.error("[auth0-callback]", {
+    stage,
+    error,
+    hint: options?.hint,
+    details: options?.details,
+    cause: options?.cause instanceof Error ? options.cause.message : options?.cause
+  });
+
+  return jsonResponse(payload, status);
+}
+
+function parseJsonRecord(value: string) {
+  try {
+    const parsed = JSON.parse(value);
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+function getStringField(record: Record<string, unknown> | null, key: string) {
+  const value = record?.[key];
+  return typeof value === "string" ? value : null;
+}
+
+function buildAuth0TokenHint(payload: Record<string, unknown> | null, redirectUri: string) {
+  const errorCode = getStringField(payload, "error")?.toLowerCase() ?? "";
+  const description = getStringField(payload, "error_description")?.toLowerCase() ?? "";
+
+  if (errorCode === "access_denied" || description.includes("unauthorized")) {
+    return "Verify the Auth0 application is a Regular Web Application and rotate AUTH0_CLIENT_SECRET in Supabase function secrets.";
+  }
+
+  if (errorCode === "invalid_grant" || description.includes("redirect_uri")) {
+    return `Verify "${redirectUri}" is listed exactly in Auth0 Allowed Callback URLs.`;
+  }
+
+  return "Check the Auth0 application credentials, app type, and Allowed Callback URLs.";
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -24,27 +92,45 @@ serve(async (req) => {
   }
 
   try {
-    const { code, redirect_uri } = await req.json();
+    const { code, redirect_uri, client_id } = await req.json();
 
     if (!code || !redirect_uri) {
-      return new Response(JSON.stringify({ error: "Missing code or redirect_uri" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      return errorResponse(400, "request-validation", "Missing code or redirect_uri", {
+        hint: "Auth0 must redirect back to /auth/callback with an authorization code.",
+        details: {
+          has_code: Boolean(code),
+          has_redirect_uri: Boolean(redirect_uri)
+        }
       });
     }
 
     const auth0Domain = Deno.env.get("AUTH0_DOMAIN") ?? "amanotes-sport.us.auth0.com";
     const auth0ClientId = Deno.env.get("AUTH0_CLIENT_ID");
     const auth0ClientSecret = Deno.env.get("AUTH0_CLIENT_SECRET");
+    const appBaseUrl = Deno.env.get("APP_BASE_URL");
 
     if (!auth0ClientId || !auth0ClientSecret) {
-      return new Response(
-        JSON.stringify({
-          error: "AUTH0_CLIENT_ID/AUTH0_CLIENT_SECRET are required in function secrets"
-        }),
+      return errorResponse(
+        500,
+        "function-secrets",
+        "AUTH0_CLIENT_ID/AUTH0_CLIENT_SECRET are required in function secrets",
         {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" }
+          hint: "Set the Auth0 application credentials in Supabase Edge Function secrets before deploying.",
+          details: {
+            has_auth0_client_id: Boolean(auth0ClientId),
+            has_auth0_client_secret: Boolean(auth0ClientSecret)
+          }
+        }
+      );
+    }
+
+    if (client_id && client_id !== auth0ClientId) {
+      return errorResponse(
+        400,
+        "auth0-client-id",
+        `Auth0 client_id mismatch. Frontend uses "${client_id}" but function secret AUTH0_CLIENT_ID is "${auth0ClientId}".`,
+        {
+          hint: "VITE_AUTH0_CLIENT_ID in the frontend must match AUTH0_CLIENT_ID in Supabase function secrets."
         }
       );
     }
@@ -64,10 +150,16 @@ serve(async (req) => {
     });
 
     if (!tokenRes.ok) {
-      const err = await tokenRes.text();
-      return new Response(JSON.stringify({ error: `Auth0 token exchange failed: ${err}` }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      const errorText = await tokenRes.text();
+      const errorPayload = parseJsonRecord(errorText);
+
+      return errorResponse(400, "auth0-token-exchange", `Auth0 token exchange failed: ${errorText}`, {
+        hint: buildAuth0TokenHint(errorPayload, redirect_uri),
+        details: {
+          auth0_domain: auth0Domain,
+          redirect_uri,
+          app_base_url: appBaseUrl ?? null
+        }
       });
     }
 
@@ -79,17 +171,33 @@ serve(async (req) => {
       }
     });
 
-    const userInfo = userInfoRes.ok ? await userInfoRes.json() : null;
+    if (!userInfoRes.ok) {
+      const userInfoError = await userInfoRes.text();
+      return errorResponse(400, "auth0-userinfo", `Auth0 user profile lookup failed: ${userInfoError}`, {
+        hint: "Ensure the Auth0 flow requests openid profile email scopes and the social connection returns a usable profile.",
+        details: {
+          auth0_domain: auth0Domain
+        }
+      });
+    }
+
+    const userInfo = await userInfoRes.json();
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     if (!supabaseUrl || !serviceRoleKey || !anonKey) {
-      return new Response(
-        JSON.stringify({ error: "SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / SUPABASE_ANON_KEY are required" }),
+      return errorResponse(
+        500,
+        "function-secrets",
+        "SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / SUPABASE_ANON_KEY are required",
         {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" }
+          hint: "Set the Supabase project URL, anon key, and service role key in function secrets.",
+          details: {
+            has_supabase_url: Boolean(supabaseUrl),
+            has_service_role_key: Boolean(serviceRoleKey),
+            has_supabase_anon_key: Boolean(anonKey)
+          }
         }
       );
     }
@@ -99,32 +207,40 @@ serve(async (req) => {
 
     const email = userInfo?.email;
     if (!email) {
-      return new Response(JSON.stringify({ error: "Auth0 user info does not contain email." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      return errorResponse(400, "auth0-userinfo", "Auth0 user info does not contain email.", {
+        hint: "Keep the openid profile email scopes and verify the Google/Auth0 connection returns an email address.",
+        details: {
+          auth0_sub: typeof userInfo?.sub === "string" ? userInfo.sub : null
+        }
       });
     }
 
+    const redirectTo = appBaseUrl ?? redirect_uri;
     const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({
       type: "magiclink",
       email,
       options: {
-        redirectTo: Deno.env.get("APP_BASE_URL") ?? redirect_uri
+        redirectTo
       }
     });
 
     if (linkError) {
-      return new Response(JSON.stringify({ error: linkError.message }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      return errorResponse(500, "supabase-generate-link", linkError.message, {
+        hint: "Set Supabase Auth Site URL and Additional Redirect URLs so the redirect target is allowed.",
+        details: {
+          redirect_to: redirectTo
+        },
+        cause: linkError
       });
     }
 
     const userId = linkData.user?.id;
     if (!userId) {
-      return new Response(JSON.stringify({ error: "Unable to resolve Supabase user from Auth0 profile." }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      return errorResponse(500, "supabase-generate-link", "Unable to resolve Supabase user from Auth0 profile.", {
+        hint: "Supabase generateLink should create or return a user for the Auth0 email.",
+        details: {
+          email
+        }
       });
     }
 
@@ -137,9 +253,9 @@ serve(async (req) => {
       }
     });
     if (updateUserError) {
-      return new Response(JSON.stringify({ error: updateUserError.message }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      return errorResponse(500, "supabase-update-user", updateUserError.message, {
+        hint: "Check Supabase auth admin permissions and the user metadata payload.",
+        cause: updateUserError
       });
     }
 
@@ -154,9 +270,9 @@ serve(async (req) => {
       { onConflict: "id" }
     );
     if (profileError) {
-      return new Response(JSON.stringify({ error: profileError.message }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      return errorResponse(500, "profile-sync", profileError.message, {
+        hint: "Verify the profiles table exists, migrations are applied, and the service role can upsert records.",
+        cause: profileError
       });
     }
 
@@ -168,18 +284,17 @@ serve(async (req) => {
       { onConflict: "user_id" }
     );
     if (roleError) {
-      return new Response(JSON.stringify({ error: roleError.message }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      return errorResponse(500, "role-sync", roleError.message, {
+        hint: "Verify the user_roles table exists, migrations are applied, and the service role can upsert records.",
+        cause: roleError
       });
     }
 
     const tokenHash = linkData.properties?.hashed_token;
     const verificationType = linkData.properties?.verification_type as VerifyOtpType | undefined;
     if (!tokenHash || !verificationType) {
-      return new Response(JSON.stringify({ error: "Supabase magic link did not return token metadata." }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      return errorResponse(500, "supabase-generate-link", "Supabase magic link did not return token metadata.", {
+        hint: "generateLink must return hashed_token and verification_type for verifyOtp to mint a session."
       });
     }
 
@@ -189,19 +304,19 @@ serve(async (req) => {
     });
 
     if (verifyError || !verifyData.session) {
-      return new Response(
-        JSON.stringify({
-          error: verifyError?.message ?? "Could not mint Supabase session from Auth0 identity."
-        }),
+      return errorResponse(
+        500,
+        "supabase-verify-otp",
+        verifyError?.message ?? "Could not mint Supabase session from Auth0 identity.",
         {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" }
+          hint: "Check SUPABASE_ANON_KEY, Auth URL configuration, and the generated token metadata.",
+          cause: verifyError
         }
       );
     }
 
-    return new Response(
-      JSON.stringify({
+    return jsonResponse(
+      {
         session: {
           access_token: verifyData.session.access_token,
           refresh_token: verifyData.session.refresh_token,
@@ -210,20 +325,17 @@ serve(async (req) => {
           expires_at: verifyData.session.expires_at
         },
         user: verifyData.user
-      }),
-      {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
-      }
+      },
+      200
     );
   } catch (error) {
-    return new Response(
-      JSON.stringify({
-        error: error instanceof Error ? error.message : "Unexpected auth0-callback error"
-      }),
+    return errorResponse(
+      500,
+      "unexpected",
+      error instanceof Error ? error.message : "Unexpected auth0-callback error",
       {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
+        hint: "Check the function logs in Supabase for the full unexpected error context.",
+        cause: error
       }
     );
   }

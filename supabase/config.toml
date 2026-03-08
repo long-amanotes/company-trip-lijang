@@ -38,6 +38,9 @@ file_size_limit = "5GB"
 enabled = true
 site_url = "http://127.0.0.1:3000"
 additional_redirect_urls = [
+  "https://trip-lijang.vercel.app",
+  "https://trip-lijang.vercel.app/auth/callback",
+  "http://localhost:3000",
   "http://127.0.0.1:3000/auth/callback",
   "http://localhost:3000/auth/callback"
 ]
