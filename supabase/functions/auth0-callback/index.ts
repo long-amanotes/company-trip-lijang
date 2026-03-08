@@ -317,35 +317,59 @@ serve(async (req) => {
       });
     }
 
-    const { error: profileError } = await admin.from("profiles").upsert(
-      {
+    // New user: insert full profile. Existing user (same email/id): only sync name and avatar from Auth0.
+    const { data: existingProfile } = await admin
+      .from("profiles")
+      .select("id")
+      .eq("id", userId)
+      .maybeSingle();
+    if (existingProfile) {
+      const { error: profileError } = await admin
+        .from("profiles")
+        .update({
+          display_name: userInfo?.name ?? null,
+          avatar_url: userInfo?.picture ?? null
+        })
+        .eq("id", userId);
+      if (profileError) {
+        return errorResponse(500, "profile-sync", profileError.message, {
+          hint: "Verify the profiles table exists and the service role can update records.",
+          cause: profileError
+        });
+      }
+    } else {
+      const { error: profileError } = await admin.from("profiles").insert({
         id: userId,
         auth0_id: userInfo?.sub ?? null,
         email,
         display_name: userInfo?.name ?? null,
         avatar_url: userInfo?.picture ?? null
-      },
-      { onConflict: "id" }
-    );
-    if (profileError) {
-      return errorResponse(500, "profile-sync", profileError.message, {
-        hint: "Verify the profiles table exists, migrations are applied, and the service role can upsert records.",
-        cause: profileError
       });
+      if (profileError) {
+        return errorResponse(500, "profile-sync", profileError.message, {
+          hint: "Verify the profiles table exists, migrations are applied, and the service role can insert records.",
+          cause: profileError
+        });
+      }
     }
 
-    const { error: roleError } = await admin.from("user_roles").upsert(
-      {
+    // Only insert role for new users; never overwrite existing role (preserves admin).
+    const { data: existingRole } = await admin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!existingRole) {
+      const { error: roleError } = await admin.from("user_roles").insert({
         user_id: userId,
         role: "user"
-      },
-      { onConflict: "user_id" }
-    );
-    if (roleError) {
-      return errorResponse(500, "role-sync", roleError.message, {
-        hint: "Verify the user_roles table exists, migrations are applied, and the service role can upsert records.",
-        cause: roleError
       });
+      if (roleError) {
+        return errorResponse(500, "role-sync", roleError.message, {
+          hint: "Verify the user_roles table exists, migrations are applied, and the service role can insert records.",
+          cause: roleError
+        });
+      }
     }
 
     return jsonResponse(
