@@ -28,20 +28,21 @@ import {
   type QnaReplyNode,
   type QnaPollItem,
 } from "@/modules/qna/hooks/useQnaFeed";
-import { ANONYMOUS_AVATAR_URL } from "@/lib/avatars";
+import { getAnonymousAvatarUrl } from "@/lib/avatars";
 import type { AppIdentity } from "@/types/app";
 import { Link } from "react-router";
 
 // ─── Anonymous Avatar ─────────────────────────────────────────────────────────
 
-function AnonAvatar({ size = "md" }: { size?: "sm" | "md" }) {
+function AnonAvatar({ size = "md", id }: { size?: "sm" | "md"; id?: string }) {
   const dim = size === "sm" ? "h-8 w-8" : "h-10 w-10";
   const [imgFailed, setImgFailed] = useState(false);
+  const avatarUrl = getAnonymousAvatarUrl(id);
 
   if (!imgFailed) {
     return (
       <img
-        src={ANONYMOUS_AVATAR_URL}
+        src={avatarUrl}
         alt="Anonymous"
         aria-label="Anonymous"
         className={cn("shrink-0 rounded-full object-cover ring-1 ring-white/10 shadow-inner", dim)}
@@ -94,8 +95,8 @@ function ReplyComposer({
           className="h-8 w-8 shrink-0 text-xs"
         />
       ) : (
-        <AnonAvatar size="sm" />
-      )}
+<AnonAvatar size="sm" />
+        )}
       <div className="min-w-0 flex-1 rounded-[1.25rem] border border-white/10 bg-white/[0.03] px-4 py-3">
         <Textarea
           autoFocus
@@ -172,7 +173,7 @@ function ReplyItem({
             />
           </Link>
         ) : (
-          <AnonAvatar size="sm" />
+          <AnonAvatar size="sm" id={reply.id} />
         )}
         {(reply.children.length > 0 || replyingTo) && (
           <div className="mt-1.5 w-px flex-1 bg-white/10" />
@@ -315,7 +316,7 @@ function QuestionThreadItem({
               />
             </Link>
           ) : (
-            <AnonAvatar size="md" />
+            <AnonAvatar size="md" id={question.id} />
           )}
           {(repliesOpen || replyComposerOpen) && (
             <div className="mt-2 w-px flex-1 bg-white/10" />

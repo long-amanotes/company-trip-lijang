@@ -1,6 +1,14 @@
+const DICEBEAR_BASE = "https://api.dicebear.com/9.x/adventurer/svg";
+
 /**
- * Pool avatar URL for anonymous Q&A (same as TripAdmin in seed).
- * Used on Q&A page and public landing widget.
+ * Returns a deterministic avatar URL for anonymous Q&A.
+ * DiceBear uses any string as seed → mỗi id khác nhau = avatar khác nhau (không giới hạn số lượng).
+ * Same id always gets the same avatar. Without id uses default seed.
  */
-export const ANONYMOUS_AVATAR_URL =
-  "https://api.dicebear.com/9.x/adventurer/svg?seed=TripAdmin";
+export function getAnonymousAvatarUrl(id?: string): string {
+  const seed = id ?? "Anonymous";
+  return `${DICEBEAR_BASE}?seed=${encodeURIComponent(seed)}`;
+}
+
+/** Default avatar URL when no id (e.g. composer). */
+export const ANONYMOUS_AVATAR_URL = `${DICEBEAR_BASE}?seed=TripAdmin`;

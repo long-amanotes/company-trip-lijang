@@ -6,7 +6,7 @@ import { trackQnaViewed, trackQuestionCreated } from "@/analytics/analytics-serv
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ANONYMOUS_AVATAR_URL } from "@/lib/avatars";
+import { getAnonymousAvatarUrl } from "@/lib/avatars";
 import { supabaseClient } from "@/utility/supabase-client";
 import type { Database } from "@/types/database";
 
@@ -100,7 +100,7 @@ export function PublicQnAWidget() {
 
           const isAnonymous = q.is_anonymous || !q.author_id;
           const authorAvatarUrl = isAnonymous
-            ? ANONYMOUS_AVATAR_URL
+            ? getAnonymousAvatarUrl(q.id)
             : (q.profiles?.avatar_url ?? null);
 
           return {
@@ -243,7 +243,7 @@ export function PublicQnAWidget() {
       <div className="mt-2 flex flex-col gap-3 pt-4 border-t border-white/10">
         <div className="flex items-start gap-3">
           <UserAvatar
-            avatarUrl={ANONYMOUS_AVATAR_URL}
+            avatarUrl={getAnonymousAvatarUrl("composer")}
             name="Anonymous"
             className="h-9 w-9 shrink-0 text-xs"
           />
