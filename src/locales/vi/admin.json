@@ -52,5 +52,6 @@
   },
   "empty": "Không có mục",
   "loading": "Đang tải...",
-  "searchPlaceholder": "Tìm kiếm"
+  "searchPlaceholder": "Tìm kiếm",
+  "backToDashboard": "Về trang chủ"
 }

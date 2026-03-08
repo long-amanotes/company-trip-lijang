@@ -52,5 +52,6 @@
   },
   "empty": "No items",
   "loading": "Loading...",
-  "searchPlaceholder": "Search"
+  "searchPlaceholder": "Search",
+  "backToDashboard": "Back to dashboard"
 }

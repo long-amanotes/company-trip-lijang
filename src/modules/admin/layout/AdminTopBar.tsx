@@ -1,7 +1,7 @@
 import { useGetIdentity, useLogout } from "@refinedev/core";
-import { LogOut, Search } from "lucide-react";
+import { ArrowLeft, LogOut, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import type { AppIdentity } from "@/types/app";
 
 import { UserAvatar } from "@/components/common/user-avatar";
@@ -35,6 +35,14 @@ export function AdminTopBar() {
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-black/60 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 lg:px-6">
         <div className="flex items-center gap-3">
+          <Link
+            to="/dashboard"
+            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-slate-500 transition-colors hover:bg-white/[0.05] hover:text-slate-300"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">{t("backToDashboard")}</span>
+          </Link>
+          <div className="h-4 w-px bg-white/[0.08]" />
           <h1 className="font-display text-lg font-bold text-white">{getSectionTitle()}</h1>
           <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             {t("label")}
