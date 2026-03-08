@@ -34,6 +34,7 @@ export interface FeedPost {
   media: PostMediaRow[];
   commentCount: number;
   reactionCount: number;
+  viewerHasLiked: boolean;
 }
 
 export interface PostFormValues {

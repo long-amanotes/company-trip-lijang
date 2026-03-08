@@ -228,7 +228,7 @@ export function AdminPostsPage() {
                 <CardTitle>Preview</CardTitle>
               </CardHeader>
               <CardContent>
-                <PostCard post={previewPost} />
+                <PostCard post={previewPost} interactive={false} />
               </CardContent>
             </Card>
           </div>

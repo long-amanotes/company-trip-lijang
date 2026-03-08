@@ -19,6 +19,10 @@ export function setDebugRole(role: AppRole): void {
   if (import.meta.env.DEV) sessionStorage.setItem(DEBUG_ROLE_KEY, role);
 }
 
+export function clearDebugRole(): void {
+  if (import.meta.env.DEV) sessionStorage.removeItem(DEBUG_ROLE_KEY);
+}
+
 const auth0Domain = import.meta.env.VITE_AUTH0_DOMAIN || "amanotes-sport.us.auth0.com";
 const auth0ClientId = import.meta.env.VITE_AUTH0_CLIENT_ID || "";
 const auth0Audience = import.meta.env.VITE_AUTH0_AUDIENCE || "";
@@ -32,6 +36,43 @@ type ProfileRecord = {
 type RoleRecord = {
   role?: AppRole;
 };
+
+function getMetadataString(value: unknown): string | null {
+  return typeof value === "string" && value.trim().length > 0 ? value : null;
+}
+
+function resolveIdentityDisplayName(profileDisplayName: string | null | undefined, userMetadata: Record<string, unknown>) {
+  return profileDisplayName ?? getMetadataString(userMetadata["full_name"]) ?? getMetadataString(userMetadata["name"]) ?? null;
+}
+
+function resolveIdentityAvatarUrl(
+  profileAvatarUrl: string | null | undefined,
+  userMetadata: Record<string, unknown>,
+  identities: Array<{ identity_data?: Record<string, unknown> | null }>
+) {
+  if (profileAvatarUrl) {
+    return profileAvatarUrl;
+  }
+
+  const metadataAvatarUrl = getMetadataString(userMetadata["avatar_url"]) ?? getMetadataString(userMetadata["picture"]);
+  if (metadataAvatarUrl) {
+    return metadataAvatarUrl;
+  }
+
+  for (const identity of identities) {
+    const identityData = identity.identity_data ?? {};
+    const identityAvatarUrl =
+      getMetadataString(identityData["avatar_url"]) ??
+      getMetadataString(identityData["picture"]) ??
+      getMetadataString(identityData["picture_url"]);
+
+    if (identityAvatarUrl) {
+      return identityAvatarUrl;
+    }
+  }
+
+  return null;
+}
 
 function buildAuth0AuthorizeUrl() {
   const redirectUri = `${window.location.origin}/auth/callback`;
@@ -70,7 +111,7 @@ const authProvider: AuthProvider = {
   },
 
   logout: async () => {
-    if (import.meta.env.DEV) sessionStorage.removeItem(DEBUG_ROLE_KEY);
+    clearDebugRole();
     await supabaseClient.auth.signOut();
     clearSessionStartedAt();
 
@@ -87,14 +128,10 @@ const authProvider: AuthProvider = {
   },
 
   check: async () => {
-    const debugRole = getDebugRole();
-    if (debugRole) {
-      return { authenticated: true };
-    }
-
     const { data, error } = await supabaseClient.auth.getSession();
 
     if (error || !data.session) {
+      clearDebugRole();
       clearSessionStartedAt();
       return {
         authenticated: false,
@@ -118,9 +155,6 @@ const authProvider: AuthProvider = {
   },
 
   getPermissions: async () => {
-    const debugRole = getDebugRole();
-    if (debugRole) return debugRole;
-
     const { data: sessionData } = await supabaseClient.auth.getSession();
     const userId = sessionData.session?.user.id;
 
@@ -138,17 +172,6 @@ const authProvider: AuthProvider = {
   },
 
   getIdentity: async () => {
-    const debugRole = getDebugRole();
-    if (debugRole) {
-      return {
-        id: `debug-${debugRole}`,
-        email: "",
-        displayName: `Debug ${debugRole}`,
-        avatarUrl: null,
-        role: debugRole
-      } satisfies AppIdentity;
-    }
-
     const { data, error } = await supabaseClient.auth.getUser();
 
     if (error || !data.user) {
@@ -169,12 +192,14 @@ const authProvider: AuthProvider = {
 
     const profile = profileData as ProfileRecord | null;
     const role = (roleData as RoleRecord | null)?.role ?? "user";
+    const userMetadata = (data.user.user_metadata ?? {}) as Record<string, unknown>;
+    const identities = (data.user.identities ?? []) as Array<{ identity_data?: Record<string, unknown> | null }>;
 
     const identity: AppIdentity = {
       id: data.user.id,
       email: profile?.email ?? data.user.email ?? "",
-      displayName: profile?.display_name ?? null,
-      avatarUrl: profile?.avatar_url ?? null,
+      displayName: resolveIdentityDisplayName(profile?.display_name, userMetadata),
+      avatarUrl: resolveIdentityAvatarUrl(profile?.avatar_url, userMetadata, identities),
       role
     };
 

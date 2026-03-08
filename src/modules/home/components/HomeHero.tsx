@@ -18,32 +18,7 @@ export function HomeHero({ weather }: { weather: WeatherSnapshot | null | undefi
   }, []);
 
   return (
-    <section className="space-y-4">
-      <div className="rounded-full border border-white/8 bg-white/[0.02] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Expedition Active
-            </span>
-            <span className="text-slate-700">|</span>
-            <span>{TRIP_DATE_RANGE_LABEL}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="text-white">
-              {countdown.hasStarted
-                ? "Trip Live"
-                : `${countdown.days} Days : ${String(countdown.hours).padStart(2, "0")} Hrs Remaining`}
-            </span>
-            <span className="text-slate-700">|</span>
-            <span className="inline-flex items-center gap-1.5 text-primary">
-              <CloudSun className="h-4 w-4" />
-              {formatTemperature(weather?.temperatureC ?? null)} {weather?.locationLabel || "Lijiang"}
-            </span>
-          </div>
-        </div>
-      </div>
-
+    <section>
       <div className="trip-hero-strip flex flex-wrap items-center justify-between gap-4 px-6 py-4">
         <div className="flex flex-wrap items-center gap-4">
           <div>

@@ -1,6 +1,7 @@
 import { supabaseClient } from "@/utility/supabase-client";
-import type { PostCommentItem, PostFormValues } from "@/modules/posts/types/post.types";
+import type { FeedPost, PostCommentItem, PostFormValues } from "@/modules/posts/types/post.types";
 import { mapPostRecord, sortFeedPosts, sortPinnedAnnouncements } from "@/modules/posts/lib/postMappers";
+import type { AppRole } from "@/types/app";
 
 const POST_SELECT = `
   id,
@@ -34,6 +35,11 @@ const POST_SELECT = `
   post_reactions(count)
 `;
 
+type ViewerContext = {
+  role: AppRole;
+  userId: string | null;
+};
+
 function toStoragePath(mediaUrl: string) {
   const marker = "/post-media/";
   const pathname = new URL(mediaUrl).pathname;
@@ -46,6 +52,90 @@ function toStoragePath(mediaUrl: string) {
   return decodeURIComponent(pathname.slice(markerIndex + marker.length));
 }
 
+async function getViewerContext(): Promise<ViewerContext> {
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError) {
+    throw userError;
+  }
+
+  const userId = userData.user?.id ?? null;
+  if (!userId) {
+    return {
+      role: "user",
+      userId: null
+    };
+  }
+
+  const { data: roleRow } = await supabaseClient
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  return {
+    role: ((roleRow as { role?: AppRole } | null)?.role ?? "user") as AppRole,
+    userId
+  };
+}
+
+async function applyViewerLikes(posts: FeedPost[], userId: string | null) {
+  if (!userId || posts.length === 0) {
+    return posts;
+  }
+
+  // Supabase generated typings in this repo lag behind the current feed tables, so
+  // reaction queries are narrowed locally instead of weakening the whole module.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const postReactionsTable = supabaseClient.from("post_reactions") as any;
+  const { data, error } = await postReactionsTable
+    .select("post_id")
+    .eq("user_id", userId)
+    .eq("reaction_type", "like")
+    .in(
+      "post_id",
+      posts.map((post) => post.id)
+    );
+
+  if (error) {
+    throw error;
+  }
+
+  const likedPostIds = new Set(((data ?? []) as Array<{ post_id: string }>).map((row) => row.post_id));
+  return posts.map((post) => ({
+    ...post,
+    viewerHasLiked: likedPostIds.has(post.id)
+  }));
+}
+
+type RawPostRecord = Parameters<typeof mapPostRecord>[0];
+
+async function mapPostsWithViewerState(rows: RawPostRecord[] | null | undefined, userId: string | null) {
+  const posts = (rows ?? []).map(mapPostRecord);
+  return applyViewerLikes(posts, userId);
+}
+
+async function fetchPostById(postId: string) {
+  const { userId } = await getViewerContext();
+  // Supabase client typing in this repo predates the hand-maintained schema extensions for `posts`.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const postsTable = supabaseClient.from("posts") as any;
+  const { data, error } = await postsTable
+    .select(POST_SELECT)
+    .eq("id", postId)
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  const [post] = await mapPostsWithViewerState(data ? [data] : [], userId);
+  if (!post) {
+    throw new Error("Unable to load the latest post state.");
+  }
+
+  return post;
+}
+
 export function sanitizePostInput(values: PostFormValues) {
   const content = values.content.trim();
   if (!content) {
@@ -55,7 +145,8 @@ export function sanitizePostInput(values: PostFormValues) {
   const postType = values.postType;
   const isPinned = postType === "announcement" ? values.isPinned : false;
   const pinPriority = postType === "announcement" && isPinned ? values.pinPriority : 0;
-  const publishedAt = values.status === "published" ? values.publishedAt || new Date().toISOString() : values.publishedAt || null;
+  const publishedAt =
+    values.status === "published" ? values.publishedAt || new Date().toISOString() : values.publishedAt || null;
 
   return {
     post_type: postType,
@@ -70,22 +161,30 @@ export function sanitizePostInput(values: PostFormValues) {
 }
 
 export async function fetchPostsFeed() {
-  const { data, error } = await supabaseClient
+  const viewer = await getViewerContext();
+  let query = supabaseClient
     .from("posts")
     .select(POST_SELECT)
     .eq("status", "published")
     .order("published_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false });
 
+  if (viewer.role !== "admin") {
+    query = query.eq("visibility", "authenticated");
+  }
+
+  const { data, error } = await query;
+
   if (error) {
     throw error;
   }
 
-  return sortFeedPosts((data ?? []).map(mapPostRecord));
+  return sortFeedPosts(await mapPostsWithViewerState(data, viewer.userId));
 }
 
 export async function fetchPinnedAnnouncements() {
-  const { data, error } = await supabaseClient
+  const viewer = await getViewerContext();
+  let query = supabaseClient
     .from("posts")
     .select(POST_SELECT)
     .eq("post_type", "announcement")
@@ -95,11 +194,42 @@ export async function fetchPinnedAnnouncements() {
     .order("published_at", { ascending: false, nullsFirst: false })
     .limit(3);
 
+  if (viewer.role !== "admin") {
+    query = query.eq("visibility", "authenticated");
+  }
+
+  const { data, error } = await query;
+
   if (error) {
     throw error;
   }
 
-  return sortPinnedAnnouncements((data ?? []).map(mapPostRecord));
+  return sortPinnedAnnouncements(await mapPostsWithViewerState(data, viewer.userId));
+}
+
+export async function fetchAnnouncementArchive() {
+  const viewer = await getViewerContext();
+  let query = supabaseClient
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("post_type", "announcement")
+    .eq("status", "published")
+    .order("is_pinned", { ascending: false })
+    .order("pin_priority", { ascending: false })
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false });
+
+  if (viewer.role !== "admin") {
+    query = query.eq("visibility", "authenticated");
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    throw error;
+  }
+
+  return mapPostsWithViewerState(data, viewer.userId);
 }
 
 export async function fetchPostComments(postId: string) {
@@ -159,6 +289,39 @@ export async function fetchPostComments(postId: string) {
   );
 }
 
+export async function createPostComment({
+  content,
+  parentCommentId = null,
+  postId
+}: {
+  content: string;
+  parentCommentId?: string | null;
+  postId: string;
+}) {
+  const message = content.trim();
+  if (!message) {
+    throw new Error("Comment cannot be empty.");
+  }
+
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !userData.user) {
+    throw userError ?? new Error("No authenticated user found.");
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const postCommentsTable = supabaseClient.from("post_comments") as any;
+  const { error } = await postCommentsTable.insert({
+    author_id: userData.user.id,
+    content: message,
+    parent_comment_id: parentCommentId,
+    post_id: postId
+  });
+
+  if (error) {
+    throw error;
+  }
+}
+
 export async function fetchPostReactions(postId: string) {
   const { data, error } = await supabaseClient
     .from("post_reactions")
@@ -173,7 +336,43 @@ export async function fetchPostReactions(postId: string) {
   return data ?? [];
 }
 
+export async function togglePostLike({ postId, shouldLike }: { postId: string; shouldLike: boolean }) {
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !userData.user) {
+    throw userError ?? new Error("No authenticated user found.");
+  }
+
+  const userId = userData.user.id;
+  if (shouldLike) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const postReactionsTable = supabaseClient.from("post_reactions") as any;
+    const { error } = await postReactionsTable.insert({
+      post_id: postId,
+      reaction_type: "like",
+      user_id: userId
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("post_reactions")
+    .delete()
+    .eq("post_id", postId)
+    .eq("reaction_type", "like")
+    .eq("user_id", userId);
+
+  if (error) {
+    throw error;
+  }
+}
+
 export async function fetchAdminPosts() {
+  const viewer = await getViewerContext();
   const { data, error } = await supabaseClient
     .from("posts")
     .select(POST_SELECT)
@@ -183,7 +382,7 @@ export async function fetchAdminPosts() {
     throw error;
   }
 
-  return (data ?? []).map(mapPostRecord);
+  return mapPostsWithViewerState(data, viewer.userId);
 }
 
 export async function savePost(values: PostFormValues) {
@@ -227,6 +426,54 @@ export async function savePost(values: PostFormValues) {
   return mapPostRecord(data);
 }
 
+export async function createFeedPost({
+  content,
+  files
+}: {
+  content: string;
+  files: File[];
+}) {
+  const message = content.trim();
+  const normalizedContent = message || (files.length > 0 ? "Shared a new photo update." : "");
+  if (!normalizedContent) {
+    throw new Error("Post content cannot be empty.");
+  }
+
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !userData.user) {
+    throw userError ?? new Error("No authenticated user found.");
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const postsTable = supabaseClient.from("posts") as any;
+  const postType = files.length > 0 ? "photo" : "normal";
+  const publishedAt = new Date().toISOString();
+  const { data, error } = await postsTable
+    .insert({
+      author_id: userData.user.id,
+      content: normalizedContent,
+      is_pinned: false,
+      pin_priority: 0,
+      post_type: postType,
+      published_at: publishedAt,
+      status: "published",
+      title: null,
+      visibility: "authenticated"
+    })
+    .select(POST_SELECT)
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  if (files.length > 0) {
+    await uploadPostMedia(data.id, files);
+  }
+
+  return fetchPostById(data.id);
+}
+
 export async function deletePost(postId: string) {
   const { error } = await supabaseClient.from("posts").delete().eq("id", postId);
 
@@ -238,6 +485,12 @@ export async function deletePost(postId: string) {
 export async function uploadPostMedia(postId: string, files: File[]) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const postMediaTable = supabaseClient.from("post_media") as any;
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !userData.user) {
+    throw userError ?? new Error("No authenticated user found.");
+  }
+
+  const userId = userData.user.id;
   const { data: existingMedia, error: mediaError } = await postMediaTable
     .select("sort_order")
     .eq("post_id", postId)
@@ -252,7 +505,7 @@ export async function uploadPostMedia(postId: string, files: File[]) {
 
   for (const file of files) {
     const safeName = `${Date.now()}-${file.name.replace(/\s+/g, "-").toLowerCase()}`;
-    const storagePath = `posts/${postId}/${safeName}`;
+    const storagePath = `${userId}/${postId}/${safeName}`;
     const uploadResult = await supabaseClient.storage.from("post-media").upload(storagePath, file, {
       upsert: false
     });
@@ -298,9 +551,7 @@ export async function removePostMedia(mediaId: string, mediaUrl: string) {
 export async function updatePostMediaSortOrder(mediaId: string, sortOrder: number) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const postMediaTable = supabaseClient.from("post_media") as any;
-  const { error } = await postMediaTable
-    .update({ sort_order: sortOrder })
-    .eq("id", mediaId);
+  const { error } = await postMediaTable.update({ sort_order: sortOrder }).eq("id", mediaId);
 
   if (error) {
     throw error;

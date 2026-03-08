@@ -2,34 +2,72 @@ import { CloudRain, Wind } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import type { TripWeatherStop } from "@/modules/home/lib/trip-config";
 import type { WeatherSnapshot } from "@/modules/weather/lib/weatherMapper";
 import { formatTemperature } from "@/modules/weather/lib/weatherMapper";
 
 interface WeatherWidgetProps {
   weather: WeatherSnapshot | null | undefined;
   compact?: boolean;
+  onSelectStop: (stopId: string) => void;
+  selectedStopId: string;
+  stops: TripWeatherStop[];
 }
 
-export function WeatherWidget({ weather, compact = false }: WeatherWidgetProps) {
+export function WeatherWidget({
+  weather,
+  compact = false,
+  onSelectStop,
+  selectedStopId,
+  stops
+}: WeatherWidgetProps) {
+  const selectedStop = stops.find((stop) => stop.id === selectedStopId) ?? stops[0];
+
   return (
     <Card className="overflow-hidden border border-white/10 bg-white/[0.03] shadow-sm">
-      <div className="relative h-20 overflow-hidden">
+      <div className={cn("relative overflow-hidden", compact ? "h-24" : "h-28")}>
         <img
-          src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1200&q=80"
-          alt="Lijiang"
+          src={selectedStop?.coverImageUrl}
+          alt={selectedStop?.locationLabel || "Trip stop"}
           className="h-full w-full object-cover brightness-[0.4]"
         />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="font-display text-lg font-medium tracking-wide text-white">
-            {weather?.locationLabel || "Lijiang, Yunnan"}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-4">
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-300">Current stop</p>
+          <span className="mt-1 block font-display text-lg font-medium tracking-wide text-white">
+            {weather?.locationLabel || selectedStop?.locationLabel || "Lijiang"}
           </span>
         </div>
       </div>
       <CardContent className={cn("space-y-4", compact ? "p-4 pt-4" : "p-6 pt-5")}>
         <h3 className="sr-only">Weather snapshot</h3>
+        <div className="flex flex-wrap gap-2">
+          {stops.map((stop) => {
+            const active = stop.id === selectedStopId;
+
+            return (
+              <button
+                key={stop.id}
+                type="button"
+                onClick={() => onSelectStop(stop.id)}
+                className={cn(
+                  "rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.02em] transition-colors",
+                  active
+                    ? "border-white/20 bg-white text-black"
+                    : "border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                )}
+              >
+                {stop.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className={cn("font-semibold tracking-tighter text-white", compact ? "text-3xl" : "text-4xl")}>{formatTemperature(weather?.temperatureC ?? null)}</p>
+            <p className={cn("font-semibold tracking-tighter text-white", compact ? "text-3xl" : "text-4xl")}>
+              {formatTemperature(weather?.temperatureC ?? null)}
+            </p>
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">{weather?.weatherLabel || "Weather update"}</p>
           </div>
           <CloudRain className={cn("text-primary", compact ? "h-9 w-9" : "h-12 w-12")} />
@@ -58,6 +96,10 @@ export function WeatherWidget({ weather, compact = false }: WeatherWidgetProps) 
         <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-3 py-3 text-sm text-slate-400">
           {weather?.suggestion || "Check conditions before heading out"}
         </div>
+
+        <p className="text-[11px] text-slate-500">
+          Switch between the main stops to preview conditions before moving around during the trip.
+        </p>
       </CardContent>
     </Card>
   );

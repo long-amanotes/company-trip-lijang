@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
+  fetchAnnouncementArchive,
+  createFeedPost,
+  createPostComment,
   deletePost,
   fetchAdminPosts,
   fetchPinnedAnnouncements,
@@ -9,6 +12,7 @@ import {
   fetchPostsFeed,
   removePostMedia,
   savePost,
+  togglePostLike,
   updatePostMediaSortOrder,
   uploadPostMedia
 } from "@/modules/posts/lib/postApi";
@@ -17,6 +21,7 @@ import type { PostFormValues } from "@/modules/posts/types/post.types";
 export const postKeys = {
   feed: ["posts", "feed"] as const,
   pinned: ["posts", "pinned-announcements"] as const,
+  archive: ["posts", "announcement-archive"] as const,
   comments: (postId: string) => ["posts", postId, "comments"] as const,
   reactions: (postId: string) => ["posts", postId, "reactions"] as const,
   admin: ["posts", "admin"] as const
@@ -36,19 +41,26 @@ export function usePinnedAnnouncements() {
   });
 }
 
-export function usePostComments(postId: string) {
+export function useAnnouncementArchive() {
   return useQuery({
-    queryKey: postKeys.comments(postId),
-    queryFn: () => fetchPostComments(postId),
-    enabled: !!postId
+    queryKey: postKeys.archive,
+    queryFn: fetchAnnouncementArchive
   });
 }
 
-export function usePostReactions(postId: string) {
+export function usePostComments(postId: string, enabled = true) {
+  return useQuery({
+    queryKey: postKeys.comments(postId),
+    queryFn: () => fetchPostComments(postId),
+    enabled: !!postId && enabled
+  });
+}
+
+export function usePostReactions(postId: string, enabled = true) {
   return useQuery({
     queryKey: postKeys.reactions(postId),
     queryFn: () => fetchPostReactions(postId),
-    enabled: !!postId
+    enabled: !!postId && enabled
   });
 }
 
@@ -59,16 +71,57 @@ export function useAdminPosts() {
   });
 }
 
-export function useAdminPostMutations() {
+function useInvalidatePostQueries() {
   const queryClient = useQueryClient();
 
-  const invalidatePosts = async () => {
+  return async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: postKeys.feed }),
       queryClient.invalidateQueries({ queryKey: postKeys.pinned }),
+      queryClient.invalidateQueries({ queryKey: postKeys.archive }),
       queryClient.invalidateQueries({ queryKey: postKeys.admin })
     ]);
   };
+}
+
+export function usePostFeedMutations() {
+  const queryClient = useQueryClient();
+  const invalidatePosts = useInvalidatePostQueries();
+
+  const createFeedPostMutation = useMutation({
+    mutationFn: createFeedPost,
+    onSuccess: invalidatePosts
+  });
+
+  const createCommentMutation = useMutation({
+    mutationFn: createPostComment,
+    onSuccess: async (_, variables) => {
+      await Promise.all([
+        invalidatePosts(),
+        queryClient.invalidateQueries({ queryKey: postKeys.comments(variables.postId) })
+      ]);
+    }
+  });
+
+  const toggleLikeMutation = useMutation({
+    mutationFn: togglePostLike,
+    onSuccess: async (_, variables) => {
+      await Promise.all([
+        invalidatePosts(),
+        queryClient.invalidateQueries({ queryKey: postKeys.reactions(variables.postId) })
+      ]);
+    }
+  });
+
+  return {
+    createFeedPostMutation,
+    createCommentMutation,
+    toggleLikeMutation
+  };
+}
+
+export function useAdminPostMutations() {
+  const invalidatePosts = useInvalidatePostQueries();
 
   const savePostMutation = useMutation({
     mutationFn: (values: PostFormValues) => savePost(values),

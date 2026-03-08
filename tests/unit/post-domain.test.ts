@@ -22,7 +22,8 @@ function createPost(overrides: Partial<FeedPost>): FeedPost {
     legacyAnnouncementId: overrides.legacyAnnouncementId ?? null,
     media: overrides.media ?? [],
     commentCount: overrides.commentCount ?? 0,
-    reactionCount: overrides.reactionCount ?? 0
+    reactionCount: overrides.reactionCount ?? 0,
+    viewerHasLiked: overrides.viewerHasLiked ?? false
   };
 }
 

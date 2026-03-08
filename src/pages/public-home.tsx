@@ -2,11 +2,13 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { useInvalidateAuthStore, useLogin } from "@refinedev/core";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
 import { CountdownTimer } from "@/components/landing/countdown-timer";
 import { PublicQnAWidget } from "@/components/landing/public-qna-widget";
 import { AnnouncementsWidget } from "@/components/landing/announcements-widget";
-import { setDebugRole } from "@/providers/auth-provider";
+import { cn } from "@/lib/utils";
+import { clearDebugRole } from "@/providers/auth-provider";
 import { supabaseClient } from "@/utility/supabase-client";
 import type { Database } from "@/types/database";
 
@@ -30,11 +32,26 @@ const FALLBACK_IMAGE =
 
 const GOOGLE_LOGO_SVG = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%234285F4' d='M24 9.5c3.5 0 6.6 1.3 9 3.4l6.7-6.7C35.5 2.3 30.1 0 24 0 14.6 0 6.7 5.7 2.9 13.7l7.8 6C12.5 13.3 17.8 9.5 24 9.5z'/%3E%3Cpath fill='%2334A853' d='M46.5 24.5c0-1.5-.1-3-.4-4.4H24v8.4h12.7c-.6 3-2.4 5.5-5 7.2l7.7 6c4.5-4.1 7.1-10.3 7.1-17.2z'/%3E%3Cpath fill='%23FBBC05' d='M10.7 28.7c-1-3-1-6.3 0-9.4l-7.8-6C-1 19.2-1 28.8 2.9 34.3l7.8-5.6z'/%3E%3Cpath fill='%23EA4335' d='M24 48c6.5 0 11.9-2.2 15.9-5.9l-7.7-6c-2.1 1.4-4.8 2.2-8.1 2.2-6.2 0-11.5-4.2-13.4-9.9l-7.8 6C6.7 42.3 14.6 48 24 48z'/%3E%3C/svg%3E`;
 
+const DEV_AUTH_ACCOUNTS = {
+  admin: {
+    email: import.meta.env.VITE_LOCAL_DEV_ADMIN_EMAIL || "",
+    password: import.meta.env.VITE_LOCAL_DEV_ADMIN_PASSWORD || "",
+    redirectTo: "/admin"
+  },
+  user: {
+    email: import.meta.env.VITE_LOCAL_DEV_USER_EMAIL || "",
+    password: import.meta.env.VITE_LOCAL_DEV_USER_PASSWORD || "",
+    redirectTo: "/dashboard"
+  }
+} as const;
+
 export function PublicHomePage() {
   const [backgroundImages, setBackgroundImages] = useState<LandingMedia[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [nextImageIndex, setNextImageIndex] = useState<number | null>(null);
   const currentIndexRef = useRef(0);
+  const loginButtonRef = useRef<HTMLButtonElement | null>(null);
+  const loginPromptTimeoutRef = useRef<number | null>(null);
   currentIndexRef.current = currentImageIndex;
   const reduceMotion = useReducedMotion();
   const fadeUp = getFadeUp(!!reduceMotion);
@@ -42,6 +59,10 @@ export function PublicHomePage() {
   const navigate = useNavigate();
   const invalidateAuthStore = useInvalidateAuthStore();
   const [debugEntering, setDebugEntering] = useState(false);
+  const [isLoginPromptActive, setIsLoginPromptActive] = useState(false);
+  const [loginPromptReason, setLoginPromptReason] = useState(
+    "Sign in to view your full trip dashboard and all Important Notices."
+  );
 
   useEffect(() => {
     fetchBackgroundImages();
@@ -77,6 +98,14 @@ export function PublicHomePage() {
     }
   }, [backgroundImages.length, currentImageIndex]);
 
+  useEffect(() => {
+    return () => {
+      if (loginPromptTimeoutRef.current !== null) {
+        window.clearTimeout(loginPromptTimeoutRef.current);
+      }
+    };
+  }, []);
+
   async function fetchBackgroundImages() {
     try {
       const { data, error } = await supabaseClient
@@ -106,12 +135,67 @@ export function PublicHomePage() {
   async function handleDebugEnter(role: "admin" | "user") {
     setDebugEntering(true);
     try {
-      setDebugRole(role);
+      clearDebugRole();
+      await supabaseClient.auth.signOut();
+      const account = DEV_AUTH_ACCOUNTS[role];
+
+      if (!account.email || !account.password) {
+        throw new Error(
+          `Missing local dev credentials. Set VITE_LOCAL_DEV_${role.toUpperCase()}_EMAIL and VITE_LOCAL_DEV_${role.toUpperCase()}_PASSWORD in .env.local.`
+        );
+      }
+
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email: account.email,
+        password: account.password
+      });
+
+      if (error) {
+        throw error;
+      }
+
       await invalidateAuthStore();
-      navigate(role === "admin" ? "/admin" : "/dashboard", { replace: true });
+      navigate(account.redirectTo, { replace: true });
+    } catch (error) {
+      toast.error("Local dev sign-in failed", {
+        description:
+          error instanceof Error ? error.message : "Could not create a local Supabase session."
+      });
     } finally {
       setDebugEntering(false);
     }
+  }
+
+  function highlightLoginCta(reason: string) {
+    setLoginPromptReason(reason);
+    setIsLoginPromptActive(true);
+
+    if (loginPromptTimeoutRef.current !== null) {
+      window.clearTimeout(loginPromptTimeoutRef.current);
+    }
+
+    loginPromptTimeoutRef.current = window.setTimeout(() => {
+      setIsLoginPromptActive(false);
+    }, 4000);
+  }
+
+  function handleRequireLoginForAnnouncements() {
+    const reason = "Sign in with Google to unlock the rest of the Important Notices.";
+    highlightLoginCta(reason);
+
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      loginButtonRef.current?.focus({ preventScroll: true });
+      return;
+    }
+
+    loginButtonRef.current?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "center"
+    });
+
+    window.setTimeout(() => {
+      loginButtonRef.current?.focus({ preventScroll: true });
+    }, reduceMotion ? 0 : 350);
   }
 
   const images = backgroundImages;
@@ -124,10 +208,10 @@ export function PublicHomePage() {
   const isTransitioning = nextImageIndex !== null;
 
   const cinematicOverlay =
-    "linear-gradient(180deg, rgba(5, 10, 25, 0.75) 0%, rgba(5, 10, 25, 0.85) 100%)";
+    "linear-gradient(180deg, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.86) 100%)";
 
   return (
-    <div className="signin-glass-theme min-h-screen bg-[#0a0a14] text-slate-100 relative overflow-hidden">
+    <div className="signin-glass-theme relative min-h-screen overflow-hidden bg-black text-slate-100">
       {/* Hero Background: slow zoom + crossfade; stronger dark overlay so hero takes 60–70% attention */}
       <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none hero-vignette">
         <div className="hero-bg-animate absolute inset-0 w-full h-full">
@@ -185,7 +269,7 @@ export function PublicHomePage() {
                 Lijiang?
               </motion.h1>
               <motion.div
-                className="mx-auto h-1 w-52 rounded-full bg-cta-gradient shadow-[0_0_20px_rgba(255,106,92,0.35)]"
+                className="mx-auto h-1 w-52 rounded-full bg-cta-gradient shadow-[0_0_20px_rgba(255,255,255,0.18)]"
                 initial={fadeUp.initial}
                 animate={fadeUp.animate}
                 transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 2 }}
@@ -210,15 +294,21 @@ export function PublicHomePage() {
             </motion.div>
 
             <motion.div
+              className="flex w-full flex-col items-center gap-3"
               initial={fadeUp.initial}
               animate={fadeUp.animate}
               transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 5 }}
             >
               <motion.button
+                ref={loginButtonRef}
                 type="button"
                 onClick={() => login({})}
                 disabled={isPending}
-                className="group relative flex items-center gap-4 bg-cta-gradient text-white font-ui font-black px-10 py-6 rounded-xl text-lg h-auto shadow-[0_8px_32px_rgba(255,77,148,0.25)] hover:shadow-[0_12px_40px_rgba(255,106,92,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-70 disabled:pointer-events-none"
+                className={cn(
+                  "group relative flex items-center gap-4 rounded-xl bg-cta-gradient px-10 py-6 font-ui text-lg font-black text-slate-950 h-auto shadow-[0_8px_32px_rgba(255,255,255,0.12)] hover:shadow-[0_12px_40px_rgba(255,255,255,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:pointer-events-none disabled:opacity-70 transition-all duration-300",
+                  isLoginPromptActive &&
+                    "scale-[1.02] ring-4 ring-white/20 shadow-[0_14px_52px_rgba(255,255,255,0.22)] lg:scale-105 lg:ring-white/35"
+                )}
                 whileHover={reduceMotion ? undefined : { scale: 1.03 }}
                 whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                 transition={{ type: "tween", duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
@@ -232,6 +322,16 @@ export function PublicHomePage() {
                 </span>
                 <span>{isPending ? "Redirecting..." : "Sign in with Google"}</span>
               </motion.button>
+              <p
+                className={cn(
+                  "max-w-[360px] px-4 text-sm font-ui leading-relaxed text-slate-200/80 transition-all duration-300",
+                  isLoginPromptActive && "text-white"
+                )}
+                role="status"
+                aria-live="polite"
+              >
+                {loginPromptReason}
+              </p>
             </motion.div>
 
             {import.meta.env.DEV && (
@@ -256,7 +356,7 @@ export function PublicHomePage() {
                     disabled={debugEntering}
                     className="flex-1 px-4 py-3 rounded-lg border border-slate-500/40 bg-slate-800/40 text-slate-300 text-sm font-ui font-medium hover:bg-slate-700/50 hover:border-slate-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
                   >
-                    {debugEntering ? "Entering…" : "Enter as Admin"}
+                    {debugEntering ? "Signing in…" : "Sign in as Admin"}
                   </button>
 
                   <button
@@ -265,7 +365,7 @@ export function PublicHomePage() {
                     disabled={debugEntering}
                     className="flex-1 px-4 py-3 rounded-lg border border-slate-500/40 bg-slate-800/40 text-slate-300 text-sm font-ui font-medium hover:bg-slate-700/50 hover:border-slate-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
                   >
-                    {debugEntering ? "Entering…" : "Enter as Normal User"}
+                    {debugEntering ? "Signing in…" : "Sign in as Local User"}
                   </button>
                 </div>
               </motion.div>
@@ -279,7 +379,7 @@ export function PublicHomePage() {
             animate={fadeUp.animate}
             transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 6 }}
           >
-            <AnnouncementsWidget />
+            <AnnouncementsWidget onRequireLogin={handleRequireLoginForAnnouncements} />
           </motion.div>
         </div>
 

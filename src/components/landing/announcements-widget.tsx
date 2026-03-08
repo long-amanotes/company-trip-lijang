@@ -1,4 +1,4 @@
-import { AlertCircle, AlertTriangle, Info, Megaphone } from "lucide-react";
+import { AlertCircle, AlertTriangle, ArrowRight, Info, Megaphone } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,11 @@ import type { Database } from "@/types/database";
 
 type Announcement = Database["public"]["Tables"]["announcements"]["Row"];
 type AnnouncementSeverity = Announcement["severity"];
+type AnnouncementsWidgetProps = {
+  onRequireLogin?: () => void;
+};
+
+const MAX_PUBLIC_NOTICES = 5;
 
 const severityConfig: Record<
   AnnouncementSeverity,
@@ -35,7 +40,7 @@ const severityConfig: Record<
   }
 };
 
-export function AnnouncementsWidget() {
+export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps) {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
 
   useEffect(() => {
@@ -68,6 +73,9 @@ export function AnnouncementsWidget() {
     }
   }
 
+  const visibleAnnouncements = announcements.slice(0, MAX_PUBLIC_NOTICES);
+  const hiddenAnnouncementsCount = Math.max(announcements.length - MAX_PUBLIC_NOTICES, 0);
+
   return (
     <div className="glass-dark-panel p-8 rounded-xl flex flex-col gap-8">
       <div className="flex items-center gap-3 mb-2">
@@ -78,7 +86,7 @@ export function AnnouncementsWidget() {
       </div>
 
       <div className="flex flex-col gap-8">
-        {announcements.map((announcement) => {
+        {visibleAnnouncements.map((announcement) => {
           const config = severityConfig[announcement.severity];
           const Icon = config.icon;
           const colors = getSemanticStatusColors(config.tone);
@@ -116,6 +124,24 @@ export function AnnouncementsWidget() {
             </div>
           );
         })}
+
+        {hiddenAnnouncementsCount > 0 && (
+          <div className="border-t border-white/8 pt-2">
+            <button
+              type="button"
+              onClick={() => onRequireLogin?.()}
+              className="group inline-flex w-full items-center justify-between gap-3 rounded-full bg-white px-4 py-3 text-left font-ui text-[11px] font-black uppercase tracking-[0.18em] text-slate-950 shadow-[0_12px_28px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+            >
+              <span className="truncate">
+                See {hiddenAnnouncementsCount} more notice{hiddenAnnouncementsCount > 1 ? "s" : ""}
+              </span>
+              <ArrowRight
+                size={16}
+                className="flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </button>
+          </div>
+        )}
 
         {announcements.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-4 py-12 text-center">

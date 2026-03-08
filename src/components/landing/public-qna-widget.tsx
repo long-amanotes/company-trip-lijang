@@ -230,7 +230,7 @@ export function PublicQnAWidget() {
           <Button
             onClick={handleSubmit}
             disabled={isSubmitting || !question.trim()}
-            className="bg-primary text-white text-xs font-bold py-2 px-5 rounded-lg hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"
+            className="bg-primary text-slate-950 text-xs font-bold py-2 px-5 rounded-lg hover:bg-primary/90 transition-all shadow-lg shadow-white/10"
           >
             {isSubmitting ? "Sending..." : "Send"}
           </Button>

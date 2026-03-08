@@ -1,10 +1,28 @@
-import { BellRing, Image as ImageIcon, MessageCircle, Pin, Sparkles, ThumbsUp } from "lucide-react";
-import { useMemo, useState } from "react";
+import {
+  BellRing,
+  Heart,
+  Image as ImageIcon,
+  LoaderCircle,
+  MessageCircle,
+  Pin,
+  Reply,
+  SendHorizontal
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useGetIdentity } from "@refinedev/core";
+import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { PostLightbox } from "@/modules/posts/components/PostLightbox";
-import type { FeedPost } from "@/modules/posts/types/post.types";
+import { usePostComments, usePostFeedMutations } from "@/modules/posts/hooks/usePosts";
+import type { FeedPost, PostCommentItem } from "@/modules/posts/types/post.types";
+import type { AppIdentity } from "@/types/app";
+
+type ThreadComment = PostCommentItem & {
+  replies: PostCommentItem[];
+};
 
 function formatRelativeTime(value: string | null, fallbackValue: string) {
   const timestamp = value ?? fallbackValue;
@@ -14,22 +32,95 @@ function formatRelativeTime(value: string | null, fallbackValue: string) {
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
 
-  if (minutes < 60) return `${Math.max(minutes, 1)}m ago`;
-  if (hours < 24) return `${hours}h ago`;
-  return `${days}d ago`;
+  if (minutes < 60) return `${Math.max(minutes, 1)}m`;
+  if (hours < 24) return `${hours}h`;
+  return `${days}d`;
 }
 
-function getPostBadge(post: FeedPost) {
-  switch (post.postType) {
-    case "announcement":
-      return { label: "Announcement", variant: "default" as const, icon: Pin };
-    case "photo":
-      return { label: "Photo", variant: "secondary" as const, icon: ImageIcon };
-    case "system":
-      return { label: "System", variant: "outline" as const, icon: BellRing };
-    default:
-      return { label: "Update", variant: "outline" as const, icon: Sparkles };
+function buildCommentThreads(comments: PostCommentItem[]) {
+  const repliesByParent = new Map<string, PostCommentItem[]>();
+
+  comments.forEach((comment) => {
+    if (!comment.parent_comment_id) {
+      return;
+    }
+
+    const existingReplies = repliesByParent.get(comment.parent_comment_id) ?? [];
+    existingReplies.push(comment);
+    repliesByParent.set(comment.parent_comment_id, existingReplies);
+  });
+
+  return comments
+    .filter((comment) => !comment.parent_comment_id)
+    .map(
+      (comment): ThreadComment => ({
+        ...comment,
+        replies: repliesByParent.get(comment.id) ?? []
+      })
+    );
+}
+
+function formatEngagementLine(commentCount: number, reactionCount: number) {
+  const parts: string[] = [];
+
+  if (commentCount > 0) {
+    parts.push(`${commentCount} ${commentCount === 1 ? "reply" : "replies"}`);
   }
+
+  if (reactionCount > 0) {
+    parts.push(`${reactionCount} ${reactionCount === 1 ? "like" : "likes"}`);
+  }
+
+  return parts.join(" · ");
+}
+
+function Avatar({
+  avatarUrl,
+  name,
+  size = "md"
+}: {
+  avatarUrl: string | null | undefined;
+  name: string;
+  size?: "sm" | "md";
+}) {
+  const sizeClass = size === "sm" ? "h-8 w-8 text-xs" : "h-10 w-10 text-sm";
+
+  if (avatarUrl) {
+    return <img src={avatarUrl} alt="" className={cn("rounded-full object-cover ring-1 ring-white/10", sizeClass)} />;
+  }
+
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-center rounded-full bg-white/[0.08] font-semibold text-white ring-1 ring-white/10",
+        sizeClass
+      )}
+    >
+      {name.slice(0, 1).toUpperCase()}
+    </div>
+  );
+}
+
+function PostTypeLabel({ post }: { post: FeedPost }) {
+  if (post.postType === "announcement") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/[0.08] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+        <Pin className="h-3 w-3" />
+        {post.isPinned ? "Pinned announcement" : "Announcement"}
+      </span>
+    );
+  }
+
+  if (post.postType === "photo") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+        <ImageIcon className="h-3 w-3" />
+        Photo update
+      </span>
+    );
+  }
+
+  return null;
 }
 
 function PostMediaGrid({ post, onOpen }: { post: FeedPost; onOpen: (index: number) => void }) {
@@ -39,8 +130,12 @@ function PostMediaGrid({ post, onOpen }: { post: FeedPost; onOpen: (index: numbe
 
   if (post.media.length === 1) {
     return (
-      <button type="button" className="overflow-hidden rounded-[1.15rem]" onClick={() => onOpen(0)}>
-        <img src={post.media[0].media_url} alt="" className="h-72 w-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
+      <button type="button" className="overflow-hidden rounded-[1.5rem]" onClick={() => onOpen(0)}>
+        <img
+          src={post.media[0].media_url}
+          alt=""
+          className="h-80 w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+        />
       </button>
     );
   }
@@ -53,10 +148,14 @@ function PostMediaGrid({ post, onOpen }: { post: FeedPost; onOpen: (index: numbe
         <button
           key={item.id}
           type="button"
-          className="relative overflow-hidden rounded-[1rem]"
+          className="relative overflow-hidden rounded-[1.25rem]"
           onClick={() => onOpen(index)}
         >
-          <img src={item.media_url} alt="" className="h-32 w-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
+          <img
+            src={item.media_url}
+            alt=""
+            className="h-40 w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+          />
           {index === previewMedia.length - 1 && post.media.length > previewMedia.length && (
             <div className="absolute inset-0 flex items-center justify-center bg-slate-950/45 text-xl font-semibold text-white">
               +{post.media.length - previewMedia.length}
@@ -68,156 +167,429 @@ function PostMediaGrid({ post, onOpen }: { post: FeedPost; onOpen: (index: numbe
   );
 }
 
-export function PostCard({ post }: { post: FeedPost }) {
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const badge = getPostBadge(post);
-  const relativeTime = useMemo(() => formatRelativeTime(post.publishedAt, post.createdAt), [post.createdAt, post.publishedAt]);
+function CommentComposer({
+  autoFocus = false,
+  disabled = false,
+  onCancel,
+  onSubmit,
+  placeholder,
+  submitLabel,
+  value,
+  onChange
+}: {
+  autoFocus?: boolean;
+  disabled?: boolean;
+  onCancel?: () => void;
+  onSubmit: () => void;
+  placeholder: string;
+  submitLabel: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="rounded-[1.25rem] border border-white/8 bg-white/[0.02] px-4 py-3">
+      <Textarea
+        autoFocus={autoFocus}
+        rows={2}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        className="min-h-[74px] resize-none border-0 bg-transparent px-0 py-0 text-sm leading-6 text-white placeholder:text-slate-500 focus-visible:ring-0"
+      />
+      <div className="mt-3 flex items-center justify-end gap-2">
+        {onCancel && (
+          <Button type="button" variant="ghost" size="sm" onClick={onCancel} className="rounded-full">
+            Cancel
+          </Button>
+        )}
+        <Button type="button" size="sm" onClick={onSubmit} disabled={disabled || !value.trim()} className="rounded-full">
+          {submitLabel}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
-  if (post.postType === "system") {
+function ThreadedComments({
+  comments,
+  loading,
+  onReply,
+  replyingToCommentId,
+  replyDraft,
+  setReplyDraft,
+  submitReply,
+  submitPending
+}: {
+  comments: PostCommentItem[];
+  loading: boolean;
+  onReply: (commentId: string) => void;
+  replyingToCommentId: string | null;
+  replyDraft: string;
+  setReplyDraft: (value: string) => void;
+  submitReply: () => void;
+  submitPending: boolean;
+}) {
+  const threads = useMemo(() => buildCommentThreads(comments), [comments]);
+
+  if (loading) {
     return (
-      <>
-        <article
-          id={`post-${post.id}`}
-          className="flex items-center justify-between gap-4 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-5"
-        >
-          <div className="flex items-center gap-4">
-            <div className="rounded-lg bg-white/[0.04] p-2 text-slate-500">
-              <BellRing className="h-4 w-4" />
-            </div>
-            <div>
-              <h5 className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">System Update</h5>
-              <p className="mt-1 text-sm text-slate-300">{post.title || post.content}</p>
+      <div className="space-y-4">
+        {Array.from({ length: 2 }).map((_, index) => (
+          <div key={index} className="flex gap-3">
+            <div className="h-8 w-8 rounded-full bg-white/[0.08]" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="h-4 w-24 rounded-full bg-white/[0.08]" />
+              <div className="h-4 w-full rounded-full bg-white/[0.05]" />
             </div>
           </div>
-          <button type="button" className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary hover:underline">
-            View
-          </button>
-        </article>
-      </>
+        ))}
+      </div>
     );
   }
 
-  if (post.postType === "announcement") {
-    return (
-      <>
-        <article
-          id={`post-${post.id}`}
-          className="relative overflow-hidden rounded-2xl border border-primary/20 bg-primary/[0.06]"
-        >
-          {post.isPinned && (
-            <div className="absolute right-0 top-0 p-4">
-              <span className="inline-flex items-center gap-1 rounded bg-primary/20 px-2 py-1 text-[10px] font-bold uppercase tracking-tight text-primary">
-                <Pin className="h-3 w-3" />
-                Pinned
-              </span>
-            </div>
-          )}
-          <div className="p-8">
-            <header className="mb-4">
-              <span className="mb-2 block text-sm font-bold uppercase tracking-[0.22em] text-primary">Official Announcement</span>
-              <h3 className="font-display text-3xl font-bold leading-tight text-white">{post.title || "Official Announcement"}</h3>
-            </header>
-            <p className="mb-6 font-ui text-sm leading-relaxed text-slate-300">{post.content}</p>
-            <div className="flex items-center gap-3">
-              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/30">
-                <span className="text-[14px] font-bold text-primary">{post.author.name.slice(0, 1).toUpperCase()}</span>
-              </div>
-              <span className="text-xs font-bold text-slate-200">{post.author.name}</span>
-              <span className="text-xs text-slate-600">•</span>
-              <span className="text-xs text-slate-500">{relativeTime}</span>
-            </div>
+  if (threads.length === 0) {
+    return <p className="text-sm text-slate-500">No replies yet. Start the thread.</p>;
+  }
+
+  return (
+    <div className="space-y-5">
+      {threads.map((comment) => (
+        <div key={comment.id} className="flex items-start gap-3">
+          <div className="flex w-8 shrink-0 flex-col items-center">
+            <Avatar avatarUrl={comment.author.avatarUrl} name={comment.author.name} size="sm" />
+            {comment.replies.length > 0 && <div className="mt-2 w-px flex-1 bg-white/10" />}
           </div>
-        </article>
-      </>
+
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2 text-[13px]">
+                <span className="font-semibold text-white">{comment.author.name}</span>
+                <span className="text-slate-600">·</span>
+                <span className="text-slate-500">{formatRelativeTime(comment.created_at, comment.created_at)}</span>
+              </div>
+              <p className="whitespace-pre-wrap text-sm leading-6 text-slate-300">{comment.content}</p>
+            </div>
+
+            <button
+              type="button"
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition-colors hover:text-white"
+              onClick={() => onReply(comment.id)}
+            >
+              <Reply className="h-3.5 w-3.5" />
+              Reply
+            </button>
+
+            {replyingToCommentId === comment.id && (
+              <CommentComposer
+                autoFocus
+                disabled={submitPending}
+                onCancel={() => onReply("")}
+                onSubmit={submitReply}
+                placeholder={`Reply to ${comment.author.name}...`}
+                submitLabel={submitPending ? "Replying..." : "Reply"}
+                value={replyDraft}
+                onChange={setReplyDraft}
+              />
+            )}
+
+            {comment.replies.length > 0 && (
+              <div className="space-y-4 border-l border-white/8 pl-4">
+                {comment.replies.map((reply) => (
+                  <div key={reply.id} className="flex items-start gap-3">
+                    <Avatar avatarUrl={reply.author.avatarUrl} name={reply.author.name} size="sm" />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2 text-[13px]">
+                        <span className="font-semibold text-white">{reply.author.name}</span>
+                        <span className="text-slate-600">·</span>
+                        <span className="text-slate-500">{formatRelativeTime(reply.created_at, reply.created_at)}</span>
+                      </div>
+                      <p className="whitespace-pre-wrap text-sm leading-6 text-slate-300">{reply.content}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ActionButton({
+  active = false,
+  children,
+  disabled = false,
+  label,
+  onClick
+}: {
+  active?: boolean;
+  children: React.ReactNode;
+  disabled?: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className={cn(
+        "inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white disabled:cursor-not-allowed disabled:opacity-50",
+        active && "text-white"
+      )}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function PostCard({ post, interactive = true }: { post: FeedPost; interactive?: boolean }) {
+  const { data: identity } = useGetIdentity<AppIdentity>();
+  const { createCommentMutation, toggleLikeMutation } = usePostFeedMutations();
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentDraft, setCommentDraft] = useState("");
+  const [replyDraft, setReplyDraft] = useState("");
+  const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(null);
+  const [liked, setLiked] = useState(post.viewerHasLiked);
+  const [reactionCount, setReactionCount] = useState(post.reactionCount);
+  const [commentCount, setCommentCount] = useState(post.commentCount);
+
+  const commentsQuery = usePostComments(post.id, commentsOpen);
+  const relativeTime = useMemo(
+    () => formatRelativeTime(post.publishedAt, post.createdAt),
+    [post.createdAt, post.publishedAt]
+  );
+
+  useEffect(() => {
+    setLiked(post.viewerHasLiked);
+    setReactionCount(post.reactionCount);
+    setCommentCount(post.commentCount);
+  }, [post.commentCount, post.reactionCount, post.viewerHasLiked]);
+
+  const shareUrl =
+    typeof window === "undefined"
+      ? `#post-${post.id}`
+      : `${window.location.origin}${window.location.pathname}#post-${post.id}`;
+
+  const engagementLine = formatEngagementLine(commentCount, reactionCount);
+  const isOwnPost = identity?.id === post.authorId;
+  const viewerName = identity?.displayName || identity?.email || "Traveler";
+  const viewerAvatarUrl = identity?.avatarUrl;
+
+  const handleToggleLike = async () => {
+    if (!interactive) {
+      return;
+    }
+
+    const nextLiked = !liked;
+    setLiked(nextLiked);
+    setReactionCount((current) => Math.max(0, current + (nextLiked ? 1 : -1)));
+
+    try {
+      await toggleLikeMutation.mutateAsync({
+        postId: post.id,
+        shouldLike: nextLiked
+      });
+    } catch (error) {
+      setLiked(!nextLiked);
+      setReactionCount((current) => Math.max(0, current + (nextLiked ? -1 : 1)));
+      toast.error(error instanceof Error ? error.message : "Could not update like.");
+    }
+  };
+
+  const handleCreateComment = async (parentCommentId: string | null) => {
+    if (!interactive) {
+      return;
+    }
+
+    const draft = parentCommentId ? replyDraft : commentDraft;
+    if (!draft.trim()) {
+      return;
+    }
+
+    try {
+      await createCommentMutation.mutateAsync({
+        content: draft,
+        parentCommentId,
+        postId: post.id
+      });
+
+      setCommentCount((current) => current + 1);
+      if (parentCommentId) {
+        setReplyDraft("");
+        setReplyingToCommentId(null);
+      } else {
+        setCommentDraft("");
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not send comment.");
+    }
+  };
+
+  const handleShare = async () => {
+    if (!interactive) {
+      return;
+    }
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          text: post.title || post.content,
+          title: post.title || "Lijiang Trip update",
+          url: shareUrl
+        });
+        return;
+      }
+
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success("Post link copied.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not share this post.");
+    }
+  };
+
+  const toggleComments = () => {
+    if (!interactive) {
+      return;
+    }
+
+    setCommentsOpen((current) => !current);
+    if (commentsOpen) {
+      setReplyingToCommentId(null);
+      setReplyDraft("");
+    }
+  };
+
+  const openReplyComposer = (commentId: string) => {
+    if (!interactive) {
+      return;
+    }
+
+    if (!commentId) {
+      setReplyingToCommentId(null);
+      setReplyDraft("");
+      return;
+    }
+
+    setCommentsOpen(true);
+    setReplyingToCommentId(commentId);
+  };
+
+  if (post.postType === "system") {
+    return (
+      <article id={`post-${post.id}`} className="border-b border-white/8 px-5 py-5 last:border-b-0 md:px-6">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-slate-400 ring-1 ring-white/10">
+            <BellRing className="h-4 w-4" />
+          </div>
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-2 text-[13px]">
+              <span className="font-semibold text-white">Trip system</span>
+              <span className="text-slate-600">·</span>
+              <span className="text-slate-500">{relativeTime}</span>
+            </div>
+            <p className="text-sm leading-6 text-slate-300">{post.title || post.content}</p>
+          </div>
+        </div>
+      </article>
     );
   }
 
   return (
     <>
-      <article
-        id={`post-${post.id}`}
-        className={cn(
-          "overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] shadow-sm",
-          post.postType === "photo" && "p-0",
-          post.postType === "normal" && "p-6"
-        )}
-      >
-        <div className={cn("space-y-4", post.postType === "photo" ? "p-0" : "p-0")}>
-          <div className="flex items-start justify-between gap-4">
-            <div className={cn("flex items-start gap-3", post.postType === "photo" ? "px-6 pt-6" : "")}>
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-sm font-semibold text-white shadow-sm">
-                {post.author.name.slice(0, 1).toUpperCase()}
-              </div>
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-bold text-white">{post.author.name}</p>
-                  {post.postType === "photo" && (
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Photo Update</p>
-                  )}
-                  {post.postType === "normal" && (
-                    <Badge variant={badge.variant} className="gap-1 border-white/10 bg-white/[0.02] text-slate-300">
-                      <badge.icon className="h-3 w-3" />
-                      {badge.label}
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </div>
-            <span className={cn("text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500", post.postType === "photo" ? "px-6 pt-6" : "")}>
-              {relativeTime}
-            </span>
+      <article id={`post-${post.id}`} className="border-b border-white/8 px-5 py-5 last:border-b-0 md:px-6">
+        <div className="flex items-start gap-3">
+          <div className="flex w-10 shrink-0 flex-col items-center">
+            <Avatar avatarUrl={post.author.avatarUrl} name={post.author.name} />
+            {(post.media.length > 0 || commentsOpen) && <div className="mt-2 w-px flex-1 bg-white/10" />}
           </div>
 
-          {post.postType === "photo" ? (
-            <>
-              <div className="px-6">
-                <p className="text-sm leading-relaxed text-slate-300">{post.content}</p>
-              </div>
-              <div className="px-1">
-                <PostMediaGrid post={post} onOpen={setLightboxIndex} />
-              </div>
-              <div className="border-t border-white/8 px-6 py-4">
-                <div className="flex items-center gap-6">
-                  <button type="button" className="inline-flex items-center gap-2 text-slate-500 transition-colors hover:text-white">
-                    <ThumbsUp className="h-4 w-4" />
-                    <span className="text-[11px] font-bold">{post.reactionCount}</span>
-                  </button>
-                  <button type="button" className="inline-flex items-center gap-2 text-slate-500 transition-colors hover:text-white">
-                    <MessageCircle className="h-4 w-4" />
-                    <span className="text-[11px] font-bold">{post.commentCount}</span>
-                  </button>
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 space-y-2">
+                <div className="flex flex-wrap items-center gap-2 text-[13px]">
+                  <span className="font-semibold text-white">{post.author.name}</span>
+                  {isOwnPost && <span className="text-slate-500">you</span>}
+                  <span className="text-slate-600">·</span>
+                  <span className="text-slate-500">{relativeTime}</span>
                 </div>
+                <PostTypeLabel post={post} />
               </div>
-            </>
-          ) : (
-            <>
-              {post.title && <h3 className="text-lg font-bold text-white">{post.title}</h3>}
-              <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-slate-300">{post.content}</p>
-            </>
-          )}
-          {post.postType === "normal" && (
-            <div className="flex items-center gap-2 text-[11px] text-slate-500">
-              <Sparkles className="h-3.5 w-3.5" />
-              Team update
             </div>
-          )}
-          {post.postType === "normal" && post.media.length > 0 && (
-            <div className="pt-2">
-              <PostMediaGrid post={post} onOpen={setLightboxIndex} />
+
+            <div
+              className={cn(
+                "space-y-3",
+                post.postType === "announcement" && "rounded-[1.5rem] border border-primary/20 bg-primary/[0.08] px-4 py-4"
+              )}
+            >
+              {post.title && (
+                <h3 className={cn("whitespace-pre-wrap text-base font-semibold text-white", post.postType === "announcement" && "text-lg")}>
+                  {post.title}
+                </h3>
+              )}
+              <p className="whitespace-pre-wrap text-[15px] leading-7 text-slate-200">{post.content}</p>
             </div>
-          )}
-          {post.postType === "normal" && (
-            <div className="flex flex-wrap items-center gap-4 border-t border-white/8 pt-3 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1">
-                <ThumbsUp className="h-3.5 w-3.5" />
-                {post.reactionCount}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <MessageCircle className="h-3.5 w-3.5" />
-                {post.commentCount}
-              </span>
+
+            {post.media.length > 0 && <PostMediaGrid post={post} onOpen={setLightboxIndex} />}
+
+            <div className="flex items-center gap-1">
+              <ActionButton
+                label={liked ? "Unlike post" : "Like post"}
+                onClick={handleToggleLike}
+                active={liked}
+                disabled={!interactive || toggleLikeMutation.isPending}
+              >
+                {toggleLikeMutation.isPending ? (
+                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Heart className={cn("h-4 w-4", liked && "fill-current")} />
+                )}
+              </ActionButton>
+
+              <ActionButton label="Reply to post" onClick={toggleComments} disabled={!interactive}>
+                <MessageCircle className="h-4 w-4" />
+              </ActionButton>
+
+              <ActionButton label="Share post" onClick={handleShare} disabled={!interactive}>
+                <SendHorizontal className="h-4 w-4" />
+              </ActionButton>
             </div>
-          )}
+
+            {engagementLine && <p className="text-[13px] text-slate-500">{engagementLine}</p>}
+
+            {interactive && commentsOpen && (
+              <div className="space-y-4 border-t border-white/8 pt-4">
+                <div className="flex items-start gap-3">
+                  <Avatar avatarUrl={viewerAvatarUrl} name={viewerName} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <CommentComposer
+                      disabled={createCommentMutation.isPending}
+                      onSubmit={() => handleCreateComment(null)}
+                      placeholder="Reply to this thread..."
+                      submitLabel={createCommentMutation.isPending ? "Sending..." : "Reply"}
+                      value={commentDraft}
+                      onChange={setCommentDraft}
+                    />
+                  </div>
+                </div>
+
+                <ThreadedComments
+                  comments={commentsQuery.data ?? []}
+                  loading={commentsQuery.isLoading}
+                  onReply={openReplyComposer}
+                  replyingToCommentId={replyingToCommentId}
+                  replyDraft={replyDraft}
+                  setReplyDraft={setReplyDraft}
+                  submitReply={() => handleCreateComment(replyingToCommentId)}
+                  submitPending={createCommentMutation.isPending}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </article>
 

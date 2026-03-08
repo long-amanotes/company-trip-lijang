@@ -1,17 +1,22 @@
 import { motion } from "framer-motion";
 import { Coins, HeartPulse, Home, Languages } from "lucide-react";
+import { useState } from "react";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { HomeFeed } from "@/modules/home/components/HomeFeed";
 import { HomeHero } from "@/modules/home/components/HomeHero";
 import { PinnedAnnouncements } from "@/modules/home/components/PinnedAnnouncements";
+import { DEFAULT_TRIP_WEATHER_STOP, TRIP_WEATHER_STOPS } from "@/modules/home/lib/trip-config";
 import { WeatherWidget } from "@/modules/home/components/WeatherWidget";
 import { useHomeFeed } from "@/modules/home/hooks/useHomeFeed";
 import { useWeatherSnapshot } from "@/modules/weather/hooks/useWeatherSnapshot";
 
 export function HomePage() {
   const { feedQuery, pinnedQuery } = useHomeFeed();
-  const weatherQuery = useWeatherSnapshot();
+  const [selectedWeatherStopId, setSelectedWeatherStopId] = useState(DEFAULT_TRIP_WEATHER_STOP.id);
+  const selectedWeatherStop =
+    TRIP_WEATHER_STOPS.find((stop) => stop.id === selectedWeatherStopId) ?? DEFAULT_TRIP_WEATHER_STOP;
+  const weatherQuery = useWeatherSnapshot(selectedWeatherStop);
 
   return (
     <PageContainer className="space-y-8 pb-16">
@@ -24,7 +29,13 @@ export function HomePage() {
       </div>
 
       <div className="lg:hidden">
-        <WeatherWidget weather={weatherQuery.data} compact />
+        <WeatherWidget
+          weather={weatherQuery.data}
+          compact
+          selectedStopId={selectedWeatherStopId}
+          stops={TRIP_WEATHER_STOPS}
+          onSelectStop={setSelectedWeatherStopId}
+        />
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -43,7 +54,12 @@ export function HomePage() {
           transition={{ delay: 0.08 }}
         >
           <PinnedAnnouncements posts={pinnedQuery.data ?? []} loading={pinnedQuery.isLoading} />
-          <WeatherWidget weather={weatherQuery.data} />
+          <WeatherWidget
+            weather={weatherQuery.data}
+            selectedStopId={selectedWeatherStopId}
+            stops={TRIP_WEATHER_STOPS}
+            onSelectStop={setSelectedWeatherStopId}
+          />
           <section className="rounded-2xl border border-primary/15 bg-primary/8 p-6">
             <h3 className="font-display text-2xl font-semibold text-white">Trip Essentials</h3>
             <ul className="mt-4 space-y-3 text-sm text-slate-300">

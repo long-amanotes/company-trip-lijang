@@ -1,4 +1,5 @@
 import { Pin } from "lucide-react";
+import { Link } from "react-router";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { FeedPost } from "@/modules/posts/types/post.types";
@@ -85,12 +86,12 @@ export function PinnedAnnouncements({ posts, loading = false, mobile = false }: 
         )}
         {!loading && posts.length > 0 && (
           <div className="border-t border-white/5 p-3">
-            <button
-              type="button"
-              className="w-full rounded-lg bg-white/[0.03] px-4 py-2 text-xs font-bold text-slate-400 transition-colors hover:text-white"
+            <Link
+              to="/announcements"
+              className="inline-flex w-full items-center justify-center rounded-lg bg-white/[0.03] px-4 py-2 text-xs font-bold text-slate-400 transition-colors hover:text-white"
             >
               View All Archive
-            </button>
+            </Link>
           </div>
         )}
       </CardContent>

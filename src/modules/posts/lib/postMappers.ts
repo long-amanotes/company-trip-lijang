@@ -57,7 +57,8 @@ export function mapPostRecord(record: RawPostRecord): FeedPost {
     legacyAnnouncementId: record.legacy_announcement_id ?? null,
     media,
     commentCount: resolveCount(record.post_comments),
-    reactionCount: resolveCount(record.post_reactions)
+    reactionCount: resolveCount(record.post_reactions),
+    viewerHasLiked: false
   };
 }
 
@@ -106,6 +107,7 @@ export function buildPreviewPost(values: PostFormValues, media: FeedPost["media"
     legacyAnnouncementId: null,
     media,
     commentCount: 0,
-    reactionCount: 0
+    reactionCount: 0,
+    viewerHasLiked: false
   };
 }

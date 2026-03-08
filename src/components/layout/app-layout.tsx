@@ -23,6 +23,38 @@ const navItems = [
   { to: "/qna", label: "Q&A", icon: MessageCircleQuestion }
 ];
 
+function HeaderAvatar({
+  avatarUrl,
+  name
+}: {
+  avatarUrl: string | null | undefined;
+  name: string;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [avatarUrl]);
+
+  if (avatarUrl && !imageFailed) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={`${name} avatar`}
+        referrerPolicy="no-referrer"
+        className="h-9 w-9 rounded-full object-cover ring-1 ring-white/15 shadow-inner"
+        onError={() => setImageFailed(true)}
+      />
+    );
+  }
+
+  return (
+    <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-xs font-semibold text-white shadow-inner">
+      {name.slice(0, 1).toUpperCase()}
+    </div>
+  );
+}
+
 export function AppLayout() {
   const { data: identity } = useGetIdentity<AppIdentity>();
   const { mutate: logout } = useLogout();
@@ -121,10 +153,8 @@ export function AppLayout() {
 
             {identity && (
               <>
-                <div className="hidden items-center gap-3 md:flex">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-xs font-semibold text-white shadow-inner">
-                    {displayName.slice(0, 1).toUpperCase()}
-                  </div>
+                <div className="flex items-center gap-3">
+                  <HeaderAvatar avatarUrl={identity.avatarUrl} name={displayName} />
                   <div className={cn("hidden transition-all duration-300", scrolled ? "xl:hidden" : "lg:block")}>
                     <p className="text-sm font-medium text-white">{displayName}</p>
                     <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{identity.role === "admin" ? "Admin" : "Traveler"}</p>

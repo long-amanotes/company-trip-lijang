@@ -1,5 +1,4 @@
 import type { AccessControlProvider } from "@refinedev/core";
-import { getDebugRole } from "@/providers/auth-provider";
 import { supabaseClient } from "@/utility/supabase-client";
 
 const adminResourcePrefixes = ["admin-"];
@@ -10,15 +9,6 @@ type RoleRecord = {
 
 export const accessControlProvider: AccessControlProvider = {
   can: async ({ resource }) => {
-    const debugRole = getDebugRole();
-    if (debugRole !== null) {
-      if (!resource) return { can: true };
-      const isAdminResource = adminResourcePrefixes.some((prefix) =>
-        resource.startsWith(prefix)
-      );
-      return { can: isAdminResource ? debugRole === "admin" : true };
-    }
-
     const { data } = await supabaseClient.auth.getUser();
     const userId = data.user?.id;
 

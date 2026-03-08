@@ -22,6 +22,7 @@ import { AdminSchedulePage } from "@/pages/admin/schedule";
 import { AdminTrackerPage } from "@/pages/admin/tracker";
 import { AuthCallbackPage } from "@/pages/auth-callback";
 import { AdminPostsPage } from "@/modules/admin/posts/AdminPostsPage";
+import { AnnouncementsPage } from "@/pages/announcements";
 import { DashboardPage } from "@/pages/dashboard";
 import { FlightsPage } from "@/pages/flights";
 import { InfoPage } from "@/pages/info";
@@ -60,6 +61,11 @@ function App() {
           {
             name: "dashboard",
             list: "/dashboard"
+          },
+          {
+            name: "announcements",
+            list: "/announcements",
+            meta: { hide: true }
           },
           {
             name: "hub",
@@ -173,6 +179,7 @@ function App() {
             }
           >
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/announcements" element={<AnnouncementsPage />} />
             <Route path="/hub" element={<Navigate to="/dashboard" replace />} />
             <Route path="/flights" element={<FlightsPage />} />
             <Route path="/schedule" element={<SchedulePage />} />
