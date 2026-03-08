@@ -92,6 +92,7 @@ function ReplyComposer({
         <UserAvatar
           avatarUrl={identity.avatarUrl}
           name={identity.displayName ?? identity.email ?? "You"}
+          fallbackSeed={identity.id}
           className="h-8 w-8 shrink-0 text-xs"
         />
       ) : (
@@ -169,6 +170,7 @@ function ReplyItem({
             <UserAvatar
               avatarUrl={reply.author.avatarUrl}
               name={reply.author.displayName}
+              fallbackSeed={reply.author.id}
               className="h-8 w-8 text-xs"
             />
           </Link>
@@ -312,6 +314,7 @@ function QuestionThreadItem({
               <UserAvatar
                 avatarUrl={question.author.avatarUrl}
                 name={question.author.displayName}
+                fallbackSeed={question.author.id}
                 className="h-10 w-10 text-sm"
               />
             </Link>
@@ -488,6 +491,7 @@ function QnaComposer({
             <UserAvatar
               avatarUrl={identity.avatarUrl}
               name={identity.displayName ?? identity.email ?? "You"}
+              fallbackSeed={identity.id}
               className="h-10 w-10 text-sm"
             />
           ) : (

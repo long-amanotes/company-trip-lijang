@@ -39,12 +39,10 @@ export function AppLayout() {
   }, [pathname]);
 
   const allNavItems = useMemo(() => {
-    const base = navConfig.map((item) => ({ ...item, label: t(item.labelKey) }));
-    if (identity?.role !== "admin") {
-      return base;
-    }
-    return [...base, { to: "/admin/overview", label: t("navigation:admin"), icon: Shield }];
-  }, [identity?.role, t]);
+    return navConfig.map((item) => ({ ...item, label: t(item.labelKey) }));
+  }, [t]);
+
+  const isAdmin = identity?.role === "admin";
 
   const displayName = identity?.displayName || identity?.email || t("common:app.traveler");
   const roleLabel = identity?.role === "admin" ? t("common:app.admin") : t("common:app.traveler");
@@ -108,6 +106,15 @@ export function AppLayout() {
           </div>
 
           <div className="flex items-center gap-3">
+            {isAdmin && (
+              <Link
+                to="/admin/overview"
+                className="hidden items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-400 transition-all hover:border-white/25 hover:bg-white/[0.08] hover:text-white lg:flex"
+              >
+                <Shield className="h-3.5 w-3.5" />
+                {t("navigation:admin")}
+              </Link>
+            )}
             <LanguageSwitcher className="hidden sm:flex" />
             <div className="hidden items-center gap-3 xl:flex">
               <div className={cn("relative", getHeaderSearchClasses(scrolled))}>
@@ -131,6 +138,7 @@ export function AppLayout() {
                   <UserAvatar
                     avatarUrl={identity.avatarUrl}
                     name={displayName}
+                    fallbackSeed={identity.id}
                     className="h-9 w-9 text-xs ring-white/15"
                     fallbackClassName="border border-white/15 bg-white/[0.04]"
                   />
@@ -174,6 +182,18 @@ export function AppLayout() {
                   {item.label}
                 </NavLink>
               ))}
+              {isAdmin && (
+                <>
+                  <div className="my-1 border-t border-white/[0.06]" />
+                  <Link
+                    to="/admin/overview"
+                    className="inline-flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-slate-400 transition-colors hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+                  >
+                    <Shield className="h-4 w-4" />
+                    {t("navigation:admin")}
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </>

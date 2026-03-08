@@ -92,7 +92,7 @@ export function PostComposer() {
     <section className="px-5 py-5 md:px-6">
       <div className="flex items-start gap-3">
         <Link to={getProfilePath(identity?.id, identity?.id)} className="shrink-0 transition-transform hover:scale-[1.02]">
-          <UserAvatar avatarUrl={identity?.avatarUrl} name={displayName} className="h-11 w-11 text-sm" />
+          <UserAvatar avatarUrl={identity?.avatarUrl} name={displayName} fallbackSeed={identity?.id} className="h-11 w-11 text-sm" />
         </Link>
 
         <div className="min-w-0 flex-1 space-y-4">

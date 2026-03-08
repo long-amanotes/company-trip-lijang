@@ -84,15 +84,17 @@ function formatEngagementLine(commentCount: number, reactionCount: number) {
 function Avatar({
   avatarUrl,
   name,
+  fallbackSeed,
   size = "md"
 }: {
   avatarUrl: string | null | undefined;
   name: string;
+  fallbackSeed?: string | null;
   size?: "sm" | "md";
 }) {
   const sizeClass = size === "sm" ? "h-8 w-8 text-xs" : "h-10 w-10 text-sm";
 
-  return <UserAvatar avatarUrl={avatarUrl} name={name} className={sizeClass} />;
+  return <UserAvatar avatarUrl={avatarUrl} name={name} fallbackSeed={fallbackSeed} className={sizeClass} />;
 }
 
 function PostTypeLabel({ post }: { post: FeedPost }) {
@@ -251,7 +253,7 @@ function ThreadedComments({
         <div key={comment.id} className="flex items-start gap-3">
           <div className="flex w-8 shrink-0 flex-col items-center">
             <Link to={getProfilePath(comment.author.id)} className="transition-transform hover:scale-[1.03]">
-              <Avatar avatarUrl={comment.author.avatarUrl} name={comment.author.name} size="sm" />
+              <Avatar avatarUrl={comment.author.avatarUrl} name={comment.author.name} fallbackSeed={comment.author.id} size="sm" />
             </Link>
             {comment.replies.length > 0 && <div className="mt-2 w-px flex-1 bg-white/10" />}
           </div>
@@ -295,7 +297,7 @@ function ThreadedComments({
                 {comment.replies.map((reply) => (
                   <div key={reply.id} className="flex items-start gap-3">
                     <Link to={getProfilePath(reply.author.id)} className="transition-transform hover:scale-[1.03]">
-                      <Avatar avatarUrl={reply.author.avatarUrl} name={reply.author.name} size="sm" />
+                      <Avatar avatarUrl={reply.author.avatarUrl} name={reply.author.name} fallbackSeed={reply.author.id} size="sm" />
                     </Link>
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-[13px]">
@@ -578,7 +580,7 @@ export function PostCard({
         <div className={articleBodyClasses}>
           <div className="flex w-10 shrink-0 flex-col items-center">
             <Link to={getProfilePath(post.author.id, identity?.id)} className="transition-transform hover:scale-[1.03]">
-              <Avatar avatarUrl={post.author.avatarUrl} name={post.author.name} />
+              <Avatar avatarUrl={post.author.avatarUrl} name={post.author.name} fallbackSeed={post.author.id} />
             </Link>
             {(post.media.length > 0 || commentsOpen) && <div className="mt-2 w-px flex-1 bg-white/10" />}
           </div>
@@ -659,7 +661,7 @@ export function PostCard({
             {interactive && commentsOpen && (
               <div className="space-y-4 border-t border-white/8 pt-4">
                 <div className="flex items-start gap-3">
-                  <Avatar avatarUrl={viewerAvatarUrl} name={viewerName} size="sm" />
+                  <Avatar avatarUrl={viewerAvatarUrl} name={viewerName} fallbackSeed={identity?.id} size="sm" />
                   <div className="min-w-0 flex-1">
                     <CommentComposer
                       disabled={createCommentMutation.isPending}

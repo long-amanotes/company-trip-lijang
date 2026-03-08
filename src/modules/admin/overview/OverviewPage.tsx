@@ -101,6 +101,7 @@ export function OverviewPage() {
                       <UserAvatar
                         avatarUrl={act.avatar_url}
                         name={name}
+                        fallbackSeed={act.user_id ?? undefined}
                         className="h-5 w-5 flex-shrink-0 text-[9px]"
                       />
                       <span className="min-w-0 flex-1 truncate text-xs font-medium text-slate-300">{name}</span>

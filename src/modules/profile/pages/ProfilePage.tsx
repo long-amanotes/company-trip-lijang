@@ -238,7 +238,7 @@ function ReplyCard({ reply }: { reply: ProfileReplyItem }) {
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
           <Link to={getProfilePath(reply.postAuthorId)} className="shrink-0 transition-transform hover:scale-[1.02]">
-            <UserAvatar avatarUrl={reply.postAuthorAvatarUrl} name={reply.postAuthorName} className="h-11 w-11 text-sm" />
+            <UserAvatar avatarUrl={reply.postAuthorAvatarUrl} name={reply.postAuthorName} fallbackSeed={reply.postAuthorId} className="h-11 w-11 text-sm" />
           </Link>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -428,7 +428,7 @@ export function ProfilePage() {
           animate={{ opacity: 1, y: 0 }}
         >
           <div className="flex items-start gap-5">
-            <UserAvatar avatarUrl={profile.avatarUrl} name={profile.displayName} className="h-24 w-24 text-xl md:h-28 md:w-28 md:text-2xl" />
+            <UserAvatar avatarUrl={profile.avatarUrl} name={profile.displayName} fallbackSeed={profile.id} className="h-24 w-24 text-xl md:h-28 md:w-28 md:text-2xl" />
 
             <div className="space-y-4">
               <div>

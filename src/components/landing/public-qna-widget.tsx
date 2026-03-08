@@ -185,6 +185,7 @@ export function PublicQnAWidget() {
               <UserAvatar
                 avatarUrl={qa.author_avatar_url}
                 name={qa.is_anonymous || !qa.author_id ? "Anonymous" : "User"}
+                fallbackSeed={qa.author_id ?? qa.id}
                 className="h-8 w-8 shrink-0 text-xs"
               />
               <div className="min-w-0 flex-1">

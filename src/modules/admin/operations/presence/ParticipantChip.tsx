@@ -5,6 +5,7 @@ interface ParticipantChipProps {
   displayName: string | null;
   avatarUrl: string | null;
   email: string;
+  userId?: string | null;
   lastSeenAt?: string;
   size?: "sm" | "md";
   className?: string;
@@ -23,6 +24,7 @@ export function ParticipantChip({
   displayName,
   avatarUrl,
   email,
+  userId,
   lastSeenAt,
   size = "sm",
   className,
@@ -41,6 +43,7 @@ export function ParticipantChip({
       <UserAvatar
         avatarUrl={avatarUrl}
         name={name}
+        fallbackSeed={userId ?? email}
         className={cn(avatarSize, "flex-shrink-0")}
         fallbackClassName="text-[9px]"
       />
@@ -76,6 +79,7 @@ export function ParticipantAvatarStack({ participants, max = 5, size = "h-7 w-7 
             key={p.user_id}
             avatarUrl={p.avatar_url}
             name={name}
+            fallbackSeed={p.user_id}
             className={cn(size, "ring-2 ring-slate-900")}
             fallbackClassName="text-[9px]"
           />

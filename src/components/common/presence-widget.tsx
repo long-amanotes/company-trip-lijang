@@ -59,6 +59,7 @@ export function PresenceWidget({ pagePath, postId, profileId, questionId, classN
             displayName={v.display_name}
             avatarUrl={v.avatar_url}
             email={v.email}
+            userId={v.user_id}
             lastSeenAt={v.last_seen_at}
           />
         ))}

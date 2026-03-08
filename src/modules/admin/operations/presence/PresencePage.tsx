@@ -78,6 +78,7 @@ export function PresencePage() {
                     displayName={viewer.display_name}
                     avatarUrl={viewer.avatar_url}
                     email={viewer.email}
+                    userId={viewer.user_id}
                     lastSeenAt={viewer.last_seen_at}
                     size="md"
                   />

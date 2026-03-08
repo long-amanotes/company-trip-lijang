@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import type { AppIdentity } from "@/types/app";
 
+import { UserAvatar } from "@/components/common/user-avatar";
 import { LanguageSwitcher } from "@/components/common/language-switcher";
 
 const sectionKeys: Record<string, string> = {
@@ -55,18 +56,12 @@ export function AdminTopBar() {
         <div className="flex items-center gap-3">
           {identity && (
             <div className="flex items-center gap-2.5">
-              {identity.avatarUrl ? (
-                <img
-                  src={identity.avatarUrl}
-                  alt={displayName}
-                  referrerPolicy="no-referrer"
-                  className="h-7 w-7 rounded-full object-cover ring-1 ring-white/10"
-                />
-              ) : (
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.06] text-[10px] font-semibold text-white">
-                  {displayName.slice(0, 1).toUpperCase()}
-                </div>
-              )}
+              <UserAvatar
+                avatarUrl={identity.avatarUrl}
+                name={displayName}
+                fallbackSeed={identity.id}
+                className="h-7 w-7 ring-white/10"
+              />
               <span className="hidden text-xs font-medium text-slate-400 lg:inline">{displayName}</span>
             </div>
           )}
