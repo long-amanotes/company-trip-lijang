@@ -27,6 +27,22 @@
   "questions": "Câu hỏi",
   "polls": "Bình chọn",
   "posts": "Bài viết",
+  "admins": {
+    "title": "Quản trị viên",
+    "description": "Quản lý người được truy cập khu vực quản trị.",
+    "addAdmin": "Thêm admin",
+    "searchUser": "Tìm theo tên hoặc email",
+    "noUsersToAdd": "Không còn user nào để thêm làm admin.",
+    "user": "Người dùng",
+    "email": "Email",
+    "role": "Vai trò",
+    "actions": "Thao tác",
+    "removeAdmin": "Gỡ quyền admin",
+    "removeConfirmTitle": "Gỡ quyền truy cập admin",
+    "removeConfirmDescription": "Người này sẽ không còn truy cập khu vực quản trị. Họ vẫn dùng app như user thường.",
+    "emptyTitle": "Chưa có admin",
+    "emptyDescription": "Thêm người dùng làm admin để họ truy cập khu vực quản trị."
+  },
   "dialog": {
     "confirm": "Xác nhận",
     "cancel": "Hủy",

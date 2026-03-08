@@ -27,6 +27,22 @@
   "questions": "Questions",
   "polls": "Polls",
   "posts": "Posts",
+  "admins": {
+    "title": "Admins",
+    "description": "Manage who can access the admin panel.",
+    "addAdmin": "Add admin",
+    "searchUser": "Search by name or email",
+    "noUsersToAdd": "No users available to add as admin.",
+    "user": "User",
+    "email": "Email",
+    "role": "Role",
+    "actions": "Actions",
+    "removeAdmin": "Remove admin",
+    "removeConfirmTitle": "Remove admin access",
+    "removeConfirmDescription": "This user will lose access to the admin panel. They can still use the app as a regular user.",
+    "emptyTitle": "No admins yet",
+    "emptyDescription": "Add users as admins so they can access the admin panel."
+  },
   "dialog": {
     "confirm": "Confirm",
     "cancel": "Cancel",

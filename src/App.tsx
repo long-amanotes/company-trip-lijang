@@ -40,6 +40,7 @@ import { ContentLibraryPage } from "@/modules/admin/content/library/ContentLibra
 import { AnnouncementsPage as AdminAnnouncementsPage } from "@/modules/admin/content/announcements/AnnouncementsPage";
 import { QuestionsPage } from "@/modules/admin/community/questions/QuestionsPage";
 import { PollsPage } from "@/modules/admin/community/polls/PollsPage";
+import { AdminsPage } from "@/modules/admin/settings/admins/AdminsPage";
 import { AnnouncementsPage } from "@/pages/announcements";
 import { DashboardPage } from "@/pages/dashboard";
 import { FlightsPage } from "@/pages/flights";
@@ -220,6 +221,11 @@ function App() {
             meta: { hide: true }
           },
           {
+            name: "admin-admins",
+            list: "/admin/admins",
+            meta: { hide: true }
+          },
+          {
             name: "page_views",
             meta: { hide: true }
           },
@@ -311,6 +317,7 @@ function App() {
               <Route path="community/questions" element={<QuestionsPage />} />
               <Route path="community/polls" element={<PollsPage />} />
               <Route path="posts" element={<AdminPostsPage />} />
+              <Route path="admins" element={<AdminsPage />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />

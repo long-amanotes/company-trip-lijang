@@ -1,4 +1,4 @@
-import { Activity, LayoutDashboard, Users, Plane, FileText, MessageCircle } from "lucide-react";
+import { Activity, LayoutDashboard, Users, Plane, FileText, MessageCircle, Shield } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ const navSectionConfig = [
   { id: "logistics", labelKey: "logistics", icon: Plane, path: "/admin/logistics/flights" },
   { id: "content", labelKey: "content", icon: FileText, path: "/admin/content/library" },
   { id: "community", labelKey: "community", icon: MessageCircle, path: "/admin/community/questions" },
+  { id: "admins", labelKey: "admins.title", icon: Shield, path: "/admin/admins" },
 ];
 
 export function AdminFloatingNav() {
@@ -24,6 +25,7 @@ export function AdminFloatingNav() {
     if (pathname.startsWith("/admin/logistics")) return "logistics";
     if (pathname.startsWith("/admin/content")) return "content";
     if (pathname.startsWith("/admin/community")) return "community";
+    if (pathname.startsWith("/admin/admins")) return "admins";
     return "overview";
   };
 
