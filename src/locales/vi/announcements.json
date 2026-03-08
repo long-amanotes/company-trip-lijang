@@ -1,0 +1,13 @@
+{
+  "importantNotices": "Thông báo quan trọng",
+  "severity": {
+    "urgent": "Khẩn cấp",
+    "important": "Quan trọng",
+    "info": "Thông tin"
+  },
+  "noAnnouncements": "Chưa có thông báo",
+  "viewAll": "Xem tất cả",
+  "archiveTitle": "Kho lưu thông báo",
+  "archiveDescription": "Duyệt mọi cập nhật chuyến đi đã xuất bản từ vận hành, hậu cần và đội hiện trường.",
+  "noPublishedYet": "Chưa có thông báo nào được xuất bản."
+}

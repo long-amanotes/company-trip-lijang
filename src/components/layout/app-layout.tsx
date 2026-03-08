@@ -1,8 +1,11 @@
 import { useGetIdentity, useLogout } from "@refinedev/core";
-import { CalendarClock, FileText, Home, LogOut, Menu, MessageCircleQuestion, Plane, Search, Shield, X } from "lucide-react";
+import { FileText, Home, LogOut, MapPinned, Menu, MessageCircleQuestion, Search, Shield, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 
+import { LanguageSwitcher } from "@/components/common/language-switcher";
+import { UserAvatar } from "@/components/common/user-avatar";
 import {
   getDesktopNavLinkClasses,
   getHeaderActionButtonClasses,
@@ -16,47 +19,15 @@ import { cn } from "@/lib/utils";
 import { useScrolled } from "@/shared/hooks/use-scrolled";
 import type { AppIdentity } from "@/types/app";
 
-const navItems = [
-  { to: "/dashboard", label: "Home", icon: Home },
-  { to: "/flights", label: "Flights", icon: Plane },
-  { to: "/schedule", label: "Schedule", icon: CalendarClock },
-  { to: "/info", label: "Trip Guide", icon: FileText },
-  { to: "/qna", label: "Q&A", icon: MessageCircleQuestion }
+const navConfig = [
+  { to: "/dashboard", labelKey: "navigation:home" as const, icon: Home },
+  { to: "/journey", labelKey: "navigation:journey" as const, icon: MapPinned },
+  { to: "/info", labelKey: "navigation:tripGuide" as const, icon: FileText },
+  { to: "/qna", labelKey: "navigation:qna" as const, icon: MessageCircleQuestion },
 ];
 
-function HeaderAvatar({
-  avatarUrl,
-  name
-}: {
-  avatarUrl: string | null | undefined;
-  name: string;
-}) {
-  const [imageFailed, setImageFailed] = useState(false);
-
-  useEffect(() => {
-    setImageFailed(false);
-  }, [avatarUrl]);
-
-  if (avatarUrl && !imageFailed) {
-    return (
-      <img
-        src={avatarUrl}
-        alt={`${name} avatar`}
-        referrerPolicy="no-referrer"
-        className="h-9 w-9 rounded-full object-cover ring-1 ring-white/15 shadow-inner"
-        onError={() => setImageFailed(true)}
-      />
-    );
-  }
-
-  return (
-    <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-xs font-semibold text-white shadow-inner">
-      {name.slice(0, 1).toUpperCase()}
-    </div>
-  );
-}
-
 export function AppLayout() {
+  const { t } = useTranslation(["common", "navigation"]);
   const { data: identity } = useGetIdentity<AppIdentity>();
   const { mutate: logout } = useLogout();
   const { pathname } = useLocation();
@@ -68,14 +39,15 @@ export function AppLayout() {
   }, [pathname]);
 
   const allNavItems = useMemo(() => {
+    const base = navConfig.map((item) => ({ ...item, label: t(item.labelKey) }));
     if (identity?.role !== "admin") {
-      return navItems;
+      return base;
     }
+    return [...base, { to: "/admin/overview", label: t("navigation:admin"), icon: Shield }];
+  }, [identity?.role, t]);
 
-    return [...navItems, { to: "/admin/posts", label: "Admin", icon: Shield }];
-  }, [identity?.role]);
-
-  const displayName = identity?.displayName || identity?.email || "Traveler";
+  const displayName = identity?.displayName || identity?.email || t("common:app.traveler");
+  const roleLabel = identity?.role === "admin" ? t("common:app.admin") : t("common:app.traveler");
 
   return (
     <div className="trip-shell min-h-screen text-slate-100">
@@ -86,7 +58,7 @@ export function AppLayout() {
               variant="ghost"
               size="sm"
               className="lg:hidden text-slate-300 hover:bg-white/5 hover:text-white"
-              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-label={mobileMenuOpen ? t("common:aria.closeNav") : t("common:aria.openNav")}
               onClick={() => setMobileMenuOpen((current) => !current)}
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -102,10 +74,10 @@ export function AppLayout() {
               </div>
               <div>
                 <p className={cn("font-display font-bold tracking-tight text-white transition-all duration-300", scrolled ? "text-base" : "text-lg")}>
-                  Amanotes Lijiang 2026
+                  {t("common:app.title")}
                 </p>
                 <p className={cn("font-ui text-slate-500 transition-all duration-300", scrolled ? "hidden" : "text-[10px] uppercase tracking-[0.2em]")}>
-                  Companion App
+                  {t("common:app.subtitle")}
                 </p>
               </div>
             </Link>
@@ -136,12 +108,13 @@ export function AppLayout() {
           </div>
 
           <div className="flex items-center gap-3">
+            <LanguageSwitcher className="hidden sm:flex" />
             <div className="hidden items-center gap-3 xl:flex">
               <div className={cn("relative", getHeaderSearchClasses(scrolled))}>
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input
                   type="text"
-                  placeholder="Search trip updates..."
+                  placeholder={t("navigation:searchPlaceholder")}
                   className="h-9 w-full rounded-full border border-white/10 bg-white/[0.03] pl-9 pr-4 text-xs text-slate-200 outline-none transition-all placeholder:text-slate-500 focus:border-primary/60"
                 />
               </div>
@@ -155,15 +128,20 @@ export function AppLayout() {
             {identity && (
               <>
                 <Link to={getProfilePath(identity.id, identity.id)} className="flex items-center gap-3 transition-opacity hover:opacity-90">
-                  <HeaderAvatar avatarUrl={identity.avatarUrl} name={displayName} />
+                  <UserAvatar
+                    avatarUrl={identity.avatarUrl}
+                    name={displayName}
+                    className="h-9 w-9 text-xs ring-white/15"
+                    fallbackClassName="border border-white/15 bg-white/[0.04]"
+                  />
                   <div className={cn("hidden transition-all duration-300", scrolled ? "xl:hidden" : "lg:block")}>
                     <p className="text-sm font-medium text-white">{displayName}</p>
-                    <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{identity.role === "admin" ? "Admin" : "Traveler"}</p>
+                    <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{roleLabel}</p>
                   </div>
                 </Link>
                 <Button variant="ghost" size="sm" className="text-slate-300 hover:bg-white/5 hover:text-white" onClick={() => logout()}>
                   <LogOut className="mr-1 h-4 w-4" />
-                  <span className="hidden sm:inline">Logout</span>
+                  <span className="hidden sm:inline">{t("navigation:logout")}</span>
                 </Button>
               </>
             )}
@@ -175,7 +153,7 @@ export function AppLayout() {
         <>
           <button
             type="button"
-            aria-label="Close navigation overlay"
+            aria-label={t("common:aria.closeOverlay")}
             className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden"
             onClick={() => setMobileMenuOpen(false)}
           />

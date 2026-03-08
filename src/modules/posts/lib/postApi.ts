@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { supabaseClient } from "@/utility/supabase-client";
 import type { FeedPost, PostCommentItem, PostFormValues } from "@/modules/posts/types/post.types";
 import { mapPostRecord, sortFeedPosts, sortPinnedAnnouncements } from "@/modules/posts/lib/postMappers";
@@ -139,7 +140,7 @@ export async function fetchPostById(postId: string) {
 export function sanitizePostInput(values: PostFormValues) {
   const content = values.content.trim();
   if (!content) {
-    throw new Error("Content is required.");
+    throw new Error(i18n.t("validation:contentRequired"));
   }
 
   const postType = values.postType;

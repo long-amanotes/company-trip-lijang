@@ -1,4 +1,5 @@
 import { AlertTriangle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { PostCard } from "@/modules/posts/components/PostCard";
 import { PostComposer } from "@/modules/posts/components/PostComposer";
@@ -11,6 +12,7 @@ interface HomeFeedProps {
 }
 
 export function HomeFeed({ posts, loading = false, error = null }: HomeFeedProps) {
+  const { t } = useTranslation("errors");
   return (
     <div className="overflow-hidden rounded-[2rem] border border-white/8 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_45%),linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.015))] backdrop-blur-md">
       <PostComposer />
@@ -47,7 +49,7 @@ export function HomeFeed({ posts, loading = false, error = null }: HomeFeedProps
 
         {!loading && !error && posts.length === 0 && (
           <div className="px-5 py-8 text-sm text-slate-400 md:px-6">
-            No posts yet. Trip updates, quick notes, and photo threads will appear here.
+            {t("noPostsYet")}
           </div>
         )}
 

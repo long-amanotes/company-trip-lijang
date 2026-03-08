@@ -1,5 +1,6 @@
 import { AlertCircle, AlertTriangle, ArrowRight, Info, Megaphone } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -15,32 +16,33 @@ type AnnouncementsWidgetProps = {
 
 const MAX_PUBLIC_NOTICES = 5;
 
-const severityConfig: Record<
+const severityConfigKeys: Record<
   AnnouncementSeverity,
   {
     icon: typeof AlertCircle;
-    label: string;
+    labelKey: "urgent" | "important" | "info";
     tone: "critical" | "warning" | "info";
   }
 > = {
   critical: {
     icon: AlertCircle,
-    label: "Urgent",
+    labelKey: "urgent",
     tone: "critical"
   },
   warning: {
     icon: AlertTriangle,
-    label: "Important",
+    labelKey: "important",
     tone: "warning"
   },
   info: {
     icon: Info,
-    label: "Info",
+    labelKey: "info",
     tone: "info"
   }
 };
 
 export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps) {
+  const { t } = useTranslation("announcements");
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
 
   useEffect(() => {
@@ -81,13 +83,13 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
       <div className="flex items-center gap-3 mb-2">
         <Megaphone className="text-primary" size={28} />
         <h3 className="font-ui font-bold text-xl tracking-tight text-white">
-          Important Notices
+          {t("importantNotices")}
         </h3>
       </div>
 
       <div className="flex flex-col gap-8">
         {visibleAnnouncements.map((announcement) => {
-          const config = severityConfig[announcement.severity];
+          const config = severityConfigKeys[announcement.severity];
           const Icon = config.icon;
           const colors = getSemanticStatusColors(config.tone);
 
@@ -114,7 +116,7 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
                     variant="outline"
                     className={cn("border text-[10px]", colors.text, colors.border)}
                   >
-                    {config.label}
+                    {t(`severity.${config.labelKey}`)}
                   </Badge>
                 </div>
                 <p className="text-xs text-slate-400 mt-1 line-clamp-2">
@@ -133,7 +135,7 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
               className="group inline-flex w-full items-center justify-between gap-3 rounded-full bg-white px-4 py-3 text-left font-ui text-[11px] font-black uppercase tracking-[0.18em] text-slate-950 shadow-[0_12px_28px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
             >
               <span className="truncate">
-                See {hiddenAnnouncementsCount} more notice{hiddenAnnouncementsCount > 1 ? "s" : ""}
+                {t("viewAll")} ({hiddenAnnouncementsCount})
               </span>
               <ArrowRight
                 size={16}
@@ -152,7 +154,7 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
               aria-hidden
             />
             <p className="text-sm text-slate-400 max-w-[220px]">
-              No announcements at this time.
+              {t("noAnnouncements")}
             </p>
           </div>
         )}

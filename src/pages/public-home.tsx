@@ -1,9 +1,11 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { useInvalidateAuthStore, useLogin } from "@refinedev/core";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import { LanguageSwitcher } from "@/components/common/language-switcher";
 import { CountdownTimer } from "@/components/landing/countdown-timer";
 import { PublicQnAWidget } from "@/components/landing/public-qna-widget";
 import { AnnouncementsWidget } from "@/components/landing/announcements-widget";
@@ -60,9 +62,13 @@ export function PublicHomePage() {
   const invalidateAuthStore = useInvalidateAuthStore();
   const [debugEntering, setDebugEntering] = useState(false);
   const [isLoginPromptActive, setIsLoginPromptActive] = useState(false);
+  const { t } = useTranslation(["auth", "dashboard", "errors"]);
   const [loginPromptReason, setLoginPromptReason] = useState(
-    "Sign in to view your full trip dashboard and all Important Notices."
+    () => t("auth:signInPrompt")
   );
+  useEffect(() => {
+    setLoginPromptReason(t("auth:signInPrompt"));
+  }, [t]);
 
   useEffect(() => {
     fetchBackgroundImages();
@@ -157,9 +163,9 @@ export function PublicHomePage() {
       await invalidateAuthStore();
       navigate(account.redirectTo, { replace: true });
     } catch (error) {
-      toast.error("Local dev sign-in failed", {
+      toast.error(t("auth:localDevSignInFailed"), {
         description:
-          error instanceof Error ? error.message : "Could not create a local Supabase session."
+          error instanceof Error ? error.message : t("auth:couldNotCreateSession"),
       });
     } finally {
       setDebugEntering(false);
@@ -180,7 +186,7 @@ export function PublicHomePage() {
   }
 
   function handleRequireLoginForAnnouncements() {
-    const reason = "Sign in with Google to unlock the rest of the Important Notices.";
+    const reason = t("auth:signInUnlockNotices");
     highlightLoginCta(reason);
 
     if (window.matchMedia("(min-width: 1024px)").matches) {
@@ -212,6 +218,9 @@ export function PublicHomePage() {
 
   return (
     <div className="signin-glass-theme relative min-h-screen overflow-hidden bg-black text-slate-100">
+      <div className="absolute top-4 right-4 z-20">
+        <LanguageSwitcher />
+      </div>
       {/* Hero Background: slow zoom + crossfade; stronger dark overlay so hero takes 60–70% attention */}
       <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none hero-vignette">
         <div className="hero-bg-animate absolute inset-0 w-full h-full">
@@ -256,7 +265,7 @@ export function PublicHomePage() {
                 animate={fadeUp.animate}
                 transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 0 }}
               >
-                Amanotes Lijiang Trip 2026
+                {t("dashboard:tripTitle")}
               </motion.p>
               <motion.h1
                 className="font-display text-6xl md:text-8xl lg:text-9xl font-bold leading-[1.05] text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)]"
@@ -264,9 +273,12 @@ export function PublicHomePage() {
                 animate={fadeUp.animate}
                 transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 1 }}
               >
-                Ready for
-                <br />
-                Lijiang?
+                {t("dashboard:readyForLijiang").split("\n").map((line, i, arr) => (
+                  <span key={i}>
+                    {line}
+                    {i < arr.length - 1 && <br />}
+                  </span>
+                ))}
               </motion.h1>
               <motion.div
                 className="mx-auto h-1 w-52 rounded-full bg-cta-gradient shadow-[0_0_20px_rgba(255,255,255,0.18)]"
@@ -280,8 +292,7 @@ export function PublicHomePage() {
                 animate={fadeUp.animate}
                 transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 3 }}
               >
-                Your personal trip dashboard is almost ready. We're finalizing the details for your
-                legendary adventure.
+                {t("dashboard:heroSubtext")}
               </motion.p>
             </div>
 
@@ -320,7 +331,7 @@ export function PublicHomePage() {
                     className="w-5 h-5"
                   />
                 </span>
-                <span>{isPending ? "Redirecting..." : "Sign in with Google"}</span>
+                <span>{isPending ? t("auth:redirecting") : t("auth:signInWithGoogle")}</span>
               </motion.button>
               <p
                 className={cn(
@@ -344,7 +355,7 @@ export function PublicHomePage() {
                 <div className="flex items-center gap-3 w-full max-w-[400px]">
                   <div className="h-[1px] flex-1 bg-slate-500/30" />
                   <span className="text-[10px] font-ui tracking-[0.2em] uppercase text-slate-400 font-semibold">
-                    Development Only
+                    {t("auth:devOnly")}
                   </span>
                   <div className="h-[1px] flex-1 bg-slate-500/30" />
                 </div>
@@ -356,7 +367,7 @@ export function PublicHomePage() {
                     disabled={debugEntering}
                     className="flex-1 px-4 py-3 rounded-lg border border-slate-500/40 bg-slate-800/40 text-slate-300 text-sm font-ui font-medium hover:bg-slate-700/50 hover:border-slate-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
                   >
-                    {debugEntering ? "Signing in…" : "Sign in as Admin"}
+                    {debugEntering ? t("auth:signingIn") : t("auth:signInAsAdmin")}
                   </button>
 
                   <button
@@ -365,7 +376,7 @@ export function PublicHomePage() {
                     disabled={debugEntering}
                     className="flex-1 px-4 py-3 rounded-lg border border-slate-500/40 bg-slate-800/40 text-slate-300 text-sm font-ui font-medium hover:bg-slate-700/50 hover:border-slate-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
                   >
-                    {debugEntering ? "Signing in…" : "Sign in as Local User"}
+                    {debugEntering ? t("auth:signingIn") : t("auth:signInAsLocalUser")}
                   </button>
                 </div>
               </motion.div>
@@ -386,7 +397,7 @@ export function PublicHomePage() {
         {/* Bottom Decoration */}
         <div className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden lg:flex items-center gap-4 opacity-40 font-ui text-[10px] tracking-[0.5em] uppercase text-white whitespace-nowrap">
           <span className="w-12 h-[1px] bg-cta-gradient"></span>
-          Explore the beauty of China
+          {t("dashboard:exploreBeauty")}
           <span className="w-12 h-[1px] bg-cta-gradient"></span>
         </div>
       </main>

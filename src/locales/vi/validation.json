@@ -1,0 +1,7 @@
+{
+  "required": "Trường này là bắt buộc",
+  "contentRequired": "Nội dung là bắt buộc.",
+  "invalidEmail": "Email không hợp lệ",
+  "minLength": "Tối thiểu {{count}} ký tự",
+  "maxLength": "Tối đa {{count}} ký tự"
+}

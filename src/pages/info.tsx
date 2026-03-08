@@ -1,4 +1,5 @@
 import ReactMarkdown from "react-markdown";
+import { useTranslation } from "react-i18next";
 
 import { PageContainer } from "@/components/layout/page-container";
 import {
@@ -28,12 +29,13 @@ const guides = [
 ];
 
 export function InfoPage() {
+  const { t } = useTranslation("info");
   return (
     <PageContainer>
       <Card className="glass-card border-0">
         <CardHeader>
-          <CardTitle className="text-3xl">Trip Guide</CardTitle>
-          <CardDescription>Markdown-based CMS rendered in accordion layout.</CardDescription>
+          <CardTitle className="text-3xl">{t("title")}</CardTitle>
+          <CardDescription>{t("description")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Accordion type="single" collapsible>

@@ -6,26 +6,35 @@ import routerProvider, {
 } from "@refinedev/react-router";
 import { dataProvider, liveProvider } from "@refinedev/supabase";
 import { Analytics } from "@vercel/analytics/react";
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 
 import { AdminGuard } from "@/components/common/admin-guard";
+import { DocumentLangSync } from "@/components/common/document-lang-sync";
 import { LoadingScreen } from "@/components/common/loading-screen";
 import { AppLayout } from "@/components/layout/app-layout";
 import { accessControlProvider } from "@/providers/access-control-provider";
 import authProvider from "@/providers/auth-provider";
-import { AdminAllocationsPage } from "@/pages/admin/allocations";
-import { AdminContentPage } from "@/pages/admin/content";
-import { AdminFlightsPage } from "@/pages/admin/flights";
-import { AdminQnaModerationPage } from "@/pages/admin/qna-moderation";
-import { AdminSchedulePage } from "@/pages/admin/schedule";
-import { AdminTrackerPage } from "@/pages/admin/tracker";
 import { AuthCallbackPage } from "@/pages/auth-callback";
 import { AdminPostsPage } from "@/modules/admin/posts/AdminPostsPage";
+import { AdminLayout } from "@/modules/admin/layout/AdminLayout";
+import { OverviewPage } from "@/modules/admin/overview/OverviewPage";
+import { UserTrackerPage } from "@/modules/admin/operations/tracker/UserTrackerPage";
+import { AllocationsPage } from "@/modules/admin/operations/allocations/AllocationsPage";
+import { ContactsPage as AdminContactsPage } from "@/modules/admin/logistics/contacts/ContactsPage";
+import { FlightsPage as AdminFlightsPage } from "@/modules/admin/logistics/flights/FlightsPage";
+import { JourneyComposerPage } from "@/modules/admin/logistics/journey/JourneyComposerPage";
+import { LocationsPage as AdminLocationsPage } from "@/modules/admin/logistics/locations/LocationsPage";
+import { SchedulePage as AdminSchedulePage } from "@/modules/admin/logistics/schedule/SchedulePage";
+import { ContentLibraryPage } from "@/modules/admin/content/library/ContentLibraryPage";
+import { AnnouncementsPage as AdminAnnouncementsPage } from "@/modules/admin/content/announcements/AnnouncementsPage";
+import { QuestionsPage } from "@/modules/admin/community/questions/QuestionsPage";
+import { PollsPage } from "@/modules/admin/community/polls/PollsPage";
 import { AnnouncementsPage } from "@/pages/announcements";
 import { DashboardPage } from "@/pages/dashboard";
 import { FlightsPage } from "@/pages/flights";
 import { InfoPage } from "@/pages/info";
+import { JourneyPage } from "@/pages/journey";
 import { NotFoundPage } from "@/pages/not-found";
 import { PostDetailPage } from "@/pages/post-detail";
 import { ProfilePage } from "@/pages/profile";
@@ -75,12 +84,8 @@ function App() {
             meta: { hide: true }
           },
           {
-            name: "flights",
-            list: "/flights"
-          },
-          {
-            name: "schedule",
-            list: "/schedule"
+            name: "journey",
+            list: "/journey"
           },
           {
             name: "info",
@@ -97,40 +102,63 @@ function App() {
             meta: { hide: true }
           },
           {
+            name: "admin-overview",
+            list: "/admin/overview",
+            meta: { hide: true }
+          },
+          {
             name: "admin-tracker",
-            list: "/admin/tracker",
+            list: "/admin/operations/tracker",
             meta: { hide: true }
           },
           {
             name: "admin-allocations",
-            list: "/admin/allocations",
-            create: "/admin/allocations",
+            list: "/admin/operations/allocations",
             meta: { hide: true }
           },
           {
             name: "admin-flights",
-            list: "/admin/flights",
-            create: "/admin/flights",
-            edit: "/admin/flights/:id",
+            list: "/admin/logistics/flights",
             meta: { hide: true }
           },
           {
             name: "admin-schedule",
-            list: "/admin/schedule",
-            edit: "/admin/schedule/:id",
+            list: "/admin/logistics/schedule",
             meta: { hide: true }
           },
           {
-            name: "admin-content",
-            list: "/admin/content",
-            create: "/admin/content",
-            edit: "/admin/content/:id",
+            name: "admin-locations",
+            list: "/admin/logistics/locations",
             meta: { hide: true }
           },
           {
-            name: "admin-qna",
-            list: "/admin/qna",
-            edit: "/admin/qna/:id",
+            name: "admin-contacts",
+            list: "/admin/logistics/contacts",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-journey-composer",
+            list: "/admin/logistics/journey",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-content-library",
+            list: "/admin/content/library",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-announcements",
+            list: "/admin/content/announcements",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-questions",
+            list: "/admin/community/questions",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-polls",
+            list: "/admin/community/polls",
             meta: { hide: true }
           },
           {
@@ -189,6 +217,7 @@ function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/announcements" element={<AnnouncementsPage />} />
             <Route path="/hub" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/journey" element={<JourneyPage />} />
             <Route path="/flights" element={<FlightsPage />} />
             <Route path="/schedule" element={<SchedulePage />} />
             <Route path="/info" element={<InfoPage />} />
@@ -196,29 +225,38 @@ function App() {
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/profile/:profileId" element={<ProfilePage />} />
             <Route path="/posts/:postId" element={<PostDetailPage />} />
+          </Route>
 
-            <Route
-              path="/admin"
-              element={
+          <Route
+            path="/admin"
+            element={
+              <Authenticated key="authenticated-admin" fallback={<CatchAllNavigate to="/" />} loading={<LoadingScreen />}>
                 <AdminGuard>
-                  <Outlet />
+                  <AdminLayout />
                 </AdminGuard>
-              }
-            >
-              <Route index element={<NavigateToResource resource="admin-posts" />} />
-              <Route path="posts" element={<AdminPostsPage />} />
-              <Route path="tracker" element={<AdminTrackerPage />} />
-              <Route path="allocations" element={<AdminAllocationsPage />} />
-              <Route path="flights" element={<AdminFlightsPage />} />
-              <Route path="schedule" element={<AdminSchedulePage />} />
-              <Route path="content" element={<AdminContentPage />} />
-              <Route path="qna" element={<AdminQnaModerationPage />} />
-            </Route>
+              </Authenticated>
+            }
+          >
+            <Route index element={<Navigate to="overview" replace />} />
+            <Route path="overview" element={<OverviewPage />} />
+            <Route path="operations/tracker" element={<UserTrackerPage />} />
+            <Route path="operations/allocations" element={<AllocationsPage />} />
+            <Route path="logistics/flights" element={<AdminFlightsPage />} />
+            <Route path="logistics/schedule" element={<AdminSchedulePage />} />
+            <Route path="logistics/locations" element={<AdminLocationsPage />} />
+            <Route path="logistics/contacts" element={<AdminContactsPage />} />
+            <Route path="logistics/journey" element={<JourneyComposerPage />} />
+            <Route path="content/library" element={<ContentLibraryPage />} />
+            <Route path="content/announcements" element={<AdminAnnouncementsPage />} />
+            <Route path="community/questions" element={<QuestionsPage />} />
+            <Route path="community/polls" element={<PollsPage />} />
+            <Route path="posts" element={<AdminPostsPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
         <UnsavedChangesNotifier />
+        <DocumentLangSync />
         <Toaster richColors position="top-right" />
       </Refine>
       <Analytics />

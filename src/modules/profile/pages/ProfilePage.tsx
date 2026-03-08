@@ -11,6 +11,7 @@ import {
   ShieldCheck
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
 import { UserAvatar } from "@/components/common/user-avatar";
@@ -351,6 +352,7 @@ function NotFoundState() {
 }
 
 export function ProfilePage() {
+  const { t } = useTranslation("profile");
   const { profileId } = useParams();
   const profileQuery = useProfilePage(profileId);
   const [activeTab, setActiveTab] = useState<TimelineTab>("posts");
@@ -372,7 +374,7 @@ export function ProfilePage() {
   }
 
   if (profileQuery.error) {
-    return <ErrorState message={profileQuery.error instanceof Error ? profileQuery.error.message : "Unknown profile error."} />;
+    return <ErrorState message={profileQuery.error instanceof Error ? profileQuery.error.message : t("unknownError")} />;
   }
 
   if (!profileQuery.data) {

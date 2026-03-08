@@ -1,0 +1,13 @@
+{
+  "importantNotices": "Important Notices",
+  "severity": {
+    "urgent": "Urgent",
+    "important": "Important",
+    "info": "Info"
+  },
+  "noAnnouncements": "No announcements yet",
+  "viewAll": "View all",
+  "archiveTitle": "Announcement Archive",
+  "archiveDescription": "Browse every published trip update from ops, logistics, and the on-ground team.",
+  "noPublishedYet": "No published announcements yet."
+}

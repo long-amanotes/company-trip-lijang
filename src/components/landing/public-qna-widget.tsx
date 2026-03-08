@@ -1,6 +1,7 @@
 import { MessageSquare, ThumbsUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useCreate } from "@refinedev/core";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -32,6 +33,7 @@ interface QAWithCounts extends QAQuestion {
 }
 
 export function PublicQnAWidget() {
+  const { t } = useTranslation("qna");
   const [question, setQuestion] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [qaData, setQaData] = useState<QAWithCounts[]>([]);
@@ -148,7 +150,7 @@ export function PublicQnAWidget() {
     <div className="glass-dark-panel p-5 rounded-xl flex flex-col gap-5 h-auto lg:h-[720px]">
       <div className="flex items-center gap-2 px-1">
         <MessageSquare className="text-primary" size={20} />
-        <h3 className="font-ui font-semibold text-lg text-white">Public Q&A</h3>
+        <h3 className="font-ui font-semibold text-lg text-white">{t("publicQa")}</h3>
       </div>
 
       <div className="flex flex-col gap-5 overflow-y-auto pr-1 custom-scrollbar flex-grow max-h-[450px] lg:max-h-none">
@@ -161,9 +163,9 @@ export function PublicQnAWidget() {
               {qa.content}
             </h4>
             <p className="text-[11px] text-slate-400 mb-3">
-              Asked by{" "}
+              {t("askedBy")}{" "}
               <span className="text-slate-300">
-                {qa.is_anonymous || !qa.author_id ? "Anonymous" : "User"}
+                {qa.is_anonymous || !qa.author_id ? t("anonymous") : t("user")}
               </span>{" "}
               • {formatTimestamp(qa.created_at)}
             </p>
@@ -175,7 +177,7 @@ export function PublicQnAWidget() {
                 </p>
                 {qa.latest_reply.is_admin && (
                   <span className="text-[10px] text-primary/70 font-semibold mt-1 block">
-                    — Admin
+                    — {t("adminLabel")}
                   </span>
                 )}
               </div>
@@ -186,7 +188,7 @@ export function PublicQnAWidget() {
                 <ThumbsUp className="text-primary/70" size={14} /> {qa.like_count}
               </div>
               <div className="flex items-center gap-1 text-[10px] text-slate-400">
-                <MessageSquare className="text-primary/70" size={14} /> {qa.reply_count} replies
+                <MessageSquare className="text-primary/70" size={14} /> {qa.reply_count} {t("replies")}
               </div>
             </div>
           </div>
@@ -201,7 +203,7 @@ export function PublicQnAWidget() {
               aria-hidden
             />
             <p className="text-sm text-slate-400 max-w-[200px]">
-              No questions yet. Be the first to ask.
+              {t("noQuestions")}. {t("noQuestionsSub")}
             </p>
           </div>
         )}
@@ -211,7 +213,7 @@ export function PublicQnAWidget() {
         <Textarea
           rows={3}
           className="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50"
-          placeholder="Ask a question..."
+          placeholder={t("askPlaceholder")}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
         />
@@ -224,7 +226,7 @@ export function PublicQnAWidget() {
               onChange={(e) => setIsAnonymous(e.target.checked)}
             />
             <span className="text-xs text-slate-400 group-hover:text-slate-200 transition-colors">
-              Post anonymously
+              {t("postAnonymously")}
             </span>
           </label>
           <Button
@@ -232,7 +234,7 @@ export function PublicQnAWidget() {
             disabled={isSubmitting || !question.trim()}
             className="bg-primary text-slate-950 text-xs font-bold py-2 px-5 rounded-lg hover:bg-primary/90 transition-all shadow-lg shadow-white/10"
           >
-            {isSubmitting ? "Sending..." : "Send"}
+            {isSubmitting ? t("sending") : t("send")}
           </Button>
         </div>
       </div>

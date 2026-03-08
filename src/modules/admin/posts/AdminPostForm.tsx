@@ -1,4 +1,5 @@
 import { Loader2, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,53 +28,54 @@ export function AdminPostForm({
   isDeleting,
   errorMessage
 }: AdminPostFormProps) {
+  const { t } = useTranslation(["forms", "common"]);
   return (
     <Card className="glass-card border-0">
       <CardHeader>
-        <CardTitle>{value.id ? "Edit Post" : "Create Post"}</CardTitle>
+        <CardTitle>{value.id ? t("common:actions.edit") + " Post" : t("common:actions.create") + " Post"}</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-4">
         <div className="grid gap-4 md:grid-cols-2">
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-700">Post type</span>
+            <span className="font-medium text-slate-700">{t("postType")}</span>
             <select
               className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
               value={value.postType}
               onChange={(event) => onChange({ ...value, postType: event.target.value as PostFormValues["postType"], isPinned: event.target.value === "announcement" ? value.isPinned : false })}
             >
-              <option value="normal">Normal</option>
-              <option value="announcement">Announcement</option>
-              <option value="system">System</option>
-              <option value="photo">Photo</option>
+              <option value="normal">{t("normal")}</option>
+              <option value="announcement">{t("announcement")}</option>
+              <option value="system">{t("system")}</option>
+              <option value="photo">{t("photo")}</option>
             </select>
           </label>
 
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-700">Status</span>
+            <span className="font-medium text-slate-700">{t("status")}</span>
             <select
               className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
               value={value.status}
               onChange={(event) => onChange({ ...value, status: event.target.value as PostFormValues["status"] })}
             >
-              <option value="published">Published</option>
-              <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
+              <option value="published">{t("published")}</option>
+              <option value="draft">{t("draft")}</option>
+              <option value="archived">{t("archived")}</option>
             </select>
           </label>
         </div>
 
         <label className="grid gap-2 text-sm">
-          <span className="font-medium text-slate-700">Title</span>
-          <Input value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} placeholder="Optional title" />
+          <span className="font-medium text-slate-700">{t("title")}</span>
+          <Input value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} placeholder={t("optionalTitle")} />
         </label>
 
         <label className="grid gap-2 text-sm">
-          <span className="font-medium text-slate-700">Content</span>
+          <span className="font-medium text-slate-700">{t("content")}</span>
           <Textarea
             rows={6}
             value={value.content}
             onChange={(event) => onChange({ ...value, content: event.target.value })}
-            placeholder="Write the post body"
+            placeholder={t("writePostBody")}
           />
         </label>
 
@@ -128,11 +130,11 @@ export function AdminPostForm({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button variant="outline" size="sm" onClick={onDelete} disabled={!canDelete || isDeleting}>
             {isDeleting ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1 h-4 w-4" />}
-            Delete
+            {t("common:actions.delete")}
           </Button>
           <Button size="sm" onClick={onSubmit} disabled={isSaving}>
             {isSaving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-            {value.id ? "Save Changes" : "Create Post"}
+            {value.id ? t("common:actions.save") + " Changes" : t("common:actions.create") + " Post"}
           </Button>
         </div>
       </CardContent>

@@ -1,0 +1,33 @@
+{
+  "tripTitle": "Amanotes Lijiang Trip 2026",
+  "tripDestination": "Lệ Giang, Vân Nam",
+  "tripDateRange": "14 Thg 4 2026 - 18 Thg 4 2026",
+  "days": "Ngày",
+  "hrs": "Giờ",
+  "min": "Phút",
+  "fetchingWeather": "Đang lấy thời tiết...",
+  "lijiang": "Lệ Giang",
+  "readyForLijiang": "Sẵn sàng cho\nLệ Giang?",
+  "heroSubtext": "Bảng điều khiển chuyến đi của bạn sắp sẵn sàng. Chúng tôi đang hoàn tất chi tiết cho chuyến phiêu lưu đáng nhớ của bạn.",
+  "exploreBeauty": "Khám phá vẻ đẹp Trung Hoa",
+  "tripEssentials": "Cần mang theo",
+  "rmbExchange": "Nên đổi RMB (CNY)",
+  "translatorApp": "Nên cài app dịch",
+  "altitudeSickness": "Thuốc say độ cao",
+  "footerCopyright": "Amanotes Internal Trip Concierge © 2026",
+  "countdown": {
+    "days": "NGÀY",
+    "hours": "GIỜ",
+    "mins": "PHÚT",
+    "secs": "GIÂY",
+    "tripStarted": "Chuyến đi đã bắt đầu",
+    "welcomeToLijiang": "Chào mừng đến Lệ Giang"
+  },
+  "currentStop": "Điểm dừng hiện tại",
+  "weatherStops": {
+    "oldTown": "Phố cổ",
+    "jadeDragon": "Ngọc Long",
+    "shuhe": "Thúc Hà",
+    "airport": "Sân bay"
+  }
+}

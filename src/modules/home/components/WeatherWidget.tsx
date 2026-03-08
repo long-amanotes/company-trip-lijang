@@ -1,4 +1,5 @@
 import { CloudRain, Wind } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ export function WeatherWidget({
   selectedStopId,
   stops
 }: WeatherWidgetProps) {
+  const { t } = useTranslation("dashboard");
   const selectedStop = stops.find((stop) => stop.id === selectedStopId) ?? stops[0];
 
   return (
@@ -28,14 +30,14 @@ export function WeatherWidget({
       <div className={cn("relative overflow-hidden", compact ? "h-24" : "h-28")}>
         <img
           src={selectedStop?.coverImageUrl}
-          alt={selectedStop?.locationLabel || "Trip stop"}
+          alt={selectedStop?.locationLabel || t("weatherStops.oldTown")}
           className="h-full w-full object-cover brightness-[0.4]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-300">Current stop</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-300">{t("currentStop")}</p>
           <span className="mt-1 block font-display text-lg font-medium tracking-wide text-white">
-            {weather?.locationLabel || selectedStop?.locationLabel || "Lijiang"}
+            {weather?.locationLabel || selectedStop?.locationLabel || t("lijiang")}
           </span>
         </div>
       </div>

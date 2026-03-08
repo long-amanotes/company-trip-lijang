@@ -1,6 +1,7 @@
 import { ImagePlus, LoaderCircle, SendHorizontal, Sparkles, X } from "lucide-react";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { useGetIdentity } from "@refinedev/core";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { toast } from "sonner";
 
@@ -19,6 +20,7 @@ type PendingMedia = {
 };
 
 export function PostComposer() {
+  const { t } = useTranslation(["errors", "common"]);
   const { data: identity } = useGetIdentity<AppIdentity>();
   const { createFeedPostMutation } = usePostFeedMutations();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -36,7 +38,7 @@ export function PostComposer() {
     };
   }, []);
 
-  const displayName = identity?.displayName || identity?.email || "Traveler";
+  const displayName = identity?.displayName || identity?.email || t("common:app.traveler");
 
   const handlePickMedia = () => {
     fileInputRef.current?.click();
@@ -80,9 +82,9 @@ export function PostComposer() {
       pendingMedia.forEach((item) => URL.revokeObjectURL(item.previewUrl));
       setPendingMedia([]);
       setContent("");
-      toast.success("Your post is live.");
+      toast.success(t("errors:postLive"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not publish post.");
+      toast.error(error instanceof Error ? error.message : t("errors:couldNotPublishPost"));
     }
   };
 

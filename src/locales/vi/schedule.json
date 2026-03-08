@@ -1,0 +1,30 @@
+{
+  "title": "Lịch trình",
+  "itinerary": "Lộ trình",
+  "day": "Ngày",
+  "timeBlock": {
+    "morning": "Buổi sáng",
+    "afternoon": "Buổi chiều",
+    "evening": "Buổi tối"
+  },
+  "scope": {
+    "fullTrip": "Toàn bộ chuyến",
+    "today": "Hôm nay"
+  },
+  "versionStatus": {
+    "draft": "Bản nháp",
+    "published": "Đã xuất bản",
+    "archived": "Đã lưu trữ"
+  },
+  "itemType": {
+    "activity": "Hoạt động",
+    "flight": "Chuyến bay",
+    "note": "Ghi chú",
+    "stay": "Lưu trú",
+    "transfer": "Di chuyển"
+  },
+  "noTime": "Chưa có thời gian",
+  "noDuration": "Chưa xác định",
+  "durationMinutes": "{{minutes}} phút",
+  "durationHoursMinutes": "{{hours}} giờ {{minutes}} phút"
+}

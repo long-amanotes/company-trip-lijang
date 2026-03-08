@@ -1,0 +1,42 @@
+{
+  "header": { "title": "Chuyến bay" },
+  "card": {
+    "departure": "Khởi hành",
+    "arrival": "Đến",
+    "outbound": "Đi",
+    "return": "Về"
+  },
+  "admin": {
+    "addFlight": "Thêm chuyến bay",
+    "editFlight": "Chỉnh sửa chuyến bay",
+    "flightCode": "Mã chuyến bay *",
+    "airline": "Hãng bay",
+    "direction": "Hướng *",
+    "originAirport": "Sân bay đi",
+    "destinationAirport": "Sân bay đến",
+    "departureTime": "Giờ khởi hành",
+    "arrivalTime": "Giờ đến",
+    "notes": "Ghi chú",
+    "placeholderCode": "VN123",
+    "placeholderAirline": "Vietnam Airlines",
+    "optionalNotes": "Ghi chú (tùy chọn)...",
+    "saving": "Đang lưu...",
+    "updateFlight": "Cập nhật chuyến bay",
+    "createFlight": "Tạo chuyến bay",
+    "outbound": "Đi",
+    "return": "Về"
+  },
+  "transportMode": {
+    "bus": "Xe buýt",
+    "car": "Ô tô",
+    "plane": "Máy bay",
+    "walk": "Đi bộ",
+    "other": "Khác"
+  },
+  "status": {
+    "upcoming": "Sắp diễn ra",
+    "active": "Đang diễn ra",
+    "completed": "Đã xong",
+    "planned": "Đã lên kế hoạch"
+  }
+}

@@ -1,5 +1,6 @@
 import { PlusCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { toast } from "sonner";
 
@@ -47,6 +48,7 @@ function toFormValues(post: FeedPost): PostFormValues {
 }
 
 export function AdminPostsPage() {
+  const { t } = useTranslation("errors");
   const adminPostsQuery = useAdminPosts();
   const {
     savePostMutation,
@@ -94,9 +96,9 @@ export function AdminPostsPage() {
       const savedPost = await savePostMutation.mutateAsync(formValues);
       setSelectedPostId(savedPost.id);
       setFormValues(toFormValues(savedPost));
-      toast.success(formValues.id ? "Post updated" : "Post created");
+      toast.success(formValues.id ? t("postUpdated") : t("postCreated"));
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Unable to save post.";
+      const message = error instanceof Error ? error.message : t("somethingWentWrong");
       setErrorMessage(message);
       toast.error(message);
     }
@@ -111,9 +113,9 @@ export function AdminPostsPage() {
       await deletePostMutation.mutateAsync(formValues.id);
       setSelectedPostId(null);
       setFormValues(EMPTY_FORM);
-      toast.success("Post deleted");
+      toast.success(t("postDeleted"));
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Unable to delete post.";
+      const message = error instanceof Error ? error.message : t("somethingWentWrong");
       setErrorMessage(message);
       toast.error(message);
     }
@@ -240,24 +242,24 @@ export function AdminPostsPage() {
               if (!selectedPost?.id) return;
               try {
                 await uploadMediaMutation.mutateAsync({ postId: selectedPost.id, files });
-                toast.success("Media uploaded");
-              } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Unable to upload media.");
+toast.success(t("mediaUploaded"));
+                } catch (error) {
+                toast.error(error instanceof Error ? error.message : t("unableToUploadMedia"));
               }
             }}
             onRemove={async (mediaId, mediaUrl) => {
               try {
                 await removeMediaMutation.mutateAsync({ mediaId, mediaUrl });
-                toast.success("Media removed");
-              } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Unable to remove media.");
+toast.success(t("mediaRemoved"));
+                } catch (error) {
+                toast.error(error instanceof Error ? error.message : t("unableToRemoveMedia"));
               }
             }}
             onSortChange={async (mediaId, sortOrder) => {
               try {
                 await reorderMediaMutation.mutateAsync({ mediaId, sortOrder });
               } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Unable to reorder media.");
+                toast.error(error instanceof Error ? error.message : t("unableToReorderMedia"));
               }
             }}
             isUploading={uploadMediaMutation.isPending}

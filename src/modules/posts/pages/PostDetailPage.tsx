@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ChevronLeft } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
 import { PageContainer } from "@/components/layout/page-container";
@@ -28,12 +29,13 @@ function DetailLoadingState() {
 }
 
 function DetailEmptyState({ label }: { label: string }) {
+  const { t } = useTranslation("errors");
   return (
     <PageContainer className="pb-20">
       <div className="mx-auto max-w-3xl rounded-[2rem] border border-white/8 bg-white/[0.03] p-8 text-center">
         <p className="text-lg font-semibold text-white">{label}</p>
         <Button asChild className="mt-6 rounded-full bg-white text-black hover:bg-white/90">
-          <Link to="/dashboard">Back to feed</Link>
+          <Link to="/dashboard">{t("backToFeed")}</Link>
         </Button>
       </div>
     </PageContainer>
@@ -41,11 +43,12 @@ function DetailEmptyState({ label }: { label: string }) {
 }
 
 export function PostDetailPage() {
+  const { t } = useTranslation("errors");
   const { postId = "" } = useParams();
   const postQuery = usePostDetail(postId);
 
   if (!postId) {
-    return <DetailEmptyState label="Missing post id." />;
+    return <DetailEmptyState label={t("postNotFound")} />;
   }
 
   if (postQuery.isLoading) {
@@ -53,11 +56,11 @@ export function PostDetailPage() {
   }
 
   if (postQuery.error) {
-    return <DetailEmptyState label={postQuery.error instanceof Error ? postQuery.error.message : "This thread could not be loaded."} />;
+    return <DetailEmptyState label={postQuery.error instanceof Error ? postQuery.error.message : t("postNotFound")} />;
   }
 
   if (!postQuery.data) {
-    return <DetailEmptyState label="This thread no longer exists." />;
+    return <DetailEmptyState label={t("postNotFound")} />;
   }
 
   return (

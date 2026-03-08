@@ -1,0 +1,18 @@
+{
+  "title": "Q&A",
+  "question": "Question",
+  "reply": "Reply",
+  "replies": "replies",
+  "noQuestions": "No questions yet",
+  "noQuestionsSub": "Be the first to ask.",
+  "submitQuestion": "Submit question",
+  "publicQa": "Public Q&A",
+  "askPlaceholder": "Ask a question...",
+  "postAnonymously": "Post anonymously",
+  "sending": "Sending...",
+  "send": "Send",
+  "askedBy": "Asked by",
+  "anonymous": "Anonymous",
+  "user": "User",
+  "adminLabel": "Admin"
+}

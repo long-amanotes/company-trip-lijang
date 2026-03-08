@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Coins, HeartPulse, Home, Languages } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { HomeFeed } from "@/modules/home/components/HomeFeed";
@@ -12,6 +13,7 @@ import { useHomeFeed } from "@/modules/home/hooks/useHomeFeed";
 import { useWeatherSnapshot } from "@/modules/weather/hooks/useWeatherSnapshot";
 
 export function HomePage() {
+  const { t } = useTranslation("dashboard");
   const { feedQuery, pinnedQuery } = useHomeFeed();
   const [selectedWeatherStopId, setSelectedWeatherStopId] = useState(DEFAULT_TRIP_WEATHER_STOP.id);
   const selectedWeatherStop =
@@ -61,19 +63,19 @@ export function HomePage() {
             onSelectStop={setSelectedWeatherStopId}
           />
           <section className="rounded-2xl border border-primary/15 bg-primary/8 p-6">
-            <h3 className="font-display text-2xl font-semibold text-white">Trip Essentials</h3>
+            <h3 className="font-display text-2xl font-semibold text-white">{t("tripEssentials")}</h3>
             <ul className="mt-4 space-y-3 text-sm text-slate-300">
               <li className="flex items-center gap-3">
                 <Coins className="h-4 w-4 text-primary" />
-                RMB (CNY) exchange recommended
+                {t("rmbExchange")}
               </li>
               <li className="flex items-center gap-3">
                 <Languages className="h-4 w-4 text-primary" />
-                Translator app recommended
+                {t("translatorApp")}
               </li>
               <li className="flex items-center gap-3">
                 <HeartPulse className="h-4 w-4 text-primary" />
-                Altitude sickness essentials
+                {t("altitudeSickness")}
               </li>
             </ul>
           </section>
@@ -86,7 +88,7 @@ export function HomePage() {
             <Home className="h-5 w-5" />
           </div>
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-500">
-            Amanotes Internal Trip Concierge © 2026
+            {t("footerCopyright")}
           </p>
         </div>
       </footer>

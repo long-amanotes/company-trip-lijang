@@ -1,0 +1,30 @@
+{
+  "title": "Schedule",
+  "itinerary": "Itinerary",
+  "day": "Day",
+  "timeBlock": {
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening"
+  },
+  "scope": {
+    "fullTrip": "Full trip",
+    "today": "Today"
+  },
+  "versionStatus": {
+    "draft": "Draft",
+    "published": "Published",
+    "archived": "Archived"
+  },
+  "itemType": {
+    "activity": "Activity",
+    "flight": "Flight",
+    "note": "Note",
+    "stay": "Stay",
+    "transfer": "Transfer"
+  },
+  "noTime": "No time set",
+  "noDuration": "Not specified",
+  "durationMinutes": "{{minutes}} min",
+  "durationHoursMinutes": "{{hours}}h {{minutes}}m"
+}

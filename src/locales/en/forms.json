@@ -1,0 +1,15 @@
+{
+  "postType": "Post type",
+  "status": "Status",
+  "title": "Title",
+  "content": "Content",
+  "optionalTitle": "Optional title",
+  "writePostBody": "Write the post body",
+  "normal": "Normal",
+  "announcement": "Announcement",
+  "system": "System",
+  "photo": "Photo",
+  "published": "Published",
+  "draft": "Draft",
+  "archived": "Archived"
+}

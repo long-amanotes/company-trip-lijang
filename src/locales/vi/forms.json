@@ -1,0 +1,15 @@
+{
+  "postType": "Loại bài viết",
+  "status": "Trạng thái",
+  "title": "Tiêu đề",
+  "content": "Nội dung",
+  "optionalTitle": "Tiêu đề (tùy chọn)",
+  "writePostBody": "Viết nội dung bài",
+  "normal": "Thường",
+  "announcement": "Thông báo",
+  "system": "Hệ thống",
+  "photo": "Ảnh",
+  "published": "Đã xuất bản",
+  "draft": "Bản nháp",
+  "archived": "Đã lưu trữ"
+}

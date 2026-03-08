@@ -1,0 +1,30 @@
+{
+  "label": "Admin",
+  "overview": "Overview",
+  "operations": "Operations",
+  "userTracker": "User Tracker",
+  "allocations": "Allocations",
+  "logistics": "Logistics",
+  "flights": "Flights",
+  "schedule": "Schedule",
+  "locations": "Locations",
+  "contacts": "Contacts",
+  "journeyComposer": "Journey Composer",
+  "content": "Content",
+  "contentLibrary": "Content Library",
+  "announcements": "Announcements",
+  "community": "Community",
+  "questions": "Questions",
+  "polls": "Polls",
+  "posts": "Posts",
+  "dialog": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "createTitle": "Create",
+    "editTitle": "Edit",
+    "deleteTitle": "Delete"
+  },
+  "empty": "No items",
+  "loading": "Loading...",
+  "searchPlaceholder": "Search"
+}

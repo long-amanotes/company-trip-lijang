@@ -1,0 +1,30 @@
+{
+  "label": "Quản trị",
+  "overview": "Tổng quan",
+  "operations": "Vận hành",
+  "userTracker": "Theo dõi người dùng",
+  "allocations": "Phân bổ",
+  "logistics": "Hậu cần",
+  "flights": "Chuyến bay",
+  "schedule": "Lịch trình",
+  "locations": "Địa điểm",
+  "contacts": "Liên hệ",
+  "journeyComposer": "Soạn hành trình",
+  "content": "Nội dung",
+  "contentLibrary": "Thư viện nội dung",
+  "announcements": "Thông báo",
+  "community": "Cộng đồng",
+  "questions": "Câu hỏi",
+  "polls": "Bình chọn",
+  "posts": "Bài viết",
+  "dialog": {
+    "confirm": "Xác nhận",
+    "cancel": "Hủy",
+    "createTitle": "Tạo mới",
+    "editTitle": "Chỉnh sửa",
+    "deleteTitle": "Xóa"
+  },
+  "empty": "Không có mục",
+  "loading": "Đang tải...",
+  "searchPlaceholder": "Tìm kiếm"
+}

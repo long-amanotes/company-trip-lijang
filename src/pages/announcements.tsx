@@ -1,10 +1,12 @@
 import { Archive, Pin } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { PostCard } from "@/modules/posts/components/PostCard";
 import { useAnnouncementArchive } from "@/modules/posts/hooks/usePosts";
 
 export function AnnouncementsPage() {
+  const { t } = useTranslation("announcements");
   const archiveQuery = useAnnouncementArchive();
 
   return (
@@ -15,9 +17,9 @@ export function AnnouncementsPage() {
             <Archive className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="font-display text-3xl font-semibold text-white">Announcement Archive</h1>
+            <h1 className="font-display text-3xl font-semibold text-white">{t("archiveTitle")}</h1>
             <p className="mt-1 text-sm text-slate-400">
-              Browse every published trip update from ops, logistics, and the on-ground team.
+              {t("archiveDescription")}
             </p>
           </div>
         </div>
@@ -41,7 +43,7 @@ export function AnnouncementsPage() {
             <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-300">
               <Pin className="h-5 w-5" />
             </div>
-            <p className="mt-4 text-sm text-slate-400">No published announcements yet.</p>
+            <p className="mt-4 text-sm text-slate-400">{t("noPublishedYet")}</p>
           </div>
         )}
       </section>

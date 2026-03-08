@@ -1,0 +1,33 @@
+{
+  "tripTitle": "Amanotes Lijiang Trip 2026",
+  "tripDestination": "Lijiang, Yunnan",
+  "tripDateRange": "14 Apr 2026 - 18 Apr 2026",
+  "days": "Days",
+  "hrs": "Hrs",
+  "min": "Min",
+  "fetchingWeather": "Fetching weather...",
+  "lijiang": "Lijiang",
+  "readyForLijiang": "Ready for\nLijiang?",
+  "heroSubtext": "Your personal trip dashboard is almost ready. We're finalizing the details for your legendary adventure.",
+  "exploreBeauty": "Explore the beauty of China",
+  "tripEssentials": "Trip Essentials",
+  "rmbExchange": "RMB (CNY) exchange recommended",
+  "translatorApp": "Translator app recommended",
+  "altitudeSickness": "Altitude sickness essentials",
+  "footerCopyright": "Amanotes Internal Trip Concierge © 2026",
+  "countdown": {
+    "days": "DAYS",
+    "hours": "HOURS",
+    "mins": "MINS",
+    "secs": "SECS",
+    "tripStarted": "The trip has started",
+    "welcomeToLijiang": "Welcome to Lijiang"
+  },
+  "currentStop": "Current stop",
+  "weatherStops": {
+    "oldTown": "Old Town",
+    "jadeDragon": "Jade Dragon",
+    "shuhe": "Shuhe",
+    "airport": "Airport"
+  }
+}

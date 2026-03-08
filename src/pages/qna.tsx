@@ -1,4 +1,5 @@
 import { BarChart3, MessageSquare, ThumbsUp } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { Badge } from "@/components/ui/badge";
@@ -7,20 +8,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Textarea } from "@/components/ui/textarea";
 
 export function QnaPage() {
+  const { t } = useTranslation("qna");
   return (
     <PageContainer>
       <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-4">
           <Card className="glass-card border-0">
             <CardHeader>
-              <CardTitle className="text-3xl">Custom Q&A</CardTitle>
-              <CardDescription>Public/Anonymous question, threaded replies depth=2, likes và polls realtime.</CardDescription>
+              <CardTitle className="text-3xl">{t("title")}</CardTitle>
+              <CardDescription>{t("title")} — Public/Anonymous, threaded replies, likes & polls realtime.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Textarea placeholder="Hỏi điều bạn đang quan tâm..." />
+              <Textarea placeholder={t("askPlaceholder")} />
               <div className="flex gap-2">
-                <Button>Ask Publicly</Button>
-                <Button variant="outline">Ask Anonymously</Button>
+                <Button>{t("submitQuestion")}</Button>
+                <Button variant="outline">{t("postAnonymously")}</Button>
               </div>
             </CardContent>
           </Card>

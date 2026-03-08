@@ -1,0 +1,29 @@
+{
+  "actions": {
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "delete": "Xóa",
+    "submit": "Gửi",
+    "confirm": "Xác nhận",
+    "edit": "Chỉnh sửa",
+    "create": "Tạo",
+    "add": "Thêm",
+    "close": "Đóng",
+    "retry": "Thử lại",
+    "backToHome": "Về trang chủ"
+  },
+  "loading": "Đang tải...",
+  "noData": "Không có dữ liệu",
+  "tryAgain": "Thử lại",
+  "app": {
+    "title": "Amanotes Lijiang Trip 2026",
+    "subtitle": "Companion App",
+    "traveler": "Du khách",
+    "admin": "Quản trị"
+  },
+  "aria": {
+    "openNav": "Mở menu điều hướng",
+    "closeNav": "Đóng menu điều hướng",
+    "closeOverlay": "Đóng lớp phủ điều hướng"
+  }
+}

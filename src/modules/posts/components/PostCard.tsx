@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useGetIdentity } from "@refinedev/core";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { toast } from "sonner";
 
@@ -374,6 +375,7 @@ export function PostCard({
   interactive?: boolean;
   detailMode?: boolean;
 }) {
+  const { t } = useTranslation("errors");
   const { data: identity } = useGetIdentity<AppIdentity>();
   const { createCommentMutation, toggleLikeMutation } = usePostFeedMutations();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -431,7 +433,7 @@ export function PostCard({
     } catch (error) {
       setLiked(!nextLiked);
       setReactionCount((current) => Math.max(0, current + (nextLiked ? -1 : 1)));
-      toast.error(error instanceof Error ? error.message : "Could not update like.");
+      toast.error(error instanceof Error ? error.message : t("couldNotUpdateLike"));
     }
   };
 
@@ -460,7 +462,7 @@ export function PostCard({
         setCommentDraft("");
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not send comment.");
+      toast.error(error instanceof Error ? error.message : t("couldNotSendComment"));
     }
   };
 
@@ -480,9 +482,9 @@ export function PostCard({
       }
 
       await navigator.clipboard.writeText(shareUrl);
-      toast.success("Post link copied.");
+      toast.success(t("postLinkCopied"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not share this post.");
+      toast.error(error instanceof Error ? error.message : t("couldNotSharePost"));
     }
   };
 

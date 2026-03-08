@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const TRIP_START = new Date("2026-04-14T00:00:00+07:00").getTime();
 
@@ -28,6 +29,7 @@ function calculateCountdown(): CountdownValues {
 }
 
 export function CountdownTimer() {
+  const { t } = useTranslation("dashboard");
   const [countdown, setCountdown] = useState<CountdownValues>(calculateCountdown);
   const reduceMotion = useReducedMotion();
 
@@ -43,10 +45,10 @@ export function CountdownTimer() {
     return (
       <div className="flex flex-col items-center gap-4 text-center">
         <h2 className="font-display text-4xl md:text-5xl font-bold text-white drop-shadow-lg">
-          The trip has started
+          {t("countdown.tripStarted")}
         </h2>
         <p className="font-ui text-xl md:text-2xl text-slate-200/90">
-          Welcome to Lijiang
+          {t("countdown.welcomeToLijiang")}
         </p>
       </div>
     );
@@ -104,25 +106,25 @@ export function CountdownTimer() {
         <div className={cardClass}>
           <CountdownValueLayout value={countdown.days} duration={otherDuration} />
         </div>
-        <span className={labelClass}>DAYS</span>
+        <span className={labelClass}>{t("countdown.days")}</span>
       </div>
       <div className="flex flex-col items-center gap-2 sm:gap-3">
         <div className={cardClass}>
           <CountdownValueLayout value={countdown.hours} duration={otherDuration} />
         </div>
-        <span className={labelClass}>HOURS</span>
+        <span className={labelClass}>{t("countdown.hours")}</span>
       </div>
       <div className="flex flex-col items-center gap-2 sm:gap-3">
         <div className={cardClass}>
           <CountdownValueLayout value={countdown.minutes} duration={otherDuration} />
         </div>
-        <span className={labelClass}>MINS</span>
+        <span className={labelClass}>{t("countdown.mins")}</span>
       </div>
       <div className="flex flex-col items-center gap-2 sm:gap-3">
         <div className={cardClass}>
           <CountdownValueLayout value={countdown.seconds} duration={secondsDuration} />
         </div>
-        <span className={labelClass}>SECS</span>
+        <span className={labelClass}>{t("countdown.secs")}</span>
       </div>
     </div>
   );

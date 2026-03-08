@@ -1,0 +1,52 @@
+import { useTranslation } from "react-i18next";
+import { Outlet, useLocation } from "react-router";
+import { AdminFloatingNav } from "./AdminFloatingNav";
+import { AdminTopBar } from "./AdminTopBar";
+import { AdminSectionHeader } from "./AdminSectionHeader";
+
+const sectionTabConfig: Record<string, { labelKey: string; path: string }[]> = {
+  operations: [
+    { labelKey: "userTracker", path: "/admin/operations/tracker" },
+    { labelKey: "allocations", path: "/admin/operations/allocations" },
+  ],
+  logistics: [
+    { labelKey: "flights", path: "/admin/logistics/flights" },
+    { labelKey: "schedule", path: "/admin/logistics/schedule" },
+    { labelKey: "locations", path: "/admin/logistics/locations" },
+    { labelKey: "contacts", path: "/admin/logistics/contacts" },
+    { labelKey: "journeyComposer", path: "/admin/logistics/journey" },
+  ],
+  content: [
+    { labelKey: "contentLibrary", path: "/admin/content/library" },
+    { labelKey: "announcements", path: "/admin/content/announcements" },
+  ],
+  community: [
+    { labelKey: "questions", path: "/admin/community/questions" },
+    { labelKey: "polls", path: "/admin/community/polls" },
+  ],
+};
+
+export function AdminLayout() {
+  const { t } = useTranslation("admin");
+  const { pathname } = useLocation();
+
+  const getCurrentSection = () => {
+    const segment = pathname.split("/admin/")[1]?.split("/")[0];
+    return segment || "overview";
+  };
+
+  const section = getCurrentSection();
+  const config = sectionTabConfig[section] || [];
+  const tabs = config.map(({ labelKey, path }) => ({ label: t(labelKey), path }));
+
+  return (
+    <div className="trip-shell flex min-h-screen flex-col text-slate-100">
+      <AdminTopBar />
+      <AdminSectionHeader tabs={tabs} />
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 lg:px-6">
+        <Outlet />
+      </main>
+      <AdminFloatingNav />
+    </div>
+  );
+}

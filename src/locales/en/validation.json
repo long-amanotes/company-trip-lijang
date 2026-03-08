@@ -1,0 +1,7 @@
+{
+  "required": "This field is required",
+  "contentRequired": "Content is required.",
+  "invalidEmail": "Invalid email",
+  "minLength": "Minimum {{count}} characters",
+  "maxLength": "Maximum {{count}} characters"
+}

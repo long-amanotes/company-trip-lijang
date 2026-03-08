@@ -1,0 +1,29 @@
+{
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "submit": "Submit",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "create": "Create",
+    "add": "Add",
+    "close": "Close",
+    "retry": "Try again",
+    "backToHome": "Back to home"
+  },
+  "loading": "Loading...",
+  "noData": "No data",
+  "tryAgain": "Try again",
+  "app": {
+    "title": "Amanotes Lijiang Trip 2026",
+    "subtitle": "Companion App",
+    "traveler": "Traveler",
+    "admin": "Admin"
+  },
+  "aria": {
+    "openNav": "Open navigation menu",
+    "closeNav": "Close navigation menu",
+    "closeOverlay": "Close navigation overlay"
+  }
+}

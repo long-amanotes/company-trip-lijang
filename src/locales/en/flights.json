@@ -1,0 +1,42 @@
+{
+  "header": { "title": "Flights" },
+  "card": {
+    "departure": "Departure",
+    "arrival": "Arrival",
+    "outbound": "Outbound",
+    "return": "Return"
+  },
+  "admin": {
+    "addFlight": "Add Flight",
+    "editFlight": "Edit Flight",
+    "flightCode": "Flight Code *",
+    "airline": "Airline",
+    "direction": "Direction *",
+    "originAirport": "Origin airport",
+    "destinationAirport": "Destination airport",
+    "departureTime": "Departure time",
+    "arrivalTime": "Arrival time",
+    "notes": "Notes",
+    "placeholderCode": "VN123",
+    "placeholderAirline": "Vietnam Airlines",
+    "optionalNotes": "Optional notes...",
+    "saving": "Saving...",
+    "updateFlight": "Update Flight",
+    "createFlight": "Create Flight",
+    "outbound": "Outbound",
+    "return": "Return"
+  },
+  "transportMode": {
+    "bus": "Bus",
+    "car": "Car",
+    "plane": "Plane",
+    "walk": "Walk",
+    "other": "Other"
+  },
+  "status": {
+    "upcoming": "Upcoming",
+    "active": "In progress",
+    "completed": "Completed",
+    "planned": "Planned"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "title": "Hỏi đáp",
+  "question": "Câu hỏi",
+  "reply": "Trả lời",
+  "replies": "trả lời",
+  "noQuestions": "Chưa có câu hỏi",
+  "noQuestionsSub": "Hãy là người đầu tiên đặt câu hỏi.",
+  "submitQuestion": "Gửi câu hỏi",
+  "publicQa": "Hỏi đáp công khai",
+  "askPlaceholder": "Đặt câu hỏi...",
+  "postAnonymously": "Đăng ẩn danh",
+  "sending": "Đang gửi...",
+  "send": "Gửi",
+  "askedBy": "Đăng bởi",
+  "anonymous": "Ẩn danh",
+  "user": "Thành viên",
+  "adminLabel": "Quản trị"
+}
