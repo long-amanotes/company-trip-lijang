@@ -1,10 +1,12 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { useLogin } from "@refinedev/core";
+import { useInvalidateAuthStore, useLogin } from "@refinedev/core";
+import { useNavigate } from "react-router";
 
 import { CountdownTimer } from "@/components/landing/countdown-timer";
 import { PublicQnAWidget } from "@/components/landing/public-qna-widget";
 import { AnnouncementsWidget } from "@/components/landing/announcements-widget";
+import { setDebugRole } from "@/providers/auth-provider";
 import { supabaseClient } from "@/utility/supabase-client";
 import type { Database } from "@/types/database";
 
@@ -37,6 +39,9 @@ export function PublicHomePage() {
   const reduceMotion = useReducedMotion();
   const fadeUp = getFadeUp(!!reduceMotion);
   const { mutate: login, isPending } = useLogin();
+  const navigate = useNavigate();
+  const invalidateAuthStore = useInvalidateAuthStore();
+  const [debugEntering, setDebugEntering] = useState(false);
 
   useEffect(() => {
     fetchBackgroundImages();
@@ -95,6 +100,17 @@ export function PublicHomePage() {
       setBackgroundImages(activeImages);
     } catch (error) {
       console.error("Error fetching background images:", error);
+    }
+  }
+
+  async function handleDebugEnter(role: "admin" | "user") {
+    setDebugEntering(true);
+    try {
+      setDebugRole(role);
+      await invalidateAuthStore();
+      navigate(role === "admin" ? "/admin" : "/dashboard", { replace: true });
+    } finally {
+      setDebugEntering(false);
     }
   }
 
@@ -217,6 +233,43 @@ export function PublicHomePage() {
                 <span>{isPending ? "Redirecting..." : "Sign in with Google"}</span>
               </motion.button>
             </motion.div>
+
+            {import.meta.env.DEV && (
+              <motion.div
+                className="flex flex-col items-center gap-3 mt-8"
+                initial={fadeUp.initial}
+                animate={fadeUp.animate}
+                transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 6 }}
+              >
+                <div className="flex items-center gap-3 w-full max-w-[400px]">
+                  <div className="h-[1px] flex-1 bg-slate-500/30" />
+                  <span className="text-[10px] font-ui tracking-[0.2em] uppercase text-slate-400 font-semibold">
+                    Development Only
+                  </span>
+                  <div className="h-[1px] flex-1 bg-slate-500/30" />
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3 w-full max-w-[400px]">
+                  <button
+                    type="button"
+                    onClick={() => handleDebugEnter("admin")}
+                    disabled={debugEntering}
+                    className="flex-1 px-4 py-3 rounded-lg border border-slate-500/40 bg-slate-800/40 text-slate-300 text-sm font-ui font-medium hover:bg-slate-700/50 hover:border-slate-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
+                  >
+                    {debugEntering ? "Entering…" : "Enter as Admin"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDebugEnter("user")}
+                    disabled={debugEntering}
+                    className="flex-1 px-4 py-3 rounded-lg border border-slate-500/40 bg-slate-800/40 text-slate-300 text-sm font-ui font-medium hover:bg-slate-700/50 hover:border-slate-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
+                  >
+                    {debugEntering ? "Entering…" : "Enter as Normal User"}
+                  </button>
+                </div>
+              </motion.div>
+            )}
           </div>
 
           {/* Right: Announcements Widget */}

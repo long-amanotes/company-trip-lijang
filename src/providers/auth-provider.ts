@@ -7,6 +7,18 @@ import {
 } from "@/utility/auth-session-policy";
 import type { AppIdentity, AppRole } from "@/types/app";
 
+const DEBUG_ROLE_KEY = "lijiang-debug-role";
+
+export function getDebugRole(): AppRole | null {
+  if (!import.meta.env.DEV) return null;
+  const r = sessionStorage.getItem(DEBUG_ROLE_KEY);
+  return r === "admin" || r === "user" ? r : null;
+}
+
+export function setDebugRole(role: AppRole): void {
+  if (import.meta.env.DEV) sessionStorage.setItem(DEBUG_ROLE_KEY, role);
+}
+
 const auth0Domain = import.meta.env.VITE_AUTH0_DOMAIN || "amanotes-sport.us.auth0.com";
 const auth0ClientId = import.meta.env.VITE_AUTH0_CLIENT_ID || "";
 const auth0Audience = import.meta.env.VITE_AUTH0_AUDIENCE || "";
@@ -58,6 +70,7 @@ const authProvider: AuthProvider = {
   },
 
   logout: async () => {
+    if (import.meta.env.DEV) sessionStorage.removeItem(DEBUG_ROLE_KEY);
     await supabaseClient.auth.signOut();
     clearSessionStartedAt();
 
@@ -74,6 +87,11 @@ const authProvider: AuthProvider = {
   },
 
   check: async () => {
+    const debugRole = getDebugRole();
+    if (debugRole) {
+      return { authenticated: true };
+    }
+
     const { data, error } = await supabaseClient.auth.getSession();
 
     if (error || !data.session) {
@@ -100,6 +118,9 @@ const authProvider: AuthProvider = {
   },
 
   getPermissions: async () => {
+    const debugRole = getDebugRole();
+    if (debugRole) return debugRole;
+
     const { data: sessionData } = await supabaseClient.auth.getSession();
     const userId = sessionData.session?.user.id;
 
@@ -117,6 +138,17 @@ const authProvider: AuthProvider = {
   },
 
   getIdentity: async () => {
+    const debugRole = getDebugRole();
+    if (debugRole) {
+      return {
+        id: `debug-${debugRole}`,
+        email: "",
+        displayName: `Debug ${debugRole}`,
+        avatarUrl: null,
+        role: debugRole
+      } satisfies AppIdentity;
+    }
+
     const { data, error } = await supabaseClient.auth.getUser();
 
     if (error || !data.user) {
