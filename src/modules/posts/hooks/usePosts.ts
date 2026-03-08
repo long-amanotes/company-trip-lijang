@@ -7,6 +7,7 @@ import {
   deletePost,
   fetchAdminPosts,
   fetchPinnedAnnouncements,
+  fetchPostById,
   fetchPostComments,
   fetchPostReactions,
   fetchPostsFeed,
@@ -22,6 +23,7 @@ export const postKeys = {
   feed: ["posts", "feed"] as const,
   pinned: ["posts", "pinned-announcements"] as const,
   archive: ["posts", "announcement-archive"] as const,
+  detail: (postId: string) => ["posts", postId] as const,
   comments: (postId: string) => ["posts", postId, "comments"] as const,
   reactions: (postId: string) => ["posts", postId, "reactions"] as const,
   admin: ["posts", "admin"] as const
@@ -45,6 +47,14 @@ export function useAnnouncementArchive() {
   return useQuery({
     queryKey: postKeys.archive,
     queryFn: fetchAnnouncementArchive
+  });
+}
+
+export function usePostDetail(postId: string) {
+  return useQuery({
+    queryKey: postKeys.detail(postId),
+    queryFn: () => fetchPostById(postId),
+    enabled: !!postId
   });
 }
 
@@ -98,6 +108,7 @@ export function usePostFeedMutations() {
     onSuccess: async (_, variables) => {
       await Promise.all([
         invalidatePosts(),
+        queryClient.invalidateQueries({ queryKey: postKeys.detail(variables.postId) }),
         queryClient.invalidateQueries({ queryKey: postKeys.comments(variables.postId) })
       ]);
     }
@@ -108,6 +119,7 @@ export function usePostFeedMutations() {
     onSuccess: async (_, variables) => {
       await Promise.all([
         invalidatePosts(),
+        queryClient.invalidateQueries({ queryKey: postKeys.detail(variables.postId) }),
         queryClient.invalidateQueries({ queryKey: postKeys.reactions(variables.postId) })
       ]);
     }

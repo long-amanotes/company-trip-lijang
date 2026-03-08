@@ -17,6 +17,7 @@ import { UserAvatar } from "@/components/common/user-avatar";
 import { PageContainer } from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { getPostPath } from "@/lib/post-paths";
 import { getProfilePath } from "@/lib/profile-paths";
 import { useProfilePage } from "@/modules/profile/hooks/useProfilePage";
 import { PostCard } from "@/modules/posts/components/PostCard";
@@ -247,7 +248,7 @@ function ReplyCard({ reply }: { reply: ProfileReplyItem }) {
         </div>
 
         <Button asChild variant="ghost" size="sm" className="rounded-full">
-          <Link to={`/dashboard#post-${reply.postId}`}>
+          <Link to={getPostPath(reply.postId)}>
             Open thread
             <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
           </Link>

@@ -114,7 +114,7 @@ async function mapPostsWithViewerState(rows: RawPostRecord[] | null | undefined,
   return applyViewerLikes(posts, userId);
 }
 
-async function fetchPostById(postId: string) {
+export async function fetchPostById(postId: string) {
   const { userId } = await getViewerContext();
   // Supabase client typing in this repo predates the hand-maintained schema extensions for `posts`.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

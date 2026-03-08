@@ -1,4 +1,5 @@
 import {
+  ArrowUpRight,
   BellRing,
   Heart,
   Image as ImageIcon,
@@ -15,6 +16,7 @@ import { toast } from "sonner";
 
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Button } from "@/components/ui/button";
+import { getPostPath } from "@/lib/post-paths";
 import { getProfilePath } from "@/lib/profile-paths";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -343,11 +345,39 @@ function ActionButton({
   );
 }
 
-export function PostCard({ post, interactive = true }: { post: FeedPost; interactive?: boolean }) {
+function ActionLink({
+  children,
+  label,
+  to
+}: {
+  children: React.ReactNode;
+  label: string;
+  to: string;
+}) {
+  return (
+    <Link
+      to={to}
+      aria-label={label}
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+    >
+      {children}
+    </Link>
+  );
+}
+
+export function PostCard({
+  post,
+  interactive = true,
+  detailMode = false
+}: {
+  post: FeedPost;
+  interactive?: boolean;
+  detailMode?: boolean;
+}) {
   const { data: identity } = useGetIdentity<AppIdentity>();
   const { createCommentMutation, toggleLikeMutation } = usePostFeedMutations();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(detailMode);
   const [commentDraft, setCommentDraft] = useState("");
   const [replyDraft, setReplyDraft] = useState("");
   const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(null);
@@ -367,10 +397,17 @@ export function PostCard({ post, interactive = true }: { post: FeedPost; interac
     setCommentCount(post.commentCount);
   }, [post.commentCount, post.reactionCount, post.viewerHasLiked]);
 
+  useEffect(() => {
+    if (detailMode) {
+      setCommentsOpen(true);
+    }
+  }, [detailMode, post.id]);
+
+  const postPath = getPostPath(post.id);
   const shareUrl =
     typeof window === "undefined"
-      ? `#post-${post.id}`
-      : `${window.location.origin}${window.location.pathname}#post-${post.id}`;
+      ? postPath
+      : `${window.location.origin}${postPath}`;
 
   const engagementLine = formatEngagementLine(commentCount, reactionCount);
   const isOwnPost = identity?.id === post.authorId;
@@ -454,6 +491,11 @@ export function PostCard({ post, interactive = true }: { post: FeedPost; interac
       return;
     }
 
+    if (detailMode) {
+      setCommentsOpen(true);
+      return;
+    }
+
     setCommentsOpen((current) => !current);
     if (commentsOpen) {
       setReplyingToCommentId(null);
@@ -496,10 +538,33 @@ export function PostCard({ post, interactive = true }: { post: FeedPost; interac
     );
   }
 
+  const articleClasses = cn(
+    detailMode
+      ? "overflow-hidden rounded-[2rem] border border-white/8 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_45%),linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.015))] backdrop-blur-md"
+      : "border-b border-white/8 px-5 py-5 last:border-b-0 md:px-6"
+  );
+
+  const articleBodyClasses = cn("flex items-start gap-3", detailMode && "px-5 py-5 md:px-6");
+  const contentBlock = (
+    <div
+      className={cn(
+        "space-y-3",
+        post.postType === "announcement" && "rounded-[1.5rem] border border-primary/20 bg-primary/[0.08] px-4 py-4"
+      )}
+    >
+      {post.title && (
+        <h3 className={cn("whitespace-pre-wrap text-base font-semibold text-white", post.postType === "announcement" && "text-lg")}>
+          {post.title}
+        </h3>
+      )}
+      <p className="whitespace-pre-wrap text-[15px] leading-7 text-slate-200">{post.content}</p>
+    </div>
+  );
+
   return (
     <>
-      <article id={`post-${post.id}`} className="border-b border-white/8 px-5 py-5 last:border-b-0 md:px-6">
-        <div className="flex items-start gap-3">
+      <article id={`post-${post.id}`} className={articleClasses}>
+        <div className={articleBodyClasses}>
           <div className="flex w-10 shrink-0 flex-col items-center">
             <Link to={getProfilePath(post.author.id, identity?.id)} className="transition-transform hover:scale-[1.03]">
               <Avatar avatarUrl={post.author.avatarUrl} name={post.author.name} />
@@ -516,25 +581,25 @@ export function PostCard({ post, interactive = true }: { post: FeedPost; interac
                   </Link>
                   {isOwnPost && <span className="text-slate-500">you</span>}
                   <span className="text-slate-600">·</span>
-                  <span className="text-slate-500">{relativeTime}</span>
+                  {detailMode ? (
+                    <span className="text-slate-500">{relativeTime}</span>
+                  ) : (
+                    <Link to={postPath} className="text-slate-500 transition-colors hover:text-white">
+                      {relativeTime}
+                    </Link>
+                  )}
                 </div>
                 <PostTypeLabel post={post} />
               </div>
             </div>
 
-            <div
-              className={cn(
-                "space-y-3",
-                post.postType === "announcement" && "rounded-[1.5rem] border border-primary/20 bg-primary/[0.08] px-4 py-4"
-              )}
-            >
-              {post.title && (
-                <h3 className={cn("whitespace-pre-wrap text-base font-semibold text-white", post.postType === "announcement" && "text-lg")}>
-                  {post.title}
-                </h3>
-              )}
-              <p className="whitespace-pre-wrap text-[15px] leading-7 text-slate-200">{post.content}</p>
-            </div>
+            {detailMode ? (
+              contentBlock
+            ) : (
+              <Link to={postPath} className="block transition-opacity hover:opacity-95">
+                {contentBlock}
+              </Link>
+            )}
 
             {post.media.length > 0 && <PostMediaGrid post={post} onOpen={setLightboxIndex} />}
 
@@ -556,12 +621,25 @@ export function PostCard({ post, interactive = true }: { post: FeedPost; interac
                 <MessageCircle className="h-4 w-4" />
               </ActionButton>
 
+              {!detailMode && (
+                <ActionLink label="Open thread" to={postPath}>
+                  <ArrowUpRight className="h-4 w-4" />
+                </ActionLink>
+              )}
+
               <ActionButton label="Share post" onClick={handleShare} disabled={!interactive}>
                 <SendHorizontal className="h-4 w-4" />
               </ActionButton>
             </div>
 
-            {engagementLine && <p className="text-[13px] text-slate-500">{engagementLine}</p>}
+            {engagementLine &&
+              (detailMode ? (
+                <p className="text-[13px] text-slate-500">{engagementLine}</p>
+              ) : (
+                <Link to={postPath} className="inline-flex text-[13px] text-slate-500 transition-colors hover:text-white">
+                  {engagementLine}
+                </Link>
+              ))}
 
             {interactive && commentsOpen && (
               <div className="space-y-4 border-t border-white/8 pt-4">
