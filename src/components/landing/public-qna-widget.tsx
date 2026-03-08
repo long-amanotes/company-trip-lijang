@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { trackQnaViewed, trackQuestionCreated } from "@/analytics/analytics-service";
+import { UserAvatar } from "@/components/common/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { ANONYMOUS_AVATAR_URL } from "@/lib/avatars";
 import { supabaseClient } from "@/utility/supabase-client";
 import type { Database } from "@/types/database";
 
@@ -12,6 +14,7 @@ type QAQuestion = Database["public"]["Tables"]["qa_questions"]["Row"];
 type QAQuestionWithCounts = QAQuestion & {
   qa_likes?: Array<{ count: number | null }>;
   qa_replies?: Array<{ count: number | null }>;
+  profiles?: { display_name: string | null; avatar_url: string | null } | null;
 };
 
 type QAReplyLookupRow = {
@@ -25,6 +28,7 @@ type QAReplyLookupRow = {
 interface QAWithCounts extends QAQuestion {
   like_count: number;
   reply_count: number;
+  author_avatar_url: string | null;
   latest_reply?: {
     content: string;
     author_name: string | null;
@@ -52,7 +56,8 @@ export function PublicQnAWidget() {
           `
           *,
           qa_likes(count),
-          qa_replies(count)
+          qa_replies(count),
+          profiles!qa_questions_author_id_fkey(display_name, avatar_url)
         `
         )
         .eq("is_public", true)
@@ -93,10 +98,16 @@ export function PublicQnAWidget() {
             };
           }
 
+          const isAnonymous = q.is_anonymous || !q.author_id;
+          const authorAvatarUrl = isAnonymous
+            ? ANONYMOUS_AVATAR_URL
+            : (q.profiles?.avatar_url ?? null);
+
           return {
             ...q,
             like_count: q.qa_likes?.[0]?.count || 0,
             reply_count: q.qa_replies?.[0]?.count || 0,
+            author_avatar_url: authorAvatarUrl,
             latest_reply: latestReply
           };
         })
@@ -170,16 +181,25 @@ export function PublicQnAWidget() {
             key={qa.id}
             className="p-4 bg-white/5 rounded-lg border border-white/10 hover:border-white/20 transition-all"
           >
-            <h4 className="text-[15px] font-bold leading-snug mb-1 text-white line-clamp-2">
-              {qa.content}
-            </h4>
-            <p className="text-[11px] text-slate-400 mb-3">
-              {t("askedBy")}{" "}
-              <span className="text-slate-300">
-                {qa.is_anonymous || !qa.author_id ? t("anonymous") : t("user")}
-              </span>{" "}
-              • {formatTimestamp(qa.created_at)}
-            </p>
+            <div className="flex items-start gap-3">
+              <UserAvatar
+                avatarUrl={qa.author_avatar_url}
+                name={qa.is_anonymous || !qa.author_id ? "Anonymous" : "User"}
+                className="h-8 w-8 shrink-0 text-xs"
+              />
+              <div className="min-w-0 flex-1">
+                <h4 className="text-[15px] font-bold leading-snug mb-1 text-white line-clamp-2">
+                  {qa.content}
+                </h4>
+                <p className="text-[11px] text-slate-400 mb-3">
+                  {t("askedBy")}{" "}
+                  <span className="text-slate-300">
+                    {qa.is_anonymous || !qa.author_id ? t("anonymous") : t("user")}
+                  </span>{" "}
+                  • {formatTimestamp(qa.created_at)}
+                </p>
+              </div>
+            </div>
 
             {qa.latest_reply && (
               <div className="ml-2 pl-3 border-l-2 border-primary/30 mb-3">
@@ -221,13 +241,20 @@ export function PublicQnAWidget() {
       </div>
 
       <div className="mt-2 flex flex-col gap-3 pt-4 border-t border-white/10">
-        <Textarea
-          rows={3}
-          className="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50"
-          placeholder={t("askPlaceholder")}
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-        />
+        <div className="flex items-start gap-3">
+          <UserAvatar
+            avatarUrl={ANONYMOUS_AVATAR_URL}
+            name="Anonymous"
+            className="h-9 w-9 shrink-0 text-xs"
+          />
+          <Textarea
+            rows={3}
+            className="min-w-0 flex-1 bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50"
+            placeholder={t("askPlaceholder")}
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+          />
+        </div>
         <div className="flex items-center justify-between">
           <label className="flex items-center gap-2 cursor-pointer group">
             <input

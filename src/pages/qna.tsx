@@ -28,6 +28,7 @@ import {
   type QnaReplyNode,
   type QnaPollItem,
 } from "@/modules/qna/hooks/useQnaFeed";
+import { ANONYMOUS_AVATAR_URL } from "@/lib/avatars";
 import type { AppIdentity } from "@/types/app";
 import { Link } from "react-router";
 
@@ -35,6 +36,20 @@ import { Link } from "react-router";
 
 function AnonAvatar({ size = "md" }: { size?: "sm" | "md" }) {
   const dim = size === "sm" ? "h-8 w-8" : "h-10 w-10";
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (!imgFailed) {
+    return (
+      <img
+        src={ANONYMOUS_AVATAR_URL}
+        alt="Anonymous"
+        aria-label="Anonymous"
+        className={cn("shrink-0 rounded-full object-cover ring-1 ring-white/10 shadow-inner", dim)}
+        onError={() => setImgFailed(true)}
+      />
+    );
+  }
+
   return (
     <div
       className={cn(
