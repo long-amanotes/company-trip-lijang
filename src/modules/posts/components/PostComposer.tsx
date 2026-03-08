@@ -1,9 +1,12 @@
 import { ImagePlus, LoaderCircle, SendHorizontal, Sparkles, X } from "lucide-react";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { useGetIdentity } from "@refinedev/core";
+import { Link } from "react-router";
 import { toast } from "sonner";
 
+import { UserAvatar } from "@/components/common/user-avatar";
 import { Button } from "@/components/ui/button";
+import { getProfilePath } from "@/lib/profile-paths";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { usePostFeedMutations } from "@/modules/posts/hooks/usePosts";
@@ -14,24 +17,6 @@ type PendingMedia = {
   id: string;
   previewUrl: string;
 };
-
-function ComposerAvatar({
-  avatarUrl,
-  name
-}: {
-  avatarUrl: string | null | undefined;
-  name: string;
-}) {
-  if (avatarUrl) {
-    return <img src={avatarUrl} alt="" className="h-11 w-11 rounded-full object-cover ring-1 ring-white/10" />;
-  }
-
-  return (
-    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.08] text-sm font-semibold text-white ring-1 ring-white/10">
-      {name.slice(0, 1).toUpperCase()}
-    </div>
-  );
-}
 
 export function PostComposer() {
   const { data: identity } = useGetIdentity<AppIdentity>();
@@ -104,12 +89,16 @@ export function PostComposer() {
   return (
     <section className="px-5 py-5 md:px-6">
       <div className="flex items-start gap-3">
-        <ComposerAvatar avatarUrl={identity?.avatarUrl} name={displayName} />
+        <Link to={getProfilePath(identity?.id, identity?.id)} className="shrink-0 transition-transform hover:scale-[1.02]">
+          <UserAvatar avatarUrl={identity?.avatarUrl} name={displayName} className="h-11 w-11 text-sm" />
+        </Link>
 
         <div className="min-w-0 flex-1 space-y-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <p className="text-[15px] font-semibold text-white">{displayName}</p>
+              <Link to={getProfilePath(identity?.id, identity?.id)} className="text-[15px] font-semibold text-white transition-colors hover:text-slate-300">
+                {displayName}
+              </Link>
               <span className="inline-flex items-center gap-1 rounded-full border border-white/8 bg-white/[0.03] px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-slate-500">
                 <Sparkles className="h-3 w-3" />
                 Trip feed

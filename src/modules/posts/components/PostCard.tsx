@@ -10,9 +10,12 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useGetIdentity } from "@refinedev/core";
+import { Link } from "react-router";
 import { toast } from "sonner";
 
+import { UserAvatar } from "@/components/common/user-avatar";
 import { Button } from "@/components/ui/button";
+import { getProfilePath } from "@/lib/profile-paths";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { PostLightbox } from "@/modules/posts/components/PostLightbox";
@@ -85,20 +88,7 @@ function Avatar({
 }) {
   const sizeClass = size === "sm" ? "h-8 w-8 text-xs" : "h-10 w-10 text-sm";
 
-  if (avatarUrl) {
-    return <img src={avatarUrl} alt="" className={cn("rounded-full object-cover ring-1 ring-white/10", sizeClass)} />;
-  }
-
-  return (
-    <div
-      className={cn(
-        "flex items-center justify-center rounded-full bg-white/[0.08] font-semibold text-white ring-1 ring-white/10",
-        sizeClass
-      )}
-    >
-      {name.slice(0, 1).toUpperCase()}
-    </div>
-  );
+  return <UserAvatar avatarUrl={avatarUrl} name={name} className={sizeClass} />;
 }
 
 function PostTypeLabel({ post }: { post: FeedPost }) {
@@ -256,14 +246,18 @@ function ThreadedComments({
       {threads.map((comment) => (
         <div key={comment.id} className="flex items-start gap-3">
           <div className="flex w-8 shrink-0 flex-col items-center">
-            <Avatar avatarUrl={comment.author.avatarUrl} name={comment.author.name} size="sm" />
+            <Link to={getProfilePath(comment.author.id)} className="transition-transform hover:scale-[1.03]">
+              <Avatar avatarUrl={comment.author.avatarUrl} name={comment.author.name} size="sm" />
+            </Link>
             {comment.replies.length > 0 && <div className="mt-2 w-px flex-1 bg-white/10" />}
           </div>
 
           <div className="min-w-0 flex-1 space-y-2">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                <span className="font-semibold text-white">{comment.author.name}</span>
+                <Link to={getProfilePath(comment.author.id)} className="font-semibold text-white transition-colors hover:text-slate-300">
+                  {comment.author.name}
+                </Link>
                 <span className="text-slate-600">·</span>
                 <span className="text-slate-500">{formatRelativeTime(comment.created_at, comment.created_at)}</span>
               </div>
@@ -296,10 +290,14 @@ function ThreadedComments({
               <div className="space-y-4 border-l border-white/8 pl-4">
                 {comment.replies.map((reply) => (
                   <div key={reply.id} className="flex items-start gap-3">
-                    <Avatar avatarUrl={reply.author.avatarUrl} name={reply.author.name} size="sm" />
+                    <Link to={getProfilePath(reply.author.id)} className="transition-transform hover:scale-[1.03]">
+                      <Avatar avatarUrl={reply.author.avatarUrl} name={reply.author.name} size="sm" />
+                    </Link>
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                        <span className="font-semibold text-white">{reply.author.name}</span>
+                        <Link to={getProfilePath(reply.author.id)} className="font-semibold text-white transition-colors hover:text-slate-300">
+                          {reply.author.name}
+                        </Link>
                         <span className="text-slate-600">·</span>
                         <span className="text-slate-500">{formatRelativeTime(reply.created_at, reply.created_at)}</span>
                       </div>
@@ -503,7 +501,9 @@ export function PostCard({ post, interactive = true }: { post: FeedPost; interac
       <article id={`post-${post.id}`} className="border-b border-white/8 px-5 py-5 last:border-b-0 md:px-6">
         <div className="flex items-start gap-3">
           <div className="flex w-10 shrink-0 flex-col items-center">
-            <Avatar avatarUrl={post.author.avatarUrl} name={post.author.name} />
+            <Link to={getProfilePath(post.author.id, identity?.id)} className="transition-transform hover:scale-[1.03]">
+              <Avatar avatarUrl={post.author.avatarUrl} name={post.author.name} />
+            </Link>
             {(post.media.length > 0 || commentsOpen) && <div className="mt-2 w-px flex-1 bg-white/10" />}
           </div>
 
@@ -511,7 +511,9 @@ export function PostCard({ post, interactive = true }: { post: FeedPost; interac
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-2">
                 <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                  <span className="font-semibold text-white">{post.author.name}</span>
+                  <Link to={getProfilePath(post.author.id, identity?.id)} className="font-semibold text-white transition-colors hover:text-slate-300">
+                    {post.author.name}
+                  </Link>
                   {isOwnPost && <span className="text-slate-500">you</span>}
                   <span className="text-slate-600">·</span>
                   <span className="text-slate-500">{relativeTime}</span>

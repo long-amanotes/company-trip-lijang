@@ -232,6 +232,29 @@ export async function fetchAnnouncementArchive() {
   return mapPostsWithViewerState(data, viewer.userId);
 }
 
+export async function fetchPostsByAuthor(authorId: string) {
+  const viewer = await getViewerContext();
+  let query = supabaseClient
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("author_id", authorId)
+    .eq("status", "published")
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false });
+
+  if (viewer.role !== "admin") {
+    query = query.eq("visibility", "authenticated");
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    throw error;
+  }
+
+  return mapPostsWithViewerState(data, viewer.userId);
+}
+
 export async function fetchPostComments(postId: string) {
   const { data, error } = await supabaseClient
     .from("post_comments")

@@ -11,6 +11,7 @@ import {
   getHeaderShellClasses
 } from "@/components/layout/app-header-styles";
 import { Button } from "@/components/ui/button";
+import { getProfilePath } from "@/lib/profile-paths";
 import { cn } from "@/lib/utils";
 import { useScrolled } from "@/shared/hooks/use-scrolled";
 import type { AppIdentity } from "@/types/app";
@@ -153,13 +154,13 @@ export function AppLayout() {
 
             {identity && (
               <>
-                <div className="flex items-center gap-3">
+                <Link to={getProfilePath(identity.id, identity.id)} className="flex items-center gap-3 transition-opacity hover:opacity-90">
                   <HeaderAvatar avatarUrl={identity.avatarUrl} name={displayName} />
                   <div className={cn("hidden transition-all duration-300", scrolled ? "xl:hidden" : "lg:block")}>
                     <p className="text-sm font-medium text-white">{displayName}</p>
                     <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{identity.role === "admin" ? "Admin" : "Traveler"}</p>
                   </div>
-                </div>
+                </Link>
                 <Button variant="ghost" size="sm" className="text-slate-300 hover:bg-white/5 hover:text-white" onClick={() => logout()}>
                   <LogOut className="mr-1 h-4 w-4" />
                   <span className="hidden sm:inline">Logout</span>
