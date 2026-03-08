@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { BarChart3, Plus, Trash2, Users } from "lucide-react";
 import { useGetIdentity } from "@refinedev/core";
 import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
@@ -6,6 +6,7 @@ import { AdminDrawer } from "@/modules/admin/shared/AdminDrawer";
 import { AdminConfirmDialog } from "@/modules/admin/shared/AdminConfirmDialog";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
+import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
 import { usePollsAdmin, type AdminPoll, type PollVoter } from "./hooks/usePollsAdmin";
 import type { AppIdentity } from "@/types/app";
 
@@ -18,6 +19,12 @@ export function PollsPage() {
   const [saving, setSaving] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [voterDrawer, setVoterDrawer] = useState<{ poll: AdminPoll; voters: PollVoter[] } | null>(null);
+  const [page, setPage] = useState(1);
+
+  const paginatedPolls = useMemo(() => {
+    const start = (page - 1) * ADMIN_PAGE_SIZE;
+    return polls.slice(start, start + ADMIN_PAGE_SIZE);
+  }, [polls, page]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,8 +70,9 @@ export function PollsPage() {
       {polls.length === 0 ? (
         <AdminEmptyState icon={BarChart3} title="No polls yet" action={{ label: "Create Poll", onClick: () => setCreateOpen(true) }} />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {polls.map(poll => (
+        <>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {paginatedPolls.map(poll => (
             <div key={poll.id} className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
               <div className="flex items-start justify-between mb-3">
                 <h3 className="text-sm font-medium text-white">{poll.question}</h3>
@@ -102,6 +110,13 @@ export function PollsPage() {
             </div>
           ))}
         </div>
+          <AdminPagination
+            totalCount={polls.length}
+            page={page}
+            pageSize={ADMIN_PAGE_SIZE}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       {/* Create Drawer */}

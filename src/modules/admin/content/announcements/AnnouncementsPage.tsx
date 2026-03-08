@@ -1,5 +1,5 @@
 import { Bell, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 import { AnnouncementFormDrawer } from "@/modules/admin/content/announcements/AnnouncementFormDrawer";
 import { AnnouncementsTable } from "@/modules/admin/content/announcements/AnnouncementsTable";
@@ -8,6 +8,7 @@ import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { AdminFilterBar } from "@/modules/admin/shared/AdminFilterBar";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
 import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
+import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
 import type { Database } from "@/types/database";
 
 type AnnouncementRow = Database["public"]["Tables"]["announcements"]["Row"];
@@ -25,6 +26,7 @@ export function AnnouncementsPage() {
   const [severityFilter, setSeverityFilter] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingAnnouncement, setEditingAnnouncement] = useState<AnnouncementRow | null>(null);
+  const [page, setPage] = useState(1);
 
   const filteredAnnouncements = useMemo(() => {
     let result = announcements;
@@ -39,6 +41,15 @@ export function AnnouncementsPage() {
     }
     return result;
   }, [announcements, search, severityFilter]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, severityFilter]);
+
+  const paginatedAnnouncements = useMemo(() => {
+    const start = (page - 1) * ADMIN_PAGE_SIZE;
+    return filteredAnnouncements.slice(start, start + ADMIN_PAGE_SIZE);
+  }, [filteredAnnouncements, page]);
 
   if (isLoading) {
     return <AdminLoadingState variant="table" />;
@@ -81,15 +92,23 @@ export function AnnouncementsPage() {
           action={{ label: "Create announcement", onClick: () => setDrawerOpen(true) }}
         />
       ) : (
-        <AnnouncementsTable
-          announcements={filteredAnnouncements}
-          onEdit={(a) => {
-            setEditingAnnouncement(a);
-            setDrawerOpen(true);
-          }}
-          onTogglePin={togglePin}
-          onDelete={deleteAnnouncement}
-        />
+        <>
+          <AnnouncementsTable
+            announcements={paginatedAnnouncements}
+            onEdit={(a) => {
+              setEditingAnnouncement(a);
+              setDrawerOpen(true);
+            }}
+            onTogglePin={togglePin}
+            onDelete={deleteAnnouncement}
+          />
+          <AdminPagination
+            totalCount={filteredAnnouncements.length}
+            page={page}
+            pageSize={ADMIN_PAGE_SIZE}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       <AnnouncementFormDrawer

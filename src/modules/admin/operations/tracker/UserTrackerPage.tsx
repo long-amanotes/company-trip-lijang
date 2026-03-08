@@ -1,10 +1,11 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Users, UserCheck, FileCheck, AlertTriangle } from "lucide-react";
 import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
 import { AdminFilterBar } from "@/modules/admin/shared/AdminFilterBar";
 import { AdminStatCard } from "@/modules/admin/shared/AdminStatCard";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
+import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
 import { UserTrackerTable } from "./UserTrackerTable";
 import { UserDetailDrawer } from "./UserDetailDrawer";
 import { useUserTracker, type TrackedUser } from "./hooks/useUserTracker";
@@ -14,6 +15,7 @@ export function UserTrackerPage() {
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [selectedUser, setSelectedUser] = useState<TrackedUser | null>(null);
+  const [page, setPage] = useState(1);
 
   const filteredUsers = useMemo(() => {
     let result = users;
@@ -41,6 +43,15 @@ export function UserTrackerPage() {
     }
     return result;
   }, [users, search, filters]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, filters]);
+
+  const paginatedUsers = useMemo(() => {
+    const start = (page - 1) * ADMIN_PAGE_SIZE;
+    return filteredUsers.slice(start, start + ADMIN_PAGE_SIZE);
+  }, [filteredUsers, page]);
 
   if (isLoading) return <AdminLoadingState variant="table" />;
 
@@ -70,7 +81,15 @@ export function UserTrackerPage() {
       {filteredUsers.length === 0 ? (
         <AdminEmptyState icon={Users} title="No users found" description="Try adjusting your search or filters" />
       ) : (
-        <UserTrackerTable users={filteredUsers} onRowClick={setSelectedUser} />
+        <>
+          <UserTrackerTable users={paginatedUsers} onRowClick={setSelectedUser} />
+          <AdminPagination
+            totalCount={filteredUsers.length}
+            page={page}
+            pageSize={ADMIN_PAGE_SIZE}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       <UserDetailDrawer user={selectedUser} onClose={() => setSelectedUser(null)} />

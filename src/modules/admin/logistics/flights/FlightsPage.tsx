@@ -1,9 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Plane, Plus } from "lucide-react";
 import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
 import { AdminFilterBar } from "@/modules/admin/shared/AdminFilterBar";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
+import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
 import { FlightsTable } from "./FlightsTable";
 import { FlightFormDrawer } from "./FlightFormDrawer";
 import { useFlights } from "./hooks/useFlights";
@@ -17,6 +18,7 @@ export function FlightsPage() {
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingFlight, setEditingFlight] = useState<Flight | null>(null);
+  const [page, setPage] = useState(1);
 
   const filteredFlights = useMemo(() => {
     let result = flights;
@@ -31,6 +33,15 @@ export function FlightsPage() {
     }
     return result;
   }, [flights, search, filters]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, filters]);
+
+  const paginatedFlights = useMemo(() => {
+    const start = (page - 1) * ADMIN_PAGE_SIZE;
+    return filteredFlights.slice(start, start + ADMIN_PAGE_SIZE);
+  }, [filteredFlights, page]);
 
   const handleEdit = (flight: Flight) => {
     setEditingFlight(flight);
@@ -83,7 +94,15 @@ export function FlightsPage() {
       {filteredFlights.length === 0 ? (
         <AdminEmptyState icon={Plane} title="No flights found" action={{ label: "Add Flight", onClick: handleCreate }} />
       ) : (
-        <FlightsTable flights={filteredFlights} onEdit={handleEdit} onDelete={deleteFlight} />
+        <>
+          <FlightsTable flights={paginatedFlights} onEdit={handleEdit} onDelete={deleteFlight} />
+          <AdminPagination
+            totalCount={filteredFlights.length}
+            page={page}
+            pageSize={ADMIN_PAGE_SIZE}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       <FlightFormDrawer

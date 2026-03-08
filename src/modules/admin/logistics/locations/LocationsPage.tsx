@@ -1,5 +1,5 @@
 import { MapPinned, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 import { LocationFormDrawer } from "@/modules/admin/logistics/locations/LocationFormDrawer";
 import { LocationsTable } from "@/modules/admin/logistics/locations/LocationsTable";
@@ -8,6 +8,7 @@ import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { AdminFilterBar } from "@/modules/admin/shared/AdminFilterBar";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
 import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
+import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
 import type { Database } from "@/types/database";
 
 type LocationRow = Database["public"]["Tables"]["locations"]["Row"];
@@ -18,6 +19,7 @@ export function LocationsPage() {
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingLocation, setEditingLocation] = useState<LocationRow | null>(null);
+  const [page, setPage] = useState(1);
 
   const filteredLocations = useMemo(() => {
     let next = locations;
@@ -36,6 +38,15 @@ export function LocationsPage() {
 
     return next;
   }, [filters.type, locations, search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, filters]);
+
+  const paginatedLocations = useMemo(() => {
+    const start = (page - 1) * ADMIN_PAGE_SIZE;
+    return filteredLocations.slice(start, start + ADMIN_PAGE_SIZE);
+  }, [filteredLocations, page]);
 
   if (isLoading) {
     return <AdminLoadingState variant="table" />;
@@ -85,14 +96,22 @@ export function LocationsPage() {
       {filteredLocations.length === 0 ? (
         <AdminEmptyState icon={MapPinned} title="No locations found" description="Create normalized map points so Journey routes and pins can stay consistent." action={{ label: "Add Location", onClick: () => setDrawerOpen(true) }} />
       ) : (
-        <LocationsTable
-          locations={filteredLocations}
-          onEdit={(location) => {
-            setEditingLocation(location);
-            setDrawerOpen(true);
-          }}
-          onDelete={deleteLocation}
-        />
+        <>
+          <LocationsTable
+            locations={paginatedLocations}
+            onEdit={(location) => {
+              setEditingLocation(location);
+              setDrawerOpen(true);
+            }}
+            onDelete={deleteLocation}
+          />
+          <AdminPagination
+            totalCount={filteredLocations.length}
+            page={page}
+            pageSize={ADMIN_PAGE_SIZE}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       <LocationFormDrawer

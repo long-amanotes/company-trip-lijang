@@ -1,10 +1,11 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { MessageCircle, Pin, PinOff, Trash2, MessageSquare, Heart, Eye } from "lucide-react";
 import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
 import { AdminDrawer } from "@/modules/admin/shared/AdminDrawer";
 import { AdminConfirmDialog } from "@/modules/admin/shared/AdminConfirmDialog";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
+import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
 import { useQuestionsModeration, type ModeratedQuestion, type QuestionReply } from "./hooks/useQuestionsModeration";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ export function QuestionsPage() {
   const [threadQuestion, setThreadQuestion] = useState<ModeratedQuestion | null>(null);
   const [threadReplies, setThreadReplies] = useState<QuestionReply[]>([]);
   const [deleteReplyId, setDeleteReplyId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
     let result = [...questions];
@@ -28,6 +30,15 @@ export function QuestionsPage() {
       default: return result;
     }
   }, [questions, filter]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [filter]);
+
+  const paginated = useMemo(() => {
+    const start = (page - 1) * ADMIN_PAGE_SIZE;
+    return filtered.slice(start, start + ADMIN_PAGE_SIZE);
+  }, [filtered, page]);
 
   const openThread = async (q: ModeratedQuestion) => {
     setThreadQuestion(q);
@@ -87,8 +98,9 @@ export function QuestionsPage() {
       {filtered.length === 0 ? (
         <AdminEmptyState icon={MessageCircle} title="No questions found" />
       ) : (
-        <div className="space-y-3">
-          {filtered.map(q => (
+        <>
+          <div className="space-y-3">
+          {paginated.map(q => (
             <div key={q.id} className={cn("rounded-lg border p-4 transition-colors", q.is_pinned ? "border-amber-500/20 bg-amber-500/[0.03]" : "border-white/[0.06] bg-white/[0.02]")}>
               {/* Author */}
               <div className="flex items-center gap-2 mb-2">
@@ -133,6 +145,13 @@ export function QuestionsPage() {
             </div>
           ))}
         </div>
+          <AdminPagination
+            totalCount={filtered.length}
+            page={page}
+            pageSize={ADMIN_PAGE_SIZE}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       {/* Thread Drawer */}

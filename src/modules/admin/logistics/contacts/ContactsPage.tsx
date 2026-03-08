@@ -1,5 +1,5 @@
 import { Phone, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 import { ContactFormDrawer } from "@/modules/admin/logistics/contacts/ContactFormDrawer";
 import { ContactsTable } from "@/modules/admin/logistics/contacts/ContactsTable";
@@ -8,6 +8,7 @@ import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { AdminFilterBar } from "@/modules/admin/shared/AdminFilterBar";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
 import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
+import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
 import type { Database } from "@/types/database";
 
 type ContactRow = Database["public"]["Tables"]["contacts"]["Row"];
@@ -18,6 +19,7 @@ export function ContactsPage() {
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingContact, setEditingContact] = useState<ContactRow | null>(null);
+  const [page, setPage] = useState(1);
 
   const filteredContacts = useMemo(() => {
     let next = contacts;
@@ -45,6 +47,15 @@ export function ContactsPage() {
 
     return next;
   }, [contacts, filters.hotline, filters.status, search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, filters]);
+
+  const paginatedContacts = useMemo(() => {
+    const start = (page - 1) * ADMIN_PAGE_SIZE;
+    return filteredContacts.slice(start, start + ADMIN_PAGE_SIZE);
+  }, [filteredContacts, page]);
 
   if (isLoading) {
     return <AdminLoadingState variant="table" />;
@@ -96,14 +107,22 @@ export function ContactsPage() {
       {filteredContacts.length === 0 ? (
         <AdminEmptyState icon={Phone} title="No contacts found" description="Add hotline records so Journey items can link directly to support contacts." action={{ label: "Add Contact", onClick: () => setDrawerOpen(true) }} />
       ) : (
-        <ContactsTable
-          contacts={filteredContacts}
-          onEdit={(contact) => {
-            setEditingContact(contact);
-            setDrawerOpen(true);
-          }}
-          onDelete={deleteContact}
-        />
+        <>
+          <ContactsTable
+            contacts={paginatedContacts}
+            onEdit={(contact) => {
+              setEditingContact(contact);
+              setDrawerOpen(true);
+            }}
+            onDelete={deleteContact}
+          />
+          <AdminPagination
+            totalCount={filteredContacts.length}
+            page={page}
+            pageSize={ADMIN_PAGE_SIZE}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       <ContactFormDrawer

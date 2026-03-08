@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Users, CheckCircle, AlertTriangle, Save } from "lucide-react";
 import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
 import { AdminFilterBar } from "@/modules/admin/shared/AdminFilterBar";
@@ -6,6 +6,7 @@ import { AdminStatCard } from "@/modules/admin/shared/AdminStatCard";
 import { AdminBulkActionBar } from "@/modules/admin/shared/AdminBulkActionBar";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
+import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
 import { AllocationsGrid } from "./AllocationsGrid";
 import { useAllocations } from "./hooks/useAllocations";
 
@@ -17,6 +18,7 @@ export function AllocationsPage() {
   } = useAllocations();
   const [search, setSearch] = useState("");
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
+  const [page, setPage] = useState(1);
 
   const filteredRows = useMemo(() => {
     if (!search) return rows;
@@ -25,6 +27,15 @@ export function AllocationsPage() {
       r.display_name?.toLowerCase().includes(q) || r.email.toLowerCase().includes(q)
     );
   }, [rows, search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
+
+  const paginatedRows = useMemo(() => {
+    const start = (page - 1) * ADMIN_PAGE_SIZE;
+    return filteredRows.slice(start, start + ADMIN_PAGE_SIZE);
+  }, [filteredRows, page]);
 
   if (isLoading) return <AdminLoadingState variant="table" />;
 
@@ -63,15 +74,23 @@ export function AllocationsPage() {
       {filteredRows.length === 0 ? (
         <AdminEmptyState icon={Users} title="No employees found" />
       ) : (
-        <AllocationsGrid
-          rows={filteredRows}
-          outboundFlights={outboundFlights}
-          returnFlights={returnFlights}
-          editedRows={editedRows}
-          onRowChange={updateRow}
-          selectedRows={selectedRows}
-          onSelectionChange={setSelectedRows}
-        />
+        <>
+          <AllocationsGrid
+            rows={paginatedRows}
+            outboundFlights={outboundFlights}
+            returnFlights={returnFlights}
+            editedRows={editedRows}
+            onRowChange={updateRow}
+            selectedRows={selectedRows}
+            onSelectionChange={setSelectedRows}
+          />
+          <AdminPagination
+            totalCount={filteredRows.length}
+            page={page}
+            pageSize={ADMIN_PAGE_SIZE}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       <AdminBulkActionBar

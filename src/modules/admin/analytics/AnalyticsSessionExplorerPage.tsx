@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { AnalyticsFilterToolbar } from "@/modules/admin/analytics/components/AnalyticsFilterToolbar";
 import { AnalyticsSurfaceState } from "@/modules/admin/analytics/components/AnalyticsSurfaceState";
 import { useAnalyticsReport } from "@/modules/admin/analytics/hooks/useAnalyticsReport";
 import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
+import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
 import { trackAnalyticsFilterApplied, trackReplayOpened } from "@/analytics/analytics-service";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDurationMs } from "@/modules/admin/analytics/lib/types";
@@ -10,10 +11,21 @@ import { formatDurationMs } from "@/modules/admin/analytics/lib/types";
 export function AnalyticsSessionExplorerPage() {
   const { compare, query, rangeKey, setCompare, setRangeKey } = useAnalyticsReport("sessions");
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+
+  const sessions = query.data?.data.sessions ?? [];
+  const paginatedSessions = useMemo(() => {
+    const start = (page - 1) * ADMIN_PAGE_SIZE;
+    return sessions.slice(start, start + ADMIN_PAGE_SIZE);
+  }, [sessions, page]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [rangeKey, compare]);
 
   const selectedSession = useMemo(
-    () => query.data?.data.sessions.find((session) => session.id === selectedSessionId) ?? query.data?.data.sessions[0] ?? null,
-    [query.data?.data.sessions, selectedSessionId],
+    () => sessions.find((session) => session.id === selectedSessionId) ?? sessions[0] ?? null,
+    [sessions, selectedSessionId],
   );
 
   if (query.isLoading) {
@@ -51,11 +63,11 @@ export function AnalyticsSessionExplorerPage() {
             <CardTitle className="text-white">Sessions</CardTitle>
             <CardDescription>Click a row to inspect the event timeline and replay availability.</CardDescription>
           </CardHeader>
-          <CardContent className="overflow-x-auto">
+          <CardContent className="overflow-x-auto p-0">
             <table className="w-full text-left text-sm">
               <thead className="text-slate-400">
                 <tr>
-                  <th className="pb-3">Session</th>
+                  <th className="pb-3 pl-6">Session</th>
                   <th className="pb-3">User</th>
                   <th className="pb-3">Entry</th>
                   <th className="pb-3">Duration</th>
@@ -64,13 +76,13 @@ export function AnalyticsSessionExplorerPage() {
                 </tr>
               </thead>
               <tbody>
-                {query.data.data.sessions.map((session) => (
+                {paginatedSessions.map((session) => (
                   <tr
                     key={session.id}
                     className="cursor-pointer border-t border-white/8 text-slate-300 hover:bg-white/[0.03]"
                     onClick={() => setSelectedSessionId(session.id)}
                   >
-                    <td className="py-3 font-mono text-xs text-slate-400">{session.id}</td>
+                    <td className="py-3 pl-6 font-mono text-xs text-slate-400">{session.id}</td>
                     <td className="py-3">{session.userLabel}</td>
                     <td className="py-3">{session.entryPage}</td>
                     <td className="py-3">{formatDurationMs(session.durationMs)}</td>
@@ -80,6 +92,14 @@ export function AnalyticsSessionExplorerPage() {
                 ))}
               </tbody>
             </table>
+            {sessions.length > ADMIN_PAGE_SIZE && (
+              <AdminPagination
+                totalCount={sessions.length}
+                page={page}
+                pageSize={ADMIN_PAGE_SIZE}
+                onPageChange={setPage}
+              />
+            )}
           </CardContent>
         </Card>
 

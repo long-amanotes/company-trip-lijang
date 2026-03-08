@@ -1,5 +1,5 @@
 import { FileText, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 import { ContentBlockFormDrawer } from "@/modules/admin/content/library/ContentBlockFormDrawer";
 import { ContentBlocksTable } from "@/modules/admin/content/library/ContentBlocksTable";
@@ -8,6 +8,7 @@ import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { AdminFilterBar } from "@/modules/admin/shared/AdminFilterBar";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
 import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
+import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
 import type { Database } from "@/types/database";
 
 type ContentBlockRow = Database["public"]["Tables"]["content_blocks"]["Row"];
@@ -18,6 +19,7 @@ export function ContentLibraryPage() {
   const [categoryFilter, setCategoryFilter] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingBlock, setEditingBlock] = useState<ContentBlockRow | null>(null);
+  const [page, setPage] = useState(1);
 
   const filteredBlocks = useMemo(() => {
     let result = blocks;
@@ -36,6 +38,15 @@ export function ContentLibraryPage() {
     }
     return result;
   }, [blocks, search, categoryFilter]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, categoryFilter]);
+
+  const paginatedBlocks = useMemo(() => {
+    const start = (page - 1) * ADMIN_PAGE_SIZE;
+    return filteredBlocks.slice(start, start + ADMIN_PAGE_SIZE);
+  }, [filteredBlocks, page]);
 
   const categoryOptions = useMemo(() => {
     const set = new Set<string>(["general", ...categories]);
@@ -94,14 +105,22 @@ export function ContentLibraryPage() {
           action={{ label: "Add block", onClick: () => setDrawerOpen(true) }}
         />
       ) : (
-        <ContentBlocksTable
-          blocks={filteredBlocks}
-          onEdit={(block) => {
-            setEditingBlock(block);
-            setDrawerOpen(true);
-          }}
-          onDelete={deleteBlock}
-        />
+        <>
+          <ContentBlocksTable
+            blocks={paginatedBlocks}
+            onEdit={(block) => {
+              setEditingBlock(block);
+              setDrawerOpen(true);
+            }}
+            onDelete={deleteBlock}
+          />
+          <AdminPagination
+            totalCount={filteredBlocks.length}
+            page={page}
+            pageSize={ADMIN_PAGE_SIZE}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       <ContentBlockFormDrawer
