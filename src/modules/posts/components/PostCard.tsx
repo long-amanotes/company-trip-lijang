@@ -2,7 +2,6 @@ import { BellRing, Image as ImageIcon, MessageCircle, Pin, Sparkles, ThumbsUp } 
 import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { PostLightbox } from "@/modules/posts/components/PostLightbox";
 import type { FeedPost } from "@/modules/posts/types/post.types";
@@ -74,64 +73,153 @@ export function PostCard({ post }: { post: FeedPost }) {
   const badge = getPostBadge(post);
   const relativeTime = useMemo(() => formatRelativeTime(post.publishedAt, post.createdAt), [post.createdAt, post.publishedAt]);
 
+  if (post.postType === "system") {
+    return (
+      <>
+        <article
+          id={`post-${post.id}`}
+          className="flex items-center justify-between gap-4 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-5"
+        >
+          <div className="flex items-center gap-4">
+            <div className="rounded-lg bg-white/[0.04] p-2 text-slate-500">
+              <BellRing className="h-4 w-4" />
+            </div>
+            <div>
+              <h5 className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">System Update</h5>
+              <p className="mt-1 text-sm text-slate-300">{post.title || post.content}</p>
+            </div>
+          </div>
+          <button type="button" className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary hover:underline">
+            View
+          </button>
+        </article>
+      </>
+    );
+  }
+
+  if (post.postType === "announcement") {
+    return (
+      <>
+        <article
+          id={`post-${post.id}`}
+          className="relative overflow-hidden rounded-2xl border border-primary/20 bg-primary/[0.06]"
+        >
+          {post.isPinned && (
+            <div className="absolute right-0 top-0 p-4">
+              <span className="inline-flex items-center gap-1 rounded bg-primary/20 px-2 py-1 text-[10px] font-bold uppercase tracking-tight text-primary">
+                <Pin className="h-3 w-3" />
+                Pinned
+              </span>
+            </div>
+          )}
+          <div className="p-8">
+            <header className="mb-4">
+              <span className="mb-2 block text-sm font-bold uppercase tracking-[0.22em] text-primary">Official Announcement</span>
+              <h3 className="font-display text-3xl font-bold leading-tight text-white">{post.title || "Official Announcement"}</h3>
+            </header>
+            <p className="mb-6 font-ui text-sm leading-relaxed text-slate-300">{post.content}</p>
+            <div className="flex items-center gap-3">
+              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/30">
+                <span className="text-[14px] font-bold text-primary">{post.author.name.slice(0, 1).toUpperCase()}</span>
+              </div>
+              <span className="text-xs font-bold text-slate-200">{post.author.name}</span>
+              <span className="text-xs text-slate-600">•</span>
+              <span className="text-xs text-slate-500">{relativeTime}</span>
+            </div>
+          </div>
+        </article>
+      </>
+    );
+  }
+
   return (
     <>
-      <Card
+      <article
         id={`post-${post.id}`}
         className={cn(
-          "glass-card overflow-hidden border-0",
-          post.postType === "announcement" && "ring-1 ring-amber-200/80",
-          post.postType === "system" && "bg-white/60"
+          "overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] shadow-sm",
+          post.postType === "photo" && "p-0",
+          post.postType === "normal" && "p-6"
         )}
       >
-        <CardContent className={cn("space-y-4 p-5", post.postType === "system" && "space-y-3 p-4")}>
+        <div className={cn("space-y-4", post.postType === "photo" ? "p-0" : "p-0")}>
           <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-sm font-semibold text-slate-700 shadow-sm">
+            <div className={cn("flex items-start gap-3", post.postType === "photo" ? "px-6 pt-6" : "")}>
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-sm font-semibold text-white shadow-sm">
                 {post.author.name.slice(0, 1).toUpperCase()}
               </div>
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-semibold text-slate-900">{post.author.name}</p>
-                  <Badge variant={badge.variant} className="gap-1">
-                    <badge.icon className="h-3 w-3" />
-                    {badge.label}
-                  </Badge>
-                  {post.isPinned && (
-                    <Badge variant="outline" className="gap-1">
-                      <Pin className="h-3 w-3" />
-                      Pinned
+                  <p className="text-sm font-bold text-white">{post.author.name}</p>
+                  {post.postType === "photo" && (
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Photo Update</p>
+                  )}
+                  {post.postType === "normal" && (
+                    <Badge variant={badge.variant} className="gap-1 border-white/10 bg-white/[0.02] text-slate-300">
+                      <badge.icon className="h-3 w-3" />
+                      {badge.label}
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs text-slate-500">{relativeTime}</p>
               </div>
             </div>
+            <span className={cn("text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500", post.postType === "photo" ? "px-6 pt-6" : "")}>
+              {relativeTime}
+            </span>
           </div>
 
-          {post.title && <h3 className="text-xl font-semibold text-slate-950">{post.title}</h3>}
-          <p className="whitespace-pre-wrap text-sm leading-6 text-slate-700">{post.content}</p>
-
-          <PostMediaGrid post={post} onOpen={setLightboxIndex} />
-
-          <div className="flex flex-wrap items-center gap-4 border-t border-white/60 pt-3 text-xs text-slate-600">
-            <span className="inline-flex items-center gap-1">
-              <ThumbsUp className="h-3.5 w-3.5" />
-              {post.reactionCount} reactions
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <MessageCircle className="h-3.5 w-3.5" />
-              {post.commentCount} comments
-            </span>
-            {post.media.length > 0 && (
+          {post.postType === "photo" ? (
+            <>
+              <div className="px-6">
+                <p className="text-sm leading-relaxed text-slate-300">{post.content}</p>
+              </div>
+              <div className="px-1">
+                <PostMediaGrid post={post} onOpen={setLightboxIndex} />
+              </div>
+              <div className="border-t border-white/8 px-6 py-4">
+                <div className="flex items-center gap-6">
+                  <button type="button" className="inline-flex items-center gap-2 text-slate-500 transition-colors hover:text-white">
+                    <ThumbsUp className="h-4 w-4" />
+                    <span className="text-[11px] font-bold">{post.reactionCount}</span>
+                  </button>
+                  <button type="button" className="inline-flex items-center gap-2 text-slate-500 transition-colors hover:text-white">
+                    <MessageCircle className="h-4 w-4" />
+                    <span className="text-[11px] font-bold">{post.commentCount}</span>
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              {post.title && <h3 className="text-lg font-bold text-white">{post.title}</h3>}
+              <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-slate-300">{post.content}</p>
+            </>
+          )}
+          {post.postType === "normal" && (
+            <div className="flex items-center gap-2 text-[11px] text-slate-500">
+              <Sparkles className="h-3.5 w-3.5" />
+              Team update
+            </div>
+          )}
+          {post.postType === "normal" && post.media.length > 0 && (
+            <div className="pt-2">
+              <PostMediaGrid post={post} onOpen={setLightboxIndex} />
+            </div>
+          )}
+          {post.postType === "normal" && (
+            <div className="flex flex-wrap items-center gap-4 border-t border-white/8 pt-3 text-xs text-slate-500">
               <span className="inline-flex items-center gap-1">
-                <ImageIcon className="h-3.5 w-3.5" />
-                {post.media.length} image{post.media.length > 1 ? "s" : ""}
+                <ThumbsUp className="h-3.5 w-3.5" />
+                {post.reactionCount}
               </span>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+              <span className="inline-flex items-center gap-1">
+                <MessageCircle className="h-3.5 w-3.5" />
+                {post.commentCount}
+              </span>
+            </div>
+          )}
+        </div>
+      </article>
 
       <PostLightbox
         images={post.media}

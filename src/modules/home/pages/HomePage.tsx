@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Coins, HeartPulse, Home, Languages } from "lucide-react";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { HomeFeed } from "@/modules/home/components/HomeFeed";
@@ -13,7 +14,7 @@ export function HomePage() {
   const weatherQuery = useWeatherSnapshot();
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer className="space-y-8 pb-16">
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
         <HomeHero weather={weatherQuery.data} />
       </motion.div>
@@ -43,8 +44,36 @@ export function HomePage() {
         >
           <PinnedAnnouncements posts={pinnedQuery.data ?? []} loading={pinnedQuery.isLoading} />
           <WeatherWidget weather={weatherQuery.data} />
+          <section className="rounded-2xl border border-primary/15 bg-primary/8 p-6">
+            <h3 className="font-display text-2xl font-semibold text-white">Trip Essentials</h3>
+            <ul className="mt-4 space-y-3 text-sm text-slate-300">
+              <li className="flex items-center gap-3">
+                <Coins className="h-4 w-4 text-primary" />
+                RMB (CNY) exchange recommended
+              </li>
+              <li className="flex items-center gap-3">
+                <Languages className="h-4 w-4 text-primary" />
+                Translator app recommended
+              </li>
+              <li className="flex items-center gap-3">
+                <HeartPulse className="h-4 w-4 text-primary" />
+                Altitude sickness essentials
+              </li>
+            </ul>
+          </section>
         </motion.aside>
       </div>
+
+      <footer className="border-t border-white/6 pt-10 text-center">
+        <div className="mx-auto flex max-w-xl flex-col items-center gap-4">
+          <div className="inline-flex rounded-lg bg-primary/18 p-2 text-primary">
+            <Home className="h-5 w-5" />
+          </div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-500">
+            Amanotes Internal Trip Concierge © 2026
+          </p>
+        </div>
+      </footer>
     </PageContainer>
   );
 }

@@ -18,6 +18,7 @@ export function getTripCountdown(now = Date.now()) {
     return {
       days: 0,
       hours: 0,
+      minutes: 0,
       hasStarted: true
     };
   }
@@ -25,6 +26,7 @@ export function getTripCountdown(now = Date.now()) {
   return {
     days: Math.floor(remaining / (1000 * 60 * 60 * 24)),
     hours: Math.floor((remaining / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((remaining / (1000 * 60)) % 60),
     hasStarted: false
   };
 }
