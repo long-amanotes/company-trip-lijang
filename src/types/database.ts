@@ -323,7 +323,15 @@ export type Database = {
         Row: {
           id: string;
           author_id: string;
+          post_type: "normal" | "announcement" | "system" | "photo";
+          title: string | null;
           content: string;
+          visibility: "authenticated" | "admin";
+          is_pinned: boolean;
+          pin_priority: number;
+          status: "draft" | "published" | "archived";
+          published_at: string | null;
+          legacy_announcement_id: string | null;
           media_urls: string[];
           mentions: string[];
           checkin_location: string | null;
@@ -333,7 +341,15 @@ export type Database = {
         Insert: {
           id?: string;
           author_id: string;
+          post_type?: "normal" | "announcement" | "system" | "photo";
+          title?: string | null;
           content: string;
+          visibility?: "authenticated" | "admin";
+          is_pinned?: boolean;
+          pin_priority?: number;
+          status?: "draft" | "published" | "archived";
+          published_at?: string | null;
+          legacy_announcement_id?: string | null;
           media_urls?: string[];
           mentions?: string[];
           checkin_location?: string | null;
@@ -341,11 +357,88 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          post_type?: "normal" | "announcement" | "system" | "photo";
+          title?: string | null;
           content?: string;
+          visibility?: "authenticated" | "admin";
+          is_pinned?: boolean;
+          pin_priority?: number;
+          status?: "draft" | "published" | "archived";
+          published_at?: string | null;
+          legacy_announcement_id?: string | null;
           media_urls?: string[];
           mentions?: string[];
           checkin_location?: string | null;
           updated_at?: string;
+        };
+      };
+      post_media: {
+        Row: {
+          id: string;
+          post_id: string;
+          media_type: "image";
+          media_url: string;
+          thumbnail_url: string | null;
+          sort_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          post_id: string;
+          media_type?: "image";
+          media_url: string;
+          thumbnail_url?: string | null;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Update: {
+          media_type?: "image";
+          media_url?: string;
+          thumbnail_url?: string | null;
+          sort_order?: number;
+        };
+      };
+      post_comments: {
+        Row: {
+          id: string;
+          post_id: string;
+          author_id: string;
+          parent_comment_id: string | null;
+          content: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          post_id: string;
+          author_id: string;
+          parent_comment_id?: string | null;
+          content: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          content?: string;
+          updated_at?: string;
+        };
+      };
+      post_reactions: {
+        Row: {
+          id: string;
+          post_id: string;
+          user_id: string;
+          reaction_type: "like" | "love" | "haha";
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          post_id: string;
+          user_id: string;
+          reaction_type?: "like" | "love" | "haha";
+          created_at?: string;
+        };
+        Update: {
+          reaction_type?: "like" | "love" | "haha";
         };
       };
       comments: {

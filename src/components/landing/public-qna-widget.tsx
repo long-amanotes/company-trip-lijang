@@ -8,6 +8,19 @@ import { supabaseClient } from "@/utility/supabase-client";
 import type { Database } from "@/types/database";
 
 type QAQuestion = Database["public"]["Tables"]["qa_questions"]["Row"];
+type QAQuestionWithCounts = QAQuestion & {
+  qa_likes?: Array<{ count: number | null }>;
+  qa_replies?: Array<{ count: number | null }>;
+};
+
+type QAReplyLookupRow = {
+  content: string;
+  author_id: string;
+  profiles?: {
+    display_name: string | null;
+  } | null;
+};
+
 interface QAWithCounts extends QAQuestion {
   like_count: number;
   reply_count: number;
@@ -54,7 +67,7 @@ export function PublicQnAWidget() {
       }
 
       const enrichedQuestions: QAWithCounts[] = await Promise.all(
-        questions.map(async (q: any) => {
+        (questions as QAQuestionWithCounts[]).map(async (q) => {
           let latestReply = undefined;
 
           const { data: replies } = await supabaseClient
@@ -71,7 +84,7 @@ export function PublicQnAWidget() {
             .limit(1);
 
           if (replies && replies.length > 0) {
-            const reply = replies[0] as any;
+            const reply = replies[0] as QAReplyLookupRow;
             latestReply = {
               content: reply.content,
               author_name: reply.profiles?.display_name || null,

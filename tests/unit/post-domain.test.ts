@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+
+import { sanitizePostInput } from "@/modules/posts/lib/postApi";
+import { sortPinnedAnnouncements } from "@/modules/posts/lib/postMappers";
+import type { FeedPost } from "@/modules/posts/types/post.types";
+
+function createPost(overrides: Partial<FeedPost>): FeedPost {
+  return {
+    id: overrides.id ?? "post-id",
+    authorId: overrides.authorId ?? "author-id",
+    author: overrides.author ?? { id: "author-id", name: "Author", avatarUrl: null },
+    postType: overrides.postType ?? "announcement",
+    title: overrides.title ?? "Title",
+    content: overrides.content ?? "Content",
+    visibility: overrides.visibility ?? "authenticated",
+    isPinned: overrides.isPinned ?? true,
+    pinPriority: overrides.pinPriority ?? 0,
+    status: overrides.status ?? "published",
+    publishedAt: overrides.publishedAt ?? "2026-03-08T09:00:00.000Z",
+    createdAt: overrides.createdAt ?? "2026-03-08T09:00:00.000Z",
+    updatedAt: overrides.updatedAt ?? "2026-03-08T09:00:00.000Z",
+    legacyAnnouncementId: overrides.legacyAnnouncementId ?? null,
+    media: overrides.media ?? [],
+    commentCount: overrides.commentCount ?? 0,
+    reactionCount: overrides.reactionCount ?? 0
+  };
+}
+
+describe("post domain helpers", () => {
+  it("sorts pinned announcements by pin priority then publish time", () => {
+    const posts = sortPinnedAnnouncements([
+      createPost({ id: "a", pinPriority: 10, publishedAt: "2026-03-08T09:00:00.000Z" }),
+      createPost({ id: "b", pinPriority: 100, publishedAt: "2026-03-07T09:00:00.000Z" }),
+      createPost({ id: "c", pinPriority: 100, publishedAt: "2026-03-08T08:00:00.000Z" }),
+      createPost({ id: "d", postType: "normal", pinPriority: 999, publishedAt: "2026-03-09T09:00:00.000Z" })
+    ]);
+
+    expect(posts.map((post) => post.id)).toEqual(["c", "b", "a"]);
+  });
+
+  it("prevents non-announcement posts from being pinned", () => {
+    const payload = sanitizePostInput({
+      postType: "photo",
+      title: "",
+      content: "Photo update",
+      visibility: "authenticated",
+      isPinned: true,
+      pinPriority: 200,
+      status: "published",
+      publishedAt: ""
+    });
+
+    expect(payload.is_pinned).toBe(false);
+    expect(payload.pin_priority).toBe(0);
+  });
+});

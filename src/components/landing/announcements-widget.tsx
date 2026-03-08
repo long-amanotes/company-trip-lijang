@@ -2,6 +2,8 @@ import { AlertCircle, AlertTriangle, Info, Megaphone } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { getSemanticStatusColors } from "@/lib/status-colors";
 import { supabaseClient } from "@/utility/supabase-client";
 import type { Database } from "@/types/database";
 
@@ -13,31 +15,23 @@ const severityConfig: Record<
   {
     icon: typeof AlertCircle;
     label: string;
-    color: string;
-    bgColor: string;
-    borderColor: string;
+    tone: "critical" | "warning" | "info";
   }
 > = {
   critical: {
     icon: AlertCircle,
     label: "Urgent",
-    color: "text-red-500",
-    bgColor: "bg-red-500/10",
-    borderColor: "border-red-500/20"
+    tone: "critical"
   },
   warning: {
     icon: AlertTriangle,
     label: "Important",
-    color: "text-amber-500",
-    bgColor: "bg-amber-500/10",
-    borderColor: "border-amber-500/20"
+    tone: "warning"
   },
   info: {
     icon: Info,
     label: "Info",
-    color: "text-blue-500",
-    bgColor: "bg-blue-500/10",
-    borderColor: "border-blue-500/20"
+    tone: "info"
   }
 };
 
@@ -87,6 +81,7 @@ export function AnnouncementsWidget() {
         {announcements.map((announcement) => {
           const config = severityConfig[announcement.severity];
           const Icon = config.icon;
+          const colors = getSemanticStatusColors(config.tone);
 
           return (
             <div
@@ -94,9 +89,13 @@ export function AnnouncementsWidget() {
               className="flex items-start gap-5 group cursor-pointer"
             >
               <div
-                className={`flex-shrink-0 w-12 h-12 flex items-center justify-center glass-dark rounded-lg border ${config.borderColor} group-hover:${config.bgColor} transition-all duration-300`}
+                className={cn(
+                  "glass-dark flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg border transition-all duration-300",
+                  colors.border,
+                  colors.bg
+                )}
               >
-                <Icon className={`${config.color} group-hover:scale-110 transition-transform`} size={24} />
+                <Icon className={cn(colors.text, "transition-transform group-hover:scale-110")} size={24} />
               </div>
               <div className="flex-grow">
                 <div className="flex items-start gap-2 mb-1">
@@ -105,7 +104,7 @@ export function AnnouncementsWidget() {
                   </p>
                   <Badge
                     variant="outline"
-                    className={`text-[10px] ${config.color} ${config.borderColor} border`}
+                    className={cn("border text-[10px]", colors.text, colors.border)}
                   >
                     {config.label}
                   </Badge>

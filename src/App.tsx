@@ -6,7 +6,7 @@ import routerProvider, {
 } from "@refinedev/react-router";
 import { dataProvider, liveProvider } from "@refinedev/supabase";
 import { Analytics } from "@vercel/analytics/react";
-import { BrowserRouter, Outlet, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 
 import { AdminGuard } from "@/components/common/admin-guard";
@@ -21,9 +21,9 @@ import { AdminQnaModerationPage } from "@/pages/admin/qna-moderation";
 import { AdminSchedulePage } from "@/pages/admin/schedule";
 import { AdminTrackerPage } from "@/pages/admin/tracker";
 import { AuthCallbackPage } from "@/pages/auth-callback";
+import { AdminPostsPage } from "@/modules/admin/posts/AdminPostsPage";
 import { DashboardPage } from "@/pages/dashboard";
 import { FlightsPage } from "@/pages/flights";
-import { HubPage } from "@/pages/hub";
 import { InfoPage } from "@/pages/info";
 import { NotFoundPage } from "@/pages/not-found";
 import { PublicHomePage } from "@/pages/public-home";
@@ -63,7 +63,8 @@ function App() {
           },
           {
             name: "hub",
-            list: "/hub"
+            list: "/hub",
+            meta: { hide: true }
           },
           {
             name: "flights",
@@ -119,6 +120,13 @@ function App() {
             meta: { hide: true }
           },
           {
+            name: "admin-posts",
+            list: "/admin/posts",
+            create: "/admin/posts",
+            edit: "/admin/posts/:id",
+            meta: { hide: true }
+          },
+          {
             name: "page_views",
             meta: { hide: true }
           },
@@ -165,7 +173,7 @@ function App() {
             }
           >
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/hub" element={<HubPage />} />
+            <Route path="/hub" element={<Navigate to="/dashboard" replace />} />
             <Route path="/flights" element={<FlightsPage />} />
             <Route path="/schedule" element={<SchedulePage />} />
             <Route path="/info" element={<InfoPage />} />
@@ -179,7 +187,8 @@ function App() {
                 </AdminGuard>
               }
             >
-              <Route index element={<NavigateToResource resource="admin-tracker" />} />
+              <Route index element={<NavigateToResource resource="admin-posts" />} />
+              <Route path="posts" element={<AdminPostsPage />} />
               <Route path="tracker" element={<AdminTrackerPage />} />
               <Route path="allocations" element={<AdminAllocationsPage />} />
               <Route path="flights" element={<AdminFlightsPage />} />

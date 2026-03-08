@@ -26,6 +26,7 @@ describe("route registry", () => {
 
   it("registers all admin subpages", () => {
     const requiredAdminRoutes = [
+      'path="posts"',
       'path="tracker"',
       'path="allocations"',
       'path="flights"',

@@ -1,0 +1,270 @@
+import { PlusCircle } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
+import { toast } from "sonner";
+
+import { PageContainer } from "@/components/layout/page-container";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AdminPostForm } from "@/modules/admin/posts/AdminPostForm";
+import { AdminPostMediaManager } from "@/modules/admin/posts/AdminPostMediaManager";
+import { PostCard } from "@/modules/posts/components/PostCard";
+import { useAdminPostMutations, useAdminPosts } from "@/modules/posts/hooks/usePosts";
+import { buildPreviewPost } from "@/modules/posts/lib/postMappers";
+import type { FeedPost, PostFormValues, PostStatus, PostType } from "@/modules/posts/types/post.types";
+
+const EMPTY_FORM: PostFormValues = {
+  postType: "normal",
+  title: "",
+  content: "",
+  visibility: "authenticated",
+  isPinned: false,
+  pinPriority: 0,
+  status: "published",
+  publishedAt: ""
+};
+
+function toDateTimeLocal(value: string | null) {
+  if (!value) {
+    return "";
+  }
+
+  return value.slice(0, 16);
+}
+
+function toFormValues(post: FeedPost): PostFormValues {
+  return {
+    id: post.id,
+    postType: post.postType,
+    title: post.title ?? "",
+    content: post.content,
+    visibility: post.visibility,
+    isPinned: post.isPinned,
+    pinPriority: post.pinPriority,
+    status: post.status,
+    publishedAt: toDateTimeLocal(post.publishedAt)
+  };
+}
+
+export function AdminPostsPage() {
+  const adminPostsQuery = useAdminPosts();
+  const {
+    savePostMutation,
+    deletePostMutation,
+    uploadMediaMutation,
+    removeMediaMutation,
+    reorderMediaMutation
+  } = useAdminPostMutations();
+
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+  const [postTypeFilter, setPostTypeFilter] = useState<PostType | "all">("all");
+  const [statusFilter, setStatusFilter] = useState<PostStatus | "all">("all");
+  const [formValues, setFormValues] = useState<PostFormValues>(EMPTY_FORM);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const posts = useMemo(() => adminPostsQuery.data ?? [], [adminPostsQuery.data]);
+  const filteredPosts = useMemo(
+    () =>
+      posts.filter((post) => {
+        const typeMatches = postTypeFilter === "all" || post.postType === postTypeFilter;
+        const statusMatches = statusFilter === "all" || post.status === statusFilter;
+        return typeMatches && statusMatches;
+      }),
+    [postTypeFilter, posts, statusFilter]
+  );
+
+  const selectedPost = useMemo(() => posts.find((post) => post.id === selectedPostId) ?? null, [posts, selectedPostId]);
+  const previewPost = buildPreviewPost(formValues, selectedPost?.media ?? []);
+
+  useEffect(() => {
+    if (selectedPost) {
+      setFormValues(toFormValues(selectedPost));
+      setErrorMessage(null);
+      return;
+    }
+
+    setFormValues(EMPTY_FORM);
+    setErrorMessage(null);
+  }, [selectedPost]);
+
+  const handleSave = async () => {
+    setErrorMessage(null);
+
+    try {
+      const savedPost = await savePostMutation.mutateAsync(formValues);
+      setSelectedPostId(savedPost.id);
+      setFormValues(toFormValues(savedPost));
+      toast.success(formValues.id ? "Post updated" : "Post created");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to save post.";
+      setErrorMessage(message);
+      toast.error(message);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!formValues.id) {
+      return;
+    }
+
+    try {
+      await deletePostMutation.mutateAsync(formValues.id);
+      setSelectedPostId(null);
+      setFormValues(EMPTY_FORM);
+      toast.success("Post deleted");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to delete post.";
+      setErrorMessage(message);
+      toast.error(message);
+    }
+  };
+
+  return (
+    <PageContainer className="space-y-6">
+      <Card className="glass-card border-0">
+        <CardHeader>
+          <CardTitle>Admin Posts</CardTitle>
+          <CardDescription>Create and curate the Home feed, pinned announcements, and photo updates.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-2 text-sm">
+          <Button asChild variant="outline" size="sm">
+            <Link to="/admin/tracker">Tracker</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/admin/content">Legacy Content</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/admin/qna">Q&amp;A Moderation</Link>
+          </Button>
+        </CardContent>
+      </Card>
+
+      <div className="grid items-start gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <Card className="glass-card border-0">
+            <CardHeader>
+              <CardTitle className="text-lg">Post Library</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-3">
+                <label className="grid gap-2 text-sm">
+                  <span className="font-medium text-slate-700">Filter by type</span>
+                  <select
+                    className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+                    value={postTypeFilter}
+                    onChange={(event) => setPostTypeFilter(event.target.value as PostType | "all")}
+                  >
+                    <option value="all">All types</option>
+                    <option value="announcement">Announcement</option>
+                    <option value="normal">Normal</option>
+                    <option value="photo">Photo</option>
+                    <option value="system">System</option>
+                  </select>
+                </label>
+
+                <label className="grid gap-2 text-sm">
+                  <span className="font-medium text-slate-700">Filter by status</span>
+                  <select
+                    className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+                    value={statusFilter}
+                    onChange={(event) => setStatusFilter(event.target.value as PostStatus | "all")}
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </label>
+              </div>
+
+              <Button
+                className="w-full"
+                variant="outline"
+                onClick={() => {
+                  setSelectedPostId(null);
+                  setFormValues(EMPTY_FORM);
+                }}
+              >
+                <PlusCircle className="mr-1 h-4 w-4" />
+                New Post
+              </Button>
+
+              <div className="space-y-3">
+                {adminPostsQuery.isLoading && Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-24 rounded-2xl border border-white/60 bg-white/60" />)}
+                {!adminPostsQuery.isLoading &&
+                  filteredPosts.map((post) => (
+                    <button
+                      key={post.id}
+                      type="button"
+                      className={`w-full rounded-[1.15rem] border p-4 text-left transition-colors ${post.id === selectedPostId ? "border-cyan-500 bg-cyan-50/70" : "border-white/70 bg-white/75 hover:bg-white"}`}
+                      onClick={() => setSelectedPostId(post.id)}
+                    >
+                      <p className="text-xs uppercase tracking-[0.18em] text-slate-500">{post.postType}</p>
+                      <p className="mt-2 font-semibold text-slate-900">{post.title || post.content.slice(0, 40)}</p>
+                      <p className="mt-2 text-sm text-slate-600">{post.status} · {post.isPinned ? `Pin ${post.pinPriority}` : "Not pinned"}</p>
+                    </button>
+                  ))}
+                {!adminPostsQuery.isLoading && filteredPosts.length === 0 && <p className="text-sm text-slate-500">No posts match the current filters.</p>}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_380px]">
+            <AdminPostForm
+              value={formValues}
+              onChange={setFormValues}
+              onSubmit={handleSave}
+              onDelete={handleDelete}
+              canDelete={!!formValues.id}
+              isSaving={savePostMutation.isPending}
+              isDeleting={deletePostMutation.isPending}
+              errorMessage={errorMessage}
+            />
+
+            <Card className="glass-card border-0">
+              <CardHeader>
+                <CardTitle>Preview</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <PostCard post={previewPost} />
+              </CardContent>
+            </Card>
+          </div>
+
+          <AdminPostMediaManager
+            postId={selectedPost?.id}
+            media={selectedPost?.media ?? []}
+            onUpload={async (files) => {
+              if (!selectedPost?.id) return;
+              try {
+                await uploadMediaMutation.mutateAsync({ postId: selectedPost.id, files });
+                toast.success("Media uploaded");
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : "Unable to upload media.");
+              }
+            }}
+            onRemove={async (mediaId, mediaUrl) => {
+              try {
+                await removeMediaMutation.mutateAsync({ mediaId, mediaUrl });
+                toast.success("Media removed");
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : "Unable to remove media.");
+              }
+            }}
+            onSortChange={async (mediaId, sortOrder) => {
+              try {
+                await reorderMediaMutation.mutateAsync({ mediaId, sortOrder });
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : "Unable to reorder media.");
+              }
+            }}
+            isUploading={uploadMediaMutation.isPending}
+            isMutating={removeMediaMutation.isPending || reorderMediaMutation.isPending}
+          />
+        </div>
+      </div>
+    </PageContainer>
+  );
+}
