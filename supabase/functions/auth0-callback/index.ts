@@ -360,15 +360,26 @@ serve(async (req) => {
       .eq("user_id", userId)
       .maybeSingle();
     if (!existingRole) {
+      const emailLower = (email ?? "").trim().toLowerCase();
+      const { data: pendingRow } = await admin
+        .from("pending_admin_emails")
+        .select("email")
+        .eq("email", emailLower)
+        .maybeSingle();
+      const isPendingAdmin = Boolean(pendingRow);
+      const role = isPendingAdmin ? "admin" : "user";
       const { error: roleError } = await admin.from("user_roles").insert({
         user_id: userId,
-        role: "user"
+        role
       });
       if (roleError) {
         return errorResponse(500, "role-sync", roleError.message, {
           hint: "Verify the user_roles table exists, migrations are applied, and the service role can insert records.",
           cause: roleError
         });
+      }
+      if (isPendingAdmin && pendingRow?.email) {
+        await admin.from("pending_admin_emails").delete().eq("email", pendingRow.email);
       }
     }
 

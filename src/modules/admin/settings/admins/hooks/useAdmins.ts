@@ -12,27 +12,45 @@ export type AdminRow = {
   created_at: string;
 };
 
+export type PendingAdminRow = {
+  email: string;
+  created_at: string;
+};
+
 export type ProfileOption = {
   id: string;
   email: string;
   display_name: string | null;
 };
 
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
 export function useAdmins() {
   const [admins, setAdmins] = useState<AdminRow[]>([]);
+  const [pendingAdmins, setPendingAdmins] = useState<PendingAdminRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchAdmins = useCallback(async () => {
     setIsLoading(true);
     try {
-      const { data: rolesData, error: rolesError } = await supabaseClient
-        .from("user_roles")
-        .select("user_id, role, created_at")
-        .eq("role", "admin")
-        .order("created_at", { ascending: false });
+      const [rolesRes, pendingRes] = await Promise.all([
+        supabaseClient
+          .from("user_roles")
+          .select("user_id, role, created_at")
+          .eq("role", "admin")
+          .order("created_at", { ascending: false }),
+        supabaseClient.from("pending_admin_emails").select("email, created_at").order("created_at", { ascending: false }),
+      ]);
 
-      if (rolesError) throw rolesError;
-      if (!rolesData?.length) {
+      if (rolesRes.error) throw rolesRes.error;
+      const rolesData = rolesRes.data ?? [];
+
+      if (pendingRes.error) throw pendingRes.error;
+      setPendingAdmins((pendingRes.data ?? []) as PendingAdminRow[]);
+
+      if (!rolesData.length) {
         setAdmins([]);
         return;
       }
@@ -79,6 +97,28 @@ export function useAdmins() {
     [fetchAdmins]
   );
 
+  const addAdminByEmail = useCallback(
+    async (email: string) => {
+      const normalized = normalizeEmail(email);
+      if (!normalized) return;
+
+      const { data: profile } = await supabaseClient
+        .from("profiles")
+        .select("id")
+        .ilike("email", normalized)
+        .maybeSingle();
+
+      if (profile) {
+        await supabaseClient.from("user_roles").upsert({ user_id: profile.id, role: "admin" }, { onConflict: "user_id" });
+      } else {
+        const { error } = await supabaseClient.from("pending_admin_emails").insert({ email: normalized });
+        if (error) throw error;
+      }
+      await fetchAdmins();
+    },
+    [fetchAdmins]
+  );
+
   const removeAdmin = useCallback(
     async (userId: string) => {
       await supabaseClient.from("user_roles").update({ role: "user" }).eq("user_id", userId);
@@ -87,5 +127,24 @@ export function useAdmins() {
     [fetchAdmins]
   );
 
-  return { admins, isLoading, addAdmin, removeAdmin, refetch: fetchAdmins };
+  const removePendingAdmin = useCallback(
+    async (email: string) => {
+      const normalized = normalizeEmail(email);
+      if (!normalized) return;
+      await supabaseClient.from("pending_admin_emails").delete().eq("email", normalized);
+      await fetchAdmins();
+    },
+    [fetchAdmins]
+  );
+
+  return {
+    admins,
+    pendingAdmins,
+    isLoading,
+    addAdmin,
+    addAdminByEmail,
+    removeAdmin,
+    removePendingAdmin,
+    refetch: fetchAdmins,
+  };
 }

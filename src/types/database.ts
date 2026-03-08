@@ -880,6 +880,32 @@ export type Database = {
           },
         ]
       }
+      pending_admin_emails: {
+        Row: {
+          email: string
+          created_at: string
+          created_by: string | null
+        }
+        Insert: {
+          email: string
+          created_at?: string
+          created_by?: string | null
+        }
+        Update: {
+          email?: string
+          created_at?: string
+          created_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pending_admin_emails_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           auth0_id: string | null

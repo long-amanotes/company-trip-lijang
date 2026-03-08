@@ -11,8 +11,13 @@ import { AddAdminDrawer } from "./AddAdminDrawer";
 
 export function AdminsPage() {
   const { t } = useTranslation("admin");
-  const { admins, isLoading, addAdmin, removeAdmin } = useAdmins();
+  const { admins, pendingAdmins, isLoading, addAdmin, addAdminByEmail, removeAdmin, removePendingAdmin } = useAdmins();
   const [addDrawerOpen, setAddDrawerOpen] = useState(false);
+
+  const adminEmails = [
+    ...admins.map((a) => a.email.toLowerCase()),
+    ...pendingAdmins.map((p) => p.email),
+  ];
 
   if (isLoading) return <AdminLoadingState variant="table" />;
 
@@ -33,7 +38,7 @@ export function AdminsPage() {
         }
       />
 
-      {admins.length === 0 ? (
+      {admins.length === 0 && pendingAdmins.length === 0 ? (
         <AdminEmptyState
           icon={Shield}
           title={t("admins.emptyTitle")}
@@ -44,14 +49,21 @@ export function AdminsPage() {
           }}
         />
       ) : (
-        <AdminsTable admins={admins} onRemove={removeAdmin} />
+        <AdminsTable
+          admins={admins}
+          pendingAdmins={pendingAdmins}
+          onRemove={removeAdmin}
+          onRemovePending={removePendingAdmin}
+        />
       )}
 
       <AddAdminDrawer
         open={addDrawerOpen}
         onClose={() => setAddDrawerOpen(false)}
         adminUserIds={admins.map((a) => a.user_id)}
+        adminEmails={adminEmails}
         onAdd={addAdmin}
+        onAddByEmail={addAdminByEmail}
       />
     </div>
   );
