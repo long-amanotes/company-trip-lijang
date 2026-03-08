@@ -49,6 +49,8 @@ Supabase Auth should use:
 
 - Site URL: `https://trip-lijang.vercel.app` in production
 - Additional Redirect URLs: include the three callback URLs above
+- Token policy: `jwt_expiry = 3600`, refresh token rotation enabled
+- App session policy: the frontend keeps users signed in and auto-redirects them to `/dashboard`, but forces re-login after 7 days
 
 Deploy the bridge after updating secrets:
 
@@ -57,6 +59,9 @@ supabase functions deploy auth0-callback --no-verify-jwt
 ```
 
 If login fails, inspect the JSON body from `POST /functions/v1/auth0-callback`. The function now returns `stage`, `hint`, and `details` fields to pinpoint Auth0 credential mismatches, callback URL problems, or Supabase redirect configuration errors.
+
+Returning users with a valid session are redirected from `/` to `/dashboard` automatically.
+Supabase rejected server-side session timeboxing for the current project plan, so the 7-day limit is enforced in the app layer.
 
 ## Scripts
 

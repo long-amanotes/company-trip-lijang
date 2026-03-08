@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { writeSessionStartedAt } from "@/utility/auth-session-policy";
 import { supabaseClient } from "@/utility/supabase-client";
 
 type CallbackErrorPayload = {
@@ -123,6 +124,8 @@ export function AuthCallbackPage() {
           if (error) {
             throw error;
           }
+
+          writeSessionStartedAt(Date.now());
         } else {
           throw new Error("No Supabase session returned from auth0-callback function.");
         }

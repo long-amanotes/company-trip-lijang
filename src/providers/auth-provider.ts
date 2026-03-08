@@ -1,5 +1,10 @@
 import type { AuthProvider } from "@refinedev/core";
 import { supabaseClient } from "@/utility/supabase-client";
+import {
+  clearSessionStartedAt,
+  hasSessionExceededMaxAge,
+  seedSessionStartedAt
+} from "@/utility/auth-session-policy";
 import type { AppIdentity, AppRole } from "@/types/app";
 
 const auth0Domain = import.meta.env.VITE_AUTH0_DOMAIN || "amanotes-sport.us.auth0.com";
@@ -54,6 +59,7 @@ const authProvider: AuthProvider = {
 
   logout: async () => {
     await supabaseClient.auth.signOut();
+    clearSessionStartedAt();
 
     const returnTo = encodeURIComponent(window.location.origin);
     const clientId = encodeURIComponent(auth0ClientId);
@@ -71,6 +77,17 @@ const authProvider: AuthProvider = {
     const { data, error } = await supabaseClient.auth.getSession();
 
     if (error || !data.session) {
+      clearSessionStartedAt();
+      return {
+        authenticated: false,
+        redirectTo: "/"
+      };
+    }
+
+    const sessionStartedAt = seedSessionStartedAt(data.session.user.last_sign_in_at);
+    if (hasSessionExceededMaxAge(sessionStartedAt)) {
+      await supabaseClient.auth.signOut();
+      clearSessionStartedAt();
       return {
         authenticated: false,
         redirectTo: "/"

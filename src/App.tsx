@@ -147,7 +147,14 @@ function App() {
         }}
       >
         <Routes>
-          <Route path="/" element={<PublicHomePage />} />
+          <Route
+            path="/"
+            element={
+              <Authenticated key="authenticated-home" fallback={<PublicHomePage />} loading={<LoadingScreen />}>
+                <NavigateToResource resource="dashboard" />
+              </Authenticated>
+            }
+          />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
 
           <Route

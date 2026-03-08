@@ -40,6 +40,10 @@ The `auth0-callback` edge function now completes the full bridge flow:
 - Auth URL configuration:
   - Site URL: `https://trip-lijang.vercel.app` in production
   - Additional redirect URLs should include both local callback URLs and `https://trip-lijang.vercel.app/auth/callback`
+  - Session settings:
+    - `jwt_expiry = 3600`
+    - `enable_refresh_token_rotation = true`
+    - `refresh_token_reuse_interval = 10`
 - Edge Function secrets must use the same Auth0 application as the frontend:
   - `AUTH0_CLIENT_ID` must match `VITE_AUTH0_CLIENT_ID`
   - `AUTH0_CLIENT_SECRET` should be rotated/copied again if Auth0 returns `Unauthorized`
@@ -69,6 +73,8 @@ supabase functions deploy auth0-callback --no-verify-jwt
 3. Redeploy the frontend after updating Vercel env vars if `VITE_AUTH0_*` or `VITE_SUPABASE_*` values changed.
 
 The function must be deployed with JWT verification disabled because the browser calls it before a Supabase session exists.
+Returning users with a still-valid Supabase session should be redirected from `/` to `/dashboard` without hitting Auth0 again.
+The current hosted Supabase project plan rejected server-side session timeboxing, so the app enforces the 7-day re-login window client-side.
 
 ## Error stages returned by the edge function
 
