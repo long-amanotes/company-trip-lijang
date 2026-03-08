@@ -4,6 +4,7 @@ import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
 import { AdminStatCard } from "@/modules/admin/shared/AdminStatCard";
 import { AdminAlertCard } from "@/modules/admin/shared/AdminAlertCard";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
+import { UserAvatar } from "@/components/common/user-avatar";
 import { useOverviewStats } from "./hooks/useOverviewStats";
 
 const alertIcons: Record<string, typeof AlertTriangle> = {
@@ -93,12 +94,21 @@ export function OverviewPage() {
               <p className="text-xs text-slate-600">No recent activity</p>
             ) : (
               <div className="space-y-1">
-                {recentActivity.map((act, i) => (
-                  <div key={i} className="flex items-center justify-between rounded-md bg-white/[0.02] px-3 py-2">
-                    <span className="text-xs text-slate-400">{act.page_path}</span>
-                    <span className="text-[10px] text-slate-600">{new Date(act.viewed_at).toLocaleTimeString()}</span>
-                  </div>
-                ))}
+                {recentActivity.map((act, i) => {
+                  const name = act.display_name || "Unknown";
+                  return (
+                    <div key={i} className="flex items-center gap-2.5 rounded-md bg-white/[0.02] px-3 py-2">
+                      <UserAvatar
+                        avatarUrl={act.avatar_url}
+                        name={name}
+                        className="h-5 w-5 flex-shrink-0 text-[9px]"
+                      />
+                      <span className="min-w-0 flex-1 truncate text-xs font-medium text-slate-300">{name}</span>
+                      <span className="truncate text-xs text-slate-500" title={act.page_path}>{act.page_path}</span>
+                      <span className="flex-shrink-0 text-[10px] text-slate-600">{new Date(act.viewed_at).toLocaleTimeString()}</span>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

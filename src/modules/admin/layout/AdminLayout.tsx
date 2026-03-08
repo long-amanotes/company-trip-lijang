@@ -18,6 +18,7 @@ const sectionTabConfig: Record<string, { labelKey: string; path: string }[]> = {
   operations: [
     { labelKey: "userTracker", path: "/admin/operations/tracker" },
     { labelKey: "allocations", path: "/admin/operations/allocations" },
+    { labelKey: "livePresence", path: "/admin/operations/presence" },
   ],
   logistics: [
     { labelKey: "flights", path: "/admin/logistics/flights" },

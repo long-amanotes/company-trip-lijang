@@ -4,6 +4,7 @@ import {
   captureRoutePageView,
   captureSessionStartIfNeeded,
 } from "@/analytics/analytics-service";
+import { upsertPresence, HEARTBEAT_INTERVAL_MS } from "@/analytics/presence-service";
 
 export function AnalyticsRouteTracker() {
   const location = useLocation();
@@ -26,9 +27,24 @@ export function AnalyticsRouteTracker() {
       `${pathname}:${location.key}`,
     );
 
+    void upsertPresence(location.pathname);
+
     lastPathRef.current = pathname;
     lastPathStartedAtRef.current = now;
   }, [location.pathname, location.search, location.key, navigationType]);
+
+  // Heartbeat: keep presence alive while user stays on the same page
+  useEffect(() => {
+    const pathname = location.pathname;
+
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void upsertPresence(pathname);
+      }
+    }, HEARTBEAT_INTERVAL_MS);
+
+    return () => clearInterval(id);
+  }, [location.pathname]);
 
   return null;
 }

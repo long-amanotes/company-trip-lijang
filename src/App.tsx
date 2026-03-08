@@ -30,6 +30,7 @@ import { AdminLayout } from "@/modules/admin/layout/AdminLayout";
 import { OverviewPage } from "@/modules/admin/overview/OverviewPage";
 import { UserTrackerPage } from "@/modules/admin/operations/tracker/UserTrackerPage";
 import { AllocationsPage } from "@/modules/admin/operations/allocations/AllocationsPage";
+import { PresencePage } from "@/modules/admin/operations/presence/PresencePage";
 import { ContactsPage as AdminContactsPage } from "@/modules/admin/logistics/contacts/ContactsPage";
 import { FlightsPage as AdminFlightsPage } from "@/modules/admin/logistics/flights/FlightsPage";
 import { JourneyComposerPage } from "@/modules/admin/logistics/journey/JourneyComposerPage";
@@ -299,6 +300,7 @@ function App() {
               <Route path="analytics/tracking-health" element={<AnalyticsTrackingHealthPage />} />
               <Route path="operations/tracker" element={<UserTrackerPage />} />
               <Route path="operations/allocations" element={<AllocationsPage />} />
+              <Route path="operations/presence" element={<PresencePage />} />
               <Route path="logistics/flights" element={<AdminFlightsPage />} />
               <Route path="logistics/schedule" element={<AdminSchedulePage />} />
               <Route path="logistics/locations" element={<AdminLocationsPage />} />

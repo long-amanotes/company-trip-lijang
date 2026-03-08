@@ -20,6 +20,7 @@ import {
   trackProfileViewed,
   trackUiClick,
 } from "@/analytics/analytics-service";
+import { PresenceWidget } from "@/components/common/presence-widget";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { PageContainer } from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
@@ -460,6 +461,8 @@ export function ProfilePage() {
             <LogisticsCard icon={BedDouble} label="Hotel Room" subtitle="Where the team can find you" value={profile.hotelRoomNumber} />
           </div>
         </motion.header>
+
+        <PresenceWidget profileId={profileId} className="mt-1 mb-1" />
 
         <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 }} className="space-y-4">
           <div className="flex items-center justify-between gap-4">

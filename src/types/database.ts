@@ -1261,6 +1261,41 @@ export type Database = {
         }
         Relationships: []
       }
+      user_active_views: {
+        Row: {
+          user_id: string
+          page_path: string
+          page_label: string | null
+          context: Json
+          last_seen_at: string
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          page_path: string
+          page_label?: string | null
+          context?: Json
+          last_seen_at?: string
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          page_path?: string
+          page_label?: string | null
+          context?: Json
+          last_seen_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_active_views_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_allocations: {
         Row: {
           bus_number: string | null
