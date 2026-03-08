@@ -86,6 +86,16 @@ function buildAuth0TokenHint(payload: Record<string, unknown> | null, redirectUr
   return "Check the Auth0 application credentials, app type, and Allowed Callback URLs.";
 }
 
+function isAlreadyRegisteredError(message: string) {
+  const normalized = message.toLowerCase();
+  return (
+    normalized.includes("already been registered") ||
+    normalized.includes("already registered") ||
+    normalized.includes("user already exists") ||
+    normalized.includes("duplicate key")
+  );
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -215,6 +225,28 @@ serve(async (req) => {
       });
     }
 
+    const userMetadata = {
+      full_name: userInfo?.name,
+      avatar_url: userInfo?.picture,
+      auth0_sub: userInfo?.sub
+    };
+
+    const { data: createdUserData, error: createUserError } = await admin.auth.admin.createUser({
+      email,
+      email_confirm: true,
+      user_metadata: userMetadata
+    });
+
+    if (createUserError && !isAlreadyRegisteredError(createUserError.message)) {
+      return errorResponse(500, "supabase-create-user", createUserError.message, {
+        hint: "Ensure the Supabase auth schema is healthy and the service role can create email users.",
+        details: {
+          email
+        },
+        cause: createUserError
+      });
+    }
+
     const redirectTo = appBaseUrl ?? redirect_uri;
     const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({
       type: "magiclink",
@@ -234,10 +266,40 @@ serve(async (req) => {
       });
     }
 
-    const userId = linkData.user?.id;
+    const tokenHash = linkData.properties?.hashed_token;
+    const verificationType = linkData.properties?.verification_type as VerifyOtpType | undefined;
+    if (!tokenHash || !verificationType) {
+      return errorResponse(500, "supabase-generate-link", "Supabase magic link did not return token metadata.", {
+        hint: "generateLink must return hashed_token and verification_type for verifyOtp to mint a session."
+      });
+    }
+
+    const { data: verifyData, error: verifyError } = await authClient.auth.verifyOtp({
+      token_hash: tokenHash,
+      type: verificationType
+    });
+
+    if (verifyError || !verifyData.session) {
+      return errorResponse(
+        500,
+        "supabase-verify-otp",
+        verifyError?.message ?? "Could not mint Supabase session from Auth0 identity.",
+        {
+          hint: "Check SUPABASE_ANON_KEY, Auth URL configuration, and the generated token metadata.",
+          details: {
+            verification_type: verificationType,
+            redirect_to: redirectTo,
+            user_created_for_bridge: Boolean(createdUserData?.user?.id)
+          },
+          cause: verifyError
+        }
+      );
+    }
+
+    const userId = verifyData.user?.id ?? linkData.user?.id ?? createdUserData.user?.id;
     if (!userId) {
-      return errorResponse(500, "supabase-generate-link", "Unable to resolve Supabase user from Auth0 profile.", {
-        hint: "Supabase generateLink should create or return a user for the Auth0 email.",
+      return errorResponse(500, "supabase-verify-otp", "Unable to resolve Supabase user after OTP verification.", {
+        hint: "The bridge expects generateLink/verifyOtp to resolve a concrete auth user.",
         details: {
           email
         }
@@ -246,11 +308,7 @@ serve(async (req) => {
 
     const { error: updateUserError } = await admin.auth.admin.updateUserById(userId, {
       email_confirm: true,
-      user_metadata: {
-        full_name: userInfo?.name,
-        avatar_url: userInfo?.picture,
-        auth0_sub: userInfo?.sub
-      }
+      user_metadata: userMetadata
     });
     if (updateUserError) {
       return errorResponse(500, "supabase-update-user", updateUserError.message, {
@@ -288,31 +346,6 @@ serve(async (req) => {
         hint: "Verify the user_roles table exists, migrations are applied, and the service role can upsert records.",
         cause: roleError
       });
-    }
-
-    const tokenHash = linkData.properties?.hashed_token;
-    const verificationType = linkData.properties?.verification_type as VerifyOtpType | undefined;
-    if (!tokenHash || !verificationType) {
-      return errorResponse(500, "supabase-generate-link", "Supabase magic link did not return token metadata.", {
-        hint: "generateLink must return hashed_token and verification_type for verifyOtp to mint a session."
-      });
-    }
-
-    const { data: verifyData, error: verifyError } = await authClient.auth.verifyOtp({
-      token_hash: tokenHash,
-      type: verificationType
-    });
-
-    if (verifyError || !verifyData.session) {
-      return errorResponse(
-        500,
-        "supabase-verify-otp",
-        verifyError?.message ?? "Could not mint Supabase session from Auth0 identity.",
-        {
-          hint: "Check SUPABASE_ANON_KEY, Auth URL configuration, and the generated token metadata.",
-          cause: verifyError
-        }
-      );
     }
 
     return jsonResponse(
