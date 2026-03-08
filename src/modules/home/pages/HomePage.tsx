@@ -1,8 +1,9 @@
 import { motion } from "framer-motion";
 import { Coins, HeartPulse, Home, Languages } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { trackHomeViewed } from "@/analytics/analytics-service";
 import { PageContainer } from "@/components/layout/page-container";
 import { HomeFeed } from "@/modules/home/components/HomeFeed";
 import { HomeHero } from "@/modules/home/components/HomeHero";
@@ -19,6 +20,10 @@ export function HomePage() {
   const selectedWeatherStop =
     TRIP_WEATHER_STOPS.find((stop) => stop.id === selectedWeatherStopId) ?? DEFAULT_TRIP_WEATHER_STOP;
   const weatherQuery = useWeatherSnapshot(selectedWeatherStop);
+
+  useEffect(() => {
+    void trackHomeViewed();
+  }, []);
 
   return (
     <PageContainer className="space-y-8 pb-16">

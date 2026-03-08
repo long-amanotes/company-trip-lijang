@@ -1,0 +1,17 @@
+{
+  "overview": "Analytics Overview",
+  "featureInterest": "Feature Interest",
+  "pathExplorer": "Path Explorer",
+  "funnels": "Funnels",
+  "contentInterest": "Content Interest",
+  "qnaBehavior": "Q&A Behavior",
+  "sessions": "Session Explorer",
+  "trackingHealth": "Tracking Health",
+  "last24Hours": "Last 24 hours",
+  "last7Days": "Last 7 days",
+  "last30Days": "Last 30 days",
+  "comparePrevious": "Compare previous period",
+  "loading": "Loading analytics...",
+  "notConfigured": "PostHog is not configured for this environment.",
+  "empty": "No analytics data available for the current filters."
+}

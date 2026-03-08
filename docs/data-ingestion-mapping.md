@@ -1,5 +1,41 @@
 # Lijiang 2026 – Data Ingestion Mapping Spec
 
+## Real data from Glean MCP (retrieved March 2026)
+
+The following was retrieved from Glean **search** (type: spreadsheet) and **read_document** for the Lijiang 2026 INFO DECK. Use it to align the mapping below with the live sheet.
+
+**Spreadsheet:** [2026 $5M Trip - INFO DECK](https://docs.google.com/spreadsheets/d/1G0afiYeBg9XaSPR4o3YAF2kRZIVJc3PDN6n9qepHUX0)  
+**Tabs (from Glean):**
+
+| Tab name        | URL gid     | Content |
+|-----------------|-------------|---------|
+| GENERAL INFO    | gid=0       | Trip dates, cost, eligibility, deadlines, **participant table** |
+| CALENDAR        | gid=160098891 | Calendar view |
+| PARTICIPANT LIST | gid=285453353 | Participant rows (see below) |
+
+**Participant list columns (from Glean snippet):**
+
+- `# Employee Name`
+- `Start Date`
+- `Department`
+- `Division`
+- `Primary Email`
+- `RSVP` (values: YES, NO)
+- `DOCUMENT SUBMIT` (values: SUBMITTED, empty)
+
+Sample rows: names (e.g. Nguyễn Hạnh Trâm, Trần Bảo Sơn), emails (e.g. tram.nh@amanotes.com, son.tb@amanotes.com), RSVP YES/NO, DOCUMENT SUBMIT SUBMITTED. A +1 row format: "Đặng Toàn Phát, Người thân nhân viên, diep.tth@amanotes.com, Male, SUBMITTED". Column for flight/room/bus was not visible in the snippet (may be in a later column or another tab).
+
+**Flights (from INFO DECK – GENERAL INFO):**
+
+- **Outbound:** SGN → HPH – Flight **VJ272**, 06:00 – 08:10; HPH → LJG – Flight **8L876**, 13:20 – 16:10 (transit Hai Phong).
+- **Return:** LJG → HPH – Flight **8L875**, 11:30 – 12:20; HPH → SGN – Flight **VJ277**, 16:35 – 18:35.
+
+**Schedule (from INFO DECK):** Day 1 (14-Apr) arrival + dinner; Day 2–3 activities; Day 4 freeday with optional tours; Day 5 (18-Apr) breakfast + departure.
+
+Glean **read_document** returned a large payload (full sheet content); **chat** could not resolve exact PARTICIPANT LIST column headers for flight/room/bus. Confirm those column names from a direct export of the sheet.
+
+---
+
 ## Source Documents
 
 | Document | URL | Tab / gid | Purpose |
@@ -20,16 +56,18 @@
 
 ### flights
 
-| Sheet / Tab | Sheet Column | DB Column | Example |
-|-------------|--------------|-----------|---------|
-| Info deck / Flight options | Flight number | `code` | "VN1889" |
-| | Origin airport | `origin_airport` | "SGN" |
-| | Destination airport | `destination_airport` | "LJG" |
-| | Departure date/time | `departure_time` | "2026-04-14T07:35:00+07:00" |
-| | Arrival date/time | `arrival_time` | "2026-04-14T12:10:00+08:00" |
-| | Airline | `airline` | "Vietnam Airlines" |
+From Glean: outbound legs **VJ272** (SGN→HPH), **8L876** (HPH→LJG); return **8L875** (LJG→HPH), **VJ277** (HPH→SGN). Create one row per leg (or one per logical “outbound”/“return” group) as your app expects.
+
+| Sheet / Tab | Sheet Column | DB Column | Example (from Glean) |
+|-------------|--------------|-----------|----------------------|
+| Info deck / Flight text | Flight number | `code` | "VJ272", "8L876", "8L875", "VJ277" |
+| | Origin airport | `origin_airport` | "SGN", "HPH", "LJG" |
+| | Destination airport | `destination_airport` | "HPH", "LJG", "SGN" |
+| | Departure date/time | `departure_time` | 2026-04-14 06:00+07 (VJ272), 13:20+08 (8L876) |
+| | Arrival date/time | `arrival_time` | 08:10+08 (VJ272), 16:10+08 (8L876) |
+| | Airline | `airline` | From sheet or infer (e.g. VietJet, Lucky Air) |
 | | Direction | `direction` | "departure" or "return" |
-| | Notes | `notes` | "Group check-in counter opens 05:30" |
+| | Notes | `notes` | e.g. "Transit Hai Phong" |
 
 One row per unique flight. Resolve `outbound_flight_id` / `return_flight_id` in allocations by matching flight code or route.
 
@@ -37,26 +75,26 @@ One row per unique flight. Resolve `outbound_flight_id` / `return_flight_id` in 
 
 ### user_allocations
 
-| Sheet / Tab | Sheet Column | DB Column | Example |
-|-------------|--------------|-----------|---------|
-| PARTICIPANT LIST | Email | → `user_id` (lookup `profiles.id` by email) | "user@amanotes.com" |
-| | DEPARTURE HCMC – HA NOI / Kunming / Lijiang (or similar) | `outbound_flight_id` | UUID from `flights` by code |
-| | DEPARTURE Lijiang – HCMC (or similar) | `return_flight_id` | UUID from `flights` by code |
-| | ROOM NO. / Room number | `hotel_room_number` | "302" |
-| | BUS DAY 1 / BUS DAY 3 / Bus number | `bus_number` | "Bus 01" |
+| Sheet / Tab | Sheet Column | DB Column | Example (from Glean) |
+|-------------|--------------|-----------|----------------------|
+| PARTICIPANT LIST | Primary Email | → `user_id` (lookup `profiles.id` by email) | "son.tb@amanotes.com" |
+| | Outbound flight (column TBD from export) | `outbound_flight_id` | UUID from `flights` (e.g. VJ272+8L876) |
+| | Return flight (column TBD from export) | `return_flight_id` | UUID from `flights` (e.g. 8L875+VJ277) |
+| | Room number (column TBD from export) | `hotel_room_number` | "302" |
+| | Bus assignment (column TBD from export) | `bus_number` | "Bus 01" |
 
-One row per participant. Insert only when `profiles.id` exists for that email.
+One row per participant. Insert only when `profiles.id` exists for that email. Flight/room/bus columns were not in the Glean snippet; confirm names from a sheet export.
 
 ---
 
 ### user_submissions
 
-| Sheet / Tab | Sheet Column | DB Column | Example |
-|-------------|--------------|-----------|---------|
-| PARTICIPANT LIST / Form responses | Email | → `user_id` (lookup `profiles.id` by email) | "user@amanotes.com" |
-| | Passport status / Group A / "Passport ready" | `passport_status` | "ready" or "in progress" |
+| Sheet / Tab | Sheet Column | DB Column | Example (from Glean) |
+|-------------|--------------|-----------|----------------------|
+| PARTICIPANT LIST / Form responses | Primary Email | → `user_id` (lookup `profiles.id` by email) | "tram.nh@amanotes.com" |
+| | DOCUMENT SUBMIT | `passport_status` or `required_documents_status` | "SUBMITTED" or blank |
+| | Passport status / Group A (from Slack) | `passport_status` | "ready" / "in progress" |
 | | Visa status | `visa_status` | "submitted" or "pending" |
-| | Required documents status | `required_documents_status` | (existing column) |
 | | Dietary / special requests | `dietary_notes` | "Vegetarian, no nuts" |
 | | Notes | `notes` | Free text |
 

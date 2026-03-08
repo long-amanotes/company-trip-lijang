@@ -1,4 +1,4 @@
-import { createClient } from "@refinedev/supabase";
+import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://example.supabase.co";

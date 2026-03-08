@@ -1,0 +1,32 @@
+import type { LucideIcon } from "lucide-react";
+
+interface AdminEmptyStateProps {
+  icon: LucideIcon;
+  title: string;
+  description?: string;
+  action?: {
+    label: string;
+    onClick: () => void;
+  };
+}
+
+export function AdminEmptyState({ icon: Icon, title, description, action }: AdminEmptyStateProps) {
+  return (
+    <div className="flex flex-col items-center justify-center py-16 text-center">
+      <div className="rounded-xl bg-white/[0.04] p-3">
+        <Icon className="h-8 w-8 text-slate-600" />
+      </div>
+      <h3 className="mt-4 text-sm font-semibold text-slate-300">{title}</h3>
+      {description && <p className="mt-1 max-w-xs text-xs text-slate-500">{description}</p>}
+      {action && (
+        <button
+          type="button"
+          onClick={action.onClick}
+          className="mt-4 rounded-lg bg-white/[0.08] px-4 py-2 text-xs font-medium text-white hover:bg-white/[0.12]"
+        >
+          {action.label}
+        </button>
+      )}
+    </div>
+  );
+}

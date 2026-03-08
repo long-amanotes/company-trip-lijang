@@ -1393,3 +1393,5 @@ begin
   end loop;
 end
 $seed$;
+
+select public.bootstrap_journey_from_sources();

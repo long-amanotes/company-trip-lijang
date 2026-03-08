@@ -2,13 +2,13 @@ import { useGetIdentity, useLogout } from "@refinedev/core";
 import { LogOut, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
-import { cn } from "@/lib/utils";
 import type { AppIdentity } from "@/types/app";
 
 import { LanguageSwitcher } from "@/components/common/language-switcher";
 
 const sectionKeys: Record<string, string> = {
   overview: "overview",
+  analytics: "analytics",
   operations: "operations",
   logistics: "logistics",
   content: "content",

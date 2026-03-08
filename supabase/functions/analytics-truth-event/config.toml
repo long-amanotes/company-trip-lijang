@@ -1,0 +1,2 @@
+[functions.analytics-truth-event]
+verify_jwt = true

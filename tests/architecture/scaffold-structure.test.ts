@@ -8,7 +8,9 @@ describe("scaffold structure", () => {
   it("includes required Supabase edge functions", () => {
     const functions = [
       "supabase/functions/auth0-callback/index.ts",
+      "supabase/functions/analytics-truth-event/index.ts",
       "supabase/functions/location-images/index.ts",
+      "supabase/functions/posthog-query/index.ts",
       "supabase/functions/weather-snapshot/index.ts"
     ];
 
@@ -31,6 +33,12 @@ describe("scaffold structure", () => {
 
   it("includes the new home and posts modules", () => {
     const files = [
+      "analytics/tracking-plan.md",
+      "analytics/event-taxonomy.json",
+      "analytics/property-dictionary.md",
+      "analytics/qa-checklist.md",
+      "docs/analytics/dashboard-definitions.md",
+      "docs/analytics/rollout-plan.md",
       "src/modules/home/pages/HomePage.tsx",
       "src/modules/posts/hooks/usePosts.ts",
       "src/modules/weather/hooks/useWeatherSnapshot.ts",

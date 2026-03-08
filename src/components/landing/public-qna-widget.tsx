@@ -1,8 +1,8 @@
 import { MessageSquare, ThumbsUp } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useCreate } from "@refinedev/core";
 import { useTranslation } from "react-i18next";
 
+import { trackQnaViewed, trackQuestionCreated } from "@/analytics/analytics-service";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabaseClient } from "@/utility/supabase-client";
@@ -37,11 +37,10 @@ export function PublicQnAWidget() {
   const [question, setQuestion] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [qaData, setQaData] = useState<QAWithCounts[]>([]);
-
-  const { mutate: createQuestion, mutation } = useCreate();
-  const isSubmitting = mutation.isPending;
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    void trackQnaViewed();
     fetchQAData();
   }, []);
 
@@ -109,28 +108,40 @@ export function PublicQnAWidget() {
     }
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
     if (!question.trim()) return;
 
-    createQuestion(
-      {
-        resource: "qa_questions",
-        values: {
-          content: question,
-          is_anonymous: isAnonymous,
+    setIsSubmitting(true);
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("qa_questions")
+        .insert({
+          content: question.trim(),
           guest_name: isAnonymous ? "Anonymous" : null,
+          is_anonymous: isAnonymous,
+          is_pinned: false,
           is_public: true,
-          is_pinned: false
-        }
-      },
-      {
-        onSuccess: () => {
-          setQuestion("");
-          setIsAnonymous(false);
-          fetchQAData();
-        }
+        })
+        .select("id")
+        .single();
+
+      if (error) {
+        throw error;
       }
-    );
+
+      setQuestion("");
+      setIsAnonymous(false);
+      await fetchQAData();
+
+      if (data?.id) {
+        void trackQuestionCreated(data.id);
+      }
+    } catch (error) {
+      console.error("Error creating question:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function formatTimestamp(timestamp: string): string {

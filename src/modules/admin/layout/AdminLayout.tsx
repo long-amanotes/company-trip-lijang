@@ -5,6 +5,16 @@ import { AdminTopBar } from "./AdminTopBar";
 import { AdminSectionHeader } from "./AdminSectionHeader";
 
 const sectionTabConfig: Record<string, { labelKey: string; path: string }[]> = {
+  analytics: [
+    { labelKey: "analyticsOverview", path: "/admin/analytics/overview" },
+    { labelKey: "featureInterest", path: "/admin/analytics/feature-interest" },
+    { labelKey: "pathExplorer", path: "/admin/analytics/paths" },
+    { labelKey: "funnels", path: "/admin/analytics/funnels" },
+    { labelKey: "contentInterest", path: "/admin/analytics/content-interest" },
+    { labelKey: "qnaBehavior", path: "/admin/analytics/qna-behavior" },
+    { labelKey: "sessions", path: "/admin/analytics/sessions" },
+    { labelKey: "trackingHealth", path: "/admin/analytics/tracking-health" },
+  ],
   operations: [
     { labelKey: "userTracker", path: "/admin/operations/tracker" },
     { labelKey: "allocations", path: "/admin/operations/allocations" },

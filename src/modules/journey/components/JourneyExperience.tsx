@@ -9,6 +9,7 @@ import {
   FileText,
   Images,
   MapPinned,
+  Phone,
   Plane,
   Route,
   UserRound,
@@ -53,8 +54,13 @@ type JourneyExperienceProps = {
   showHiddenItems?: boolean;
   selectedItemId?: string | null;
   onSelectedItemChange?: (itemId: string | null) => void;
+  onSelectedItemResolved?: (item: JourneyItemViewModel | null) => void;
   onFilterChange?: (filter: JourneyFilter) => void;
   onScopeChange?: (scope: JourneyScope) => void;
+  onMapInteraction?: (item: JourneyItemViewModel) => void;
+  onImageOpen?: (item: JourneyItemViewModel) => void;
+  onSeatMapOpen?: (item: JourneyItemViewModel) => void;
+  onHotlineClick?: (item: JourneyItemViewModel) => void;
 };
 
 const FILTERS: Array<{ key: JourneyFilter; label: string }> = [
@@ -217,10 +223,10 @@ function JourneyMapCanvas({
 }: {
   items: JourneyItemViewModel[];
   selectedItem: JourneyItemViewModel | null;
-  onSelect: (itemId: string) => void;
+  onSelect: (item: JourneyItemViewModel) => void;
 }) {
   const locations = useMemo(() => {
-    const locationMap = new Map<string, { itemId: string; location: NonNullable<JourneyItemViewModel["primaryLocation"]> }>();
+    const locationMap = new Map<string, { item: JourneyItemViewModel; location: NonNullable<JourneyItemViewModel["primaryLocation"]> }>();
 
     for (const item of items) {
       for (const location of [item.fromLocation, item.toLocation, item.primaryLocation]) {
@@ -232,7 +238,7 @@ function JourneyMapCanvas({
           continue;
         }
 
-        locationMap.set(location.id, { itemId: item.id, location });
+        locationMap.set(location.id, { item, location });
       }
     }
 
@@ -304,7 +310,7 @@ function JourneyMapCanvas({
               dashArray: item.type === "flight" ? "14 8" : undefined,
             }}
             eventHandlers={{
-              click: () => onSelect(item.id),
+              click: () => onSelect(item),
             }}
           />
         );
@@ -327,7 +333,7 @@ function JourneyMapCanvas({
               weight: isSelected ? 2 : 1,
             }}
             eventHandlers={{
-              click: () => onSelect(item.id),
+              click: () => onSelect(item),
             }}
           >
             <Tooltip direction="top" offset={[0, -4]} opacity={1} permanent={isSelected}>
@@ -342,7 +348,7 @@ function JourneyMapCanvas({
         );
       })}
 
-      {locations.map(({ itemId, location }) => {
+      {locations.map(({ item, location }) => {
         const isSelected = selectedLocationIds.has(location.id);
         const isDimmed = selectedLocationIds.size > 0 && !isSelected;
 
@@ -358,7 +364,7 @@ function JourneyMapCanvas({
               fillOpacity: isDimmed ? 0.3 : 0.9,
             }}
             eventHandlers={{
-              click: () => onSelect(itemId),
+              click: () => onSelect(item),
             }}
           >
             <Tooltip direction="top" offset={[0, -12]} opacity={1} permanent={isSelected}>
@@ -440,11 +446,15 @@ function JourneyDetailPanel({
   item,
   fallbackImages,
   onOpenImage,
+  onOpenSeatMap,
+  onHotlineClick,
   onClearSelection,
 }: {
   item: JourneyItemViewModel | null;
   fallbackImages: string[];
-  onOpenImage: (url: string) => void;
+  onOpenImage: (url: string, item: JourneyItemViewModel) => void;
+  onOpenSeatMap: (item: JourneyItemViewModel) => void;
+  onHotlineClick: (item: JourneyItemViewModel) => void;
   onClearSelection: () => void;
 }) {
   if (!item) {
@@ -464,12 +474,14 @@ function JourneyDetailPanel({
   const description = typeof item.metadata.description === "string" ? item.metadata.description : item.notes;
   const seatMapUrl = typeof item.metadata.seat_map_url === "string" ? item.metadata.seat_map_url : item.flight?.seat_map_url;
   const seatNumber = typeof item.metadata.seat_number === "string" ? item.metadata.seat_number : item.flight?.seat_number;
+  const previewImage = getPrimaryDetailImage(item, fallbackImages);
+  const contactPhoneHref = item.contact?.phone ? `tel:${item.contact.phone.replace(/[^\d+]/g, "")}` : null;
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-white/8 bg-[rgba(8,8,8,0.78)] backdrop-blur-xl">
       <div className="relative h-52 w-full overflow-hidden border-b border-white/6">
         {heroImage ? (
-          <button type="button" onClick={() => onOpenImage(heroImage)} className="h-full w-full text-left">
+          <button type="button" onClick={() => onOpenImage(heroImage, item)} className="h-full w-full text-left">
             <img src={heroImage} alt={item.title} className="h-full w-full object-cover" />
           </button>
         ) : (
@@ -528,7 +540,12 @@ function JourneyDetailPanel({
             <div className="flex flex-col gap-3">
               {seatMapUrl && (
                 <Button asChild className="h-11 rounded-2xl bg-white text-black hover:bg-white/90">
-                  <a href={seatMapUrl} target="_blank" rel="noreferrer">
+                  <a
+                    href={seatMapUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => onOpenSeatMap(item)}
+                  >
                     Xem sơ đồ ghế
                   </a>
                 </Button>
@@ -583,14 +600,24 @@ function JourneyDetailPanel({
 
         {item.contact && (
           <div className="rounded-[1.35rem] border border-white/8 bg-white/[0.03] p-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white">
-                <UserRound className="h-4 w-4" />
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white">
+                  <UserRound className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-white">{item.contact.name}</p>
+                  <p className="text-xs text-slate-400">{item.contact.role || "Liên hệ hỗ trợ hành trình"} • {item.contact.phone}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm font-semibold text-white">{item.contact.name}</p>
-                <p className="text-xs text-slate-400">{item.contact.role || "Liên hệ hỗ trợ hành trình"} • {item.contact.phone}</p>
-              </div>
+              {contactPhoneHref && (
+                <Button asChild variant="outline" className="h-10 rounded-full border-white/12 bg-transparent px-4 text-xs text-white hover:bg-white/[0.06]">
+                  <a href={contactPhoneHref} onClick={() => onHotlineClick(item)}>
+                    <Phone className="mr-2 h-3.5 w-3.5" />
+                    Gọi
+                  </a>
+                </Button>
+              )}
             </div>
           </div>
         )}
@@ -609,7 +636,17 @@ function JourneyDetailPanel({
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Thư viện ảnh</p>
                 <p className="mt-1 text-sm text-slate-300">Ảnh gợi ý cho điểm đến và bối cảnh hành trình.</p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => onOpenImage(getPrimaryDetailImage(item, fallbackImages) as string)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  if (!previewImage) {
+                    return;
+                  }
+
+                  onOpenImage(previewImage, item);
+                }}
+              >
                 <Images className="mr-2 h-4 w-4" />
                 Mở ảnh lớn
               </Button>
@@ -644,8 +681,13 @@ export function JourneyExperience({
   showHiddenItems = false,
   selectedItemId,
   onSelectedItemChange,
+  onSelectedItemResolved,
   onFilterChange,
   onScopeChange,
+  onMapInteraction,
+  onImageOpen,
+  onSeatMapOpen,
+  onHotlineClick,
 }: JourneyExperienceProps) {
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<JourneyFilter>("all");
@@ -757,7 +799,18 @@ export function JourneyExperience({
       setInternalSelectedId(itemId);
     }
 
+    const nextSelectedItem =
+      (itemId ? previewItems.find((item) => item.id === itemId) : null) ??
+      (itemId ? payload?.items.find((item) => item.id === itemId) : null) ??
+      null;
+
     onSelectedItemChange?.(itemId);
+    onSelectedItemResolved?.(nextSelectedItem);
+  };
+
+  const handleMapSelect = (item: JourneyItemViewModel) => {
+    onMapInteraction?.(item);
+    setSelected(item.id);
   };
 
   const summaryItems = visibleItems.length > 0 ? visibleItems : payload.items;
@@ -774,7 +827,7 @@ export function JourneyExperience({
       )}
     >
       <div className="absolute inset-0">
-        <JourneyMapCanvas items={visibleItems} selectedItem={selectedItem} onSelect={setSelected} />
+        <JourneyMapCanvas items={visibleItems} selectedItem={selectedItem} onSelect={handleMapSelect} />
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(2,6,23,0.55),transparent_30%,rgba(2,6,23,0.7))]" />
       </div>
 
@@ -901,7 +954,12 @@ export function JourneyExperience({
         <JourneyDetailPanel
           item={selectedItem}
           fallbackImages={fallbackImagesQuery.data || []}
-          onOpenImage={setLightboxImage}
+          onOpenImage={(url, item) => {
+            setLightboxImage(url);
+            onImageOpen?.(item);
+          }}
+          onOpenSeatMap={(item) => onSeatMapOpen?.(item)}
+          onHotlineClick={(item) => onHotlineClick?.(item)}
           onClearSelection={() => setSelected(null)}
         />
       </div>
@@ -954,7 +1012,12 @@ export function JourneyExperience({
                 <JourneyDetailPanel
                   item={selectedItem}
                   fallbackImages={fallbackImagesQuery.data || []}
-                  onOpenImage={setLightboxImage}
+                  onOpenImage={(url, item) => {
+                    setLightboxImage(url);
+                    onImageOpen?.(item);
+                  }}
+                  onOpenSeatMap={(item) => onSeatMapOpen?.(item)}
+                  onHotlineClick={(item) => onHotlineClick?.(item)}
                   onClearSelection={() => setSelected(null)}
                 />
               </div>

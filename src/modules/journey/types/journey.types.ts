@@ -17,9 +17,9 @@ export type JourneyItemRow = Database["public"]["Tables"]["journey_items"]["Row"
 
 export type JourneyItemStatus = "upcoming" | "active" | "completed" | null;
 
-export interface JourneyLocation extends LocationRow {}
+export type JourneyLocation = LocationRow;
 
-export interface JourneyContact extends ContactRow {}
+export type JourneyContact = ContactRow;
 
 export interface JourneyScheduleSource extends ScheduleItemRow {
   images: ScheduleImageRow[];

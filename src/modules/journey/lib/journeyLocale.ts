@@ -50,7 +50,7 @@ export function getJourneyTypeLabel(type: JourneyItemType): string {
 export function getTransportModeLabel(mode: TransportMode | null | undefined): string | null {
   if (!mode) return null;
   const key = `transportMode.${mode}` as const;
-  return i18n.t(`flights:transportMode.${mode}`);
+  return i18n.t(`flights:${key}`);
 }
 
 export function getJourneyStatusLabel(status: JourneyItemStatus): string {

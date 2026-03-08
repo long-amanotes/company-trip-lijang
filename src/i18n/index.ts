@@ -13,6 +13,7 @@ import enQna from "@/locales/en/qna.json";
 import enInfo from "@/locales/en/info.json";
 import enAnnouncements from "@/locales/en/announcements.json";
 import enAdmin from "@/locales/en/admin.json";
+import enAnalytics from "@/locales/en/analytics.json";
 import enForms from "@/locales/en/forms.json";
 import enValidation from "@/locales/en/validation.json";
 import enErrors from "@/locales/en/errors.json";
@@ -28,6 +29,7 @@ import viQna from "@/locales/vi/qna.json";
 import viInfo from "@/locales/vi/info.json";
 import viAnnouncements from "@/locales/vi/announcements.json";
 import viAdmin from "@/locales/vi/admin.json";
+import viAnalytics from "@/locales/vi/analytics.json";
 import viForms from "@/locales/vi/forms.json";
 import viValidation from "@/locales/vi/validation.json";
 import viErrors from "@/locales/vi/errors.json";
@@ -45,6 +47,7 @@ const resources = {
     info: enInfo,
     announcements: enAnnouncements,
     admin: enAdmin,
+    analytics: enAnalytics,
     forms: enForms,
     validation: enValidation,
     errors: enErrors,
@@ -61,6 +64,7 @@ const resources = {
     info: viInfo,
     announcements: viAnnouncements,
     admin: viAdmin,
+    analytics: viAnalytics,
     forms: viForms,
     validation: viValidation,
     errors: viErrors,
@@ -87,6 +91,7 @@ i18n
       "info",
       "announcements",
       "admin",
+      "analytics",
       "forms",
       "validation",
       "errors",

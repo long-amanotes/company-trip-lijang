@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { toast } from "sonner";
 
+import { trackAnnouncementOpened } from "@/analytics/analytics-service";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Button } from "@/components/ui/button";
 import { getPostPath } from "@/lib/post-paths";
@@ -349,16 +350,19 @@ function ActionButton({
 function ActionLink({
   children,
   label,
+  onClick,
   to
 }: {
   children: React.ReactNode;
   label: string;
+  onClick?: () => void;
   to: string;
 }) {
   return (
     <Link
       to={to}
       aria-label={label}
+      onClick={onClick}
       className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white"
     >
       {children}
@@ -547,6 +551,11 @@ export function PostCard({
   );
 
   const articleBodyClasses = cn("flex items-start gap-3", detailMode && "px-5 py-5 md:px-6");
+  const handleAnnouncementOpen = () => {
+    if (post.postType === "announcement") {
+      void trackAnnouncementOpened(post.id, detailMode ? "announcement_detail" : "announcement_card");
+    }
+  };
   const contentBlock = (
     <div
       className={cn(
@@ -586,7 +595,7 @@ export function PostCard({
                   {detailMode ? (
                     <span className="text-slate-500">{relativeTime}</span>
                   ) : (
-                    <Link to={postPath} className="text-slate-500 transition-colors hover:text-white">
+                    <Link to={postPath} className="text-slate-500 transition-colors hover:text-white" onClick={handleAnnouncementOpen}>
                       {relativeTime}
                     </Link>
                   )}
@@ -598,7 +607,7 @@ export function PostCard({
             {detailMode ? (
               contentBlock
             ) : (
-              <Link to={postPath} className="block transition-opacity hover:opacity-95">
+              <Link to={postPath} className="block transition-opacity hover:opacity-95" onClick={handleAnnouncementOpen}>
                 {contentBlock}
               </Link>
             )}
@@ -624,7 +633,7 @@ export function PostCard({
               </ActionButton>
 
               {!detailMode && (
-                <ActionLink label="Open thread" to={postPath}>
+                <ActionLink label="Open thread" to={postPath} onClick={handleAnnouncementOpen}>
                   <ArrowUpRight className="h-4 w-4" />
                 </ActionLink>
               )}
@@ -638,7 +647,11 @@ export function PostCard({
               (detailMode ? (
                 <p className="text-[13px] text-slate-500">{engagementLine}</p>
               ) : (
-                <Link to={postPath} className="inline-flex text-[13px] text-slate-500 transition-colors hover:text-white">
+                <Link
+                  to={postPath}
+                  className="inline-flex text-[13px] text-slate-500 transition-colors hover:text-white"
+                  onClick={handleAnnouncementOpen}
+                >
                   {engagementLine}
                 </Link>
               ))}

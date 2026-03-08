@@ -1,0 +1,38 @@
+import { NavLink } from "react-router";
+import { cn } from "@/lib/utils";
+
+interface Tab {
+  label: string;
+  path: string;
+}
+
+interface AdminSectionHeaderProps {
+  tabs: Tab[];
+}
+
+export function AdminSectionHeader({ tabs }: AdminSectionHeaderProps) {
+  if (tabs.length === 0) return null;
+
+  return (
+    <div className="border-b border-white/[0.06] bg-black/40">
+      <div className="mx-auto flex max-w-7xl items-center gap-1 px-4 py-1 lg:px-6">
+        {tabs.map((tab) => (
+          <NavLink
+            key={tab.path}
+            to={tab.path}
+            className={({ isActive }) =>
+              cn(
+                "rounded-lg px-3.5 py-2 text-xs font-medium transition-colors",
+                isActive
+                  ? "bg-white/[0.08] text-white"
+                  : "text-slate-500 hover:bg-white/[0.04] hover:text-slate-300"
+              )
+            }
+          >
+            {tab.label}
+          </NavLink>
+        ))}
+      </div>
+    </div>
+  );
+}

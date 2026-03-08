@@ -1,6 +1,12 @@
+import { useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import { useTranslation } from "react-i18next";
 
+import {
+  trackExternalLinkClicked,
+  trackGuideSectionExpanded,
+  trackInfoViewed,
+} from "@/analytics/analytics-service";
 import { PageContainer } from "@/components/layout/page-container";
 import {
   Accordion,
@@ -30,6 +36,11 @@ const guides = [
 
 export function InfoPage() {
   const { t } = useTranslation("info");
+
+  useEffect(() => {
+    void trackInfoViewed();
+  }, []);
+
   return (
     <PageContainer>
       <Card className="glass-card border-0">
@@ -38,13 +49,44 @@ export function InfoPage() {
           <CardDescription>{t("description")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Accordion type="single" collapsible>
+          <Accordion
+            type="single"
+            collapsible
+            onValueChange={(value) => {
+              const guide = guides.find((entry) => entry.slug === value);
+              if (!guide) {
+                return;
+              }
+
+              void trackGuideSectionExpanded(guide.slug, guide.title);
+            }}
+          >
             {guides.map((guide) => (
               <AccordionItem key={guide.slug} value={guide.slug}>
                 <AccordionTrigger>{guide.title}</AccordionTrigger>
                 <AccordionContent>
                   <article className="prose prose-slate max-w-none text-sm">
-                    <ReactMarkdown>{guide.markdown}</ReactMarkdown>
+                    <ReactMarkdown
+                      components={{
+                        a: ({ href, children, ...props }) => (
+                          <a
+                            {...props}
+                            href={href}
+                            onClick={() => {
+                              if (!href) {
+                                return;
+                              }
+
+                              void trackExternalLinkClicked(href, guide.slug);
+                            }}
+                          >
+                            {children}
+                          </a>
+                        ),
+                      }}
+                    >
+                      {guide.markdown}
+                    </ReactMarkdown>
                   </article>
                 </AccordionContent>
               </AccordionItem>

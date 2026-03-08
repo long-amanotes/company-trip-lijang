@@ -1,0 +1,17 @@
+{
+  "overview": "Tổng quan Analytics",
+  "featureInterest": "Mức độ quan tâm tính năng",
+  "pathExplorer": "Khám phá hành trình",
+  "funnels": "Phễu chuyển đổi",
+  "contentInterest": "Mức độ quan tâm nội dung",
+  "qnaBehavior": "Hành vi Q&A",
+  "sessions": "Khám phá phiên",
+  "trackingHealth": "Sức khỏe tracking",
+  "last24Hours": "24 giờ qua",
+  "last7Days": "7 ngày qua",
+  "last30Days": "30 ngày qua",
+  "comparePrevious": "So sánh kỳ trước",
+  "loading": "Đang tải analytics...",
+  "notConfigured": "PostHog chưa được cấu hình cho môi trường này.",
+  "empty": "Chưa có dữ liệu analytics cho bộ lọc hiện tại."
+}

@@ -14,6 +14,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
+import {
+  trackPassportStatusViewed,
+  trackProfileAssignmentViewed,
+  trackProfileViewed,
+  trackUiClick,
+} from "@/analytics/analytics-service";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { PageContainer } from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
@@ -356,6 +362,9 @@ export function ProfilePage() {
   const { profileId } = useParams();
   const profileQuery = useProfilePage(profileId);
   const [activeTab, setActiveTab] = useState<TimelineTab>("posts");
+  const trackedProfile = profileQuery.data?.profile;
+  const trackedPosts = profileQuery.data?.posts ?? [];
+  const trackedReplies = profileQuery.data?.replies ?? [];
 
   useEffect(() => {
     setActiveTab("posts");
@@ -363,11 +372,37 @@ export function ProfilePage() {
 
   const tabMeta = useMemo(
     () => [
-      { key: "posts" as const, label: profileQuery.data?.profile.isOwnProfile ? "My Posts" : "Posts", count: profileQuery.data?.posts.length ?? 0 },
-      { key: "replies" as const, label: "Replies", count: profileQuery.data?.replies.length ?? 0 }
+      { key: "posts" as const, label: trackedProfile?.isOwnProfile ? "My Posts" : "Posts", count: trackedPosts.length },
+      { key: "replies" as const, label: "Replies", count: trackedReplies.length }
     ],
-    [profileQuery.data?.posts.length, profileQuery.data?.profile.isOwnProfile, profileQuery.data?.replies.length]
+    [trackedPosts.length, trackedProfile?.isOwnProfile, trackedReplies.length]
   );
+
+  useEffect(() => {
+    if (!trackedProfile?.id) {
+      return;
+    }
+
+    void trackProfileViewed();
+  }, [trackedProfile?.id]);
+
+  useEffect(() => {
+    if (!trackedProfile?.id) {
+      return;
+    }
+
+    void trackProfileAssignmentViewed("profile");
+    void trackProfileAssignmentViewed("flight");
+    void trackProfileAssignmentViewed("hotel");
+  }, [trackedProfile?.id]);
+
+  useEffect(() => {
+    if (!trackedProfile?.id || !trackedProfile.canViewPrivateDetails) {
+      return;
+    }
+
+    void trackPassportStatusViewed();
+  }, [trackedProfile?.canViewPrivateDetails, trackedProfile?.id]);
 
   if (profileQuery.isLoading) {
     return <LoadingState />;
@@ -410,7 +445,7 @@ export function ProfilePage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-3" data-ph-mask data-ph-no-capture>
                 <DocumentStatusTile label="Passport" value={profile.passportStatus} hidden={!profile.canViewPrivateDetails} />
                 <DocumentStatusTile label="Visa Status" value={profile.visaStatus} hidden={!profile.canViewPrivateDetails} />
                 {profile.canViewPrivateDetails && profile.requiredDocumentsStatus && (
@@ -460,7 +495,17 @@ export function ProfilePage() {
                     <p className="mt-1 text-xs font-medium text-slate-500">{hotline.phone}</p>
                   </div>
                   <Button asChild className="h-9 rounded-full bg-white px-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-black hover:bg-white/90">
-                    <a href={`tel:${hotline.phone.replace(/[^\d+]/g, "")}`}>
+                    <a
+                      href={`tel:${hotline.phone.replace(/[^\d+]/g, "")}`}
+                      onClick={() => {
+                        void trackUiClick({
+                          click_target: hotline.label,
+                          cta_name: "profile_hotline_call",
+                          feature_name: "profile_hotline",
+                          interaction_type: "tel_link",
+                        });
+                      }}
+                    >
                       <Phone className="mr-1.5 h-3.5 w-3.5" />
                       Call
                     </a>
@@ -487,7 +532,7 @@ export function ProfilePage() {
               </div>
             </div>
 
-            <div className="mt-6 rounded-[1.2rem] border border-white/8 bg-black/20 p-4">
+            <div className="mt-6 rounded-[1.2rem] border border-white/8 bg-black/20 p-4" data-ph-mask data-ph-no-capture>
               <div className="flex items-center gap-2 text-sm font-semibold text-white">
                 <RefreshCcw className="h-4 w-4 text-slate-400" />
                 Sync status
@@ -496,7 +541,7 @@ export function ProfilePage() {
             </div>
 
             {profile.canViewPrivateDetails && profile.notes && (
-              <div className="mt-4 rounded-[1.2rem] border border-white/8 bg-white/[0.02] p-4">
+              <div className="mt-4 rounded-[1.2rem] border border-white/8 bg-white/[0.02] p-4" data-ph-mask data-ph-no-capture>
                 <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-500">Ops note</p>
                 <p className="mt-2 text-sm leading-6 text-slate-300">{profile.notes}</p>
               </div>

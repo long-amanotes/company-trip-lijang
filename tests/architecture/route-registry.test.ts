@@ -12,6 +12,7 @@ describe("route registry", () => {
       'path="/auth/callback"',
       'path="/dashboard"',
       'path="/hub"',
+      'path="/journey"',
       'path="/flights"',
       'path="/schedule"',
       'path="/info"',
@@ -26,13 +27,26 @@ describe("route registry", () => {
 
   it("registers all admin subpages", () => {
     const requiredAdminRoutes = [
+      'path="operations/tracker"',
+      'path="operations/allocations"',
+      'path="logistics/flights"',
+      'path="logistics/schedule"',
+      'path="logistics/locations"',
+      'path="logistics/contacts"',
+      'path="logistics/journey"',
+      'path="content/library"',
+      'path="content/announcements"',
+      'path="community/questions"',
+      'path="community/polls"',
       'path="posts"',
-      'path="tracker"',
-      'path="allocations"',
-      'path="flights"',
-      'path="schedule"',
-      'path="content"',
-      'path="qna"'
+      'path="analytics/overview"',
+      'path="analytics/feature-interest"',
+      'path="analytics/paths"',
+      'path="analytics/funnels"',
+      'path="analytics/content-interest"',
+      'path="analytics/qna-behavior"',
+      'path="analytics/sessions"',
+      'path="analytics/tracking-health"',
     ];
 
     for (const route of requiredAdminRoutes) {

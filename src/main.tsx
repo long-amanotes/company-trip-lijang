@@ -6,7 +6,9 @@ import "./i18n";
 import "./index.css";
 import App from "./App";
 
-inject();
+if (import.meta.env.VITE_ENABLE_VERCEL_ANALYTICS !== "false") {
+  inject();
+}
 
 const container = document.getElementById("root") as HTMLElement;
 const root = createRoot(container);

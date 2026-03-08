@@ -1,6 +1,7 @@
 import { Pin } from "lucide-react";
 import { Link } from "react-router";
 
+import { trackAnnouncementOpened } from "@/analytics/analytics-service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { FeedPost } from "@/modules/posts/types/post.types";
 
@@ -30,6 +31,9 @@ function AnnouncementLink({ post, mobile = false }: { post: FeedPost; mobile?: b
     <a
       href={`#post-${post.id}`}
       className={`rounded-xl p-4 transition-all hover:bg-white/[0.04] ${mobile ? "min-w-[260px] snap-start border border-white/8 bg-white/[0.03]" : "block"}`}
+      onClick={() => {
+        void trackAnnouncementOpened(post.id, mobile ? "pinned_mobile" : "pinned_desktop");
+      }}
     >
       <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
         <Pin className="h-3.5 w-3.5" />
@@ -89,6 +93,9 @@ export function PinnedAnnouncements({ posts, loading = false, mobile = false }: 
             <Link
               to="/announcements"
               className="inline-flex w-full items-center justify-center rounded-lg bg-white/[0.03] px-4 py-2 text-xs font-bold text-slate-400 transition-colors hover:text-white"
+              onClick={() => {
+                void trackAnnouncementOpened("archive", "pinned_archive_cta");
+              }}
             >
               View All Archive
             </Link>

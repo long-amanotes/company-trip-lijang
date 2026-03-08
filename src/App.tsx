@@ -9,10 +9,19 @@ import { Analytics } from "@vercel/analytics/react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 
+import { AnalyticsProvider } from "@/analytics/analytics-provider";
 import { AdminGuard } from "@/components/common/admin-guard";
 import { DocumentLangSync } from "@/components/common/document-lang-sync";
 import { LoadingScreen } from "@/components/common/loading-screen";
 import { AppLayout } from "@/components/layout/app-layout";
+import { AnalyticsContentInterestPage } from "@/modules/admin/analytics/AnalyticsContentInterestPage";
+import { AnalyticsFeatureInterestPage } from "@/modules/admin/analytics/AnalyticsFeatureInterestPage";
+import { AnalyticsFunnelsPage } from "@/modules/admin/analytics/AnalyticsFunnelsPage";
+import { AnalyticsOverviewPage } from "@/modules/admin/analytics/AnalyticsOverviewPage";
+import { AnalyticsPathExplorerPage } from "@/modules/admin/analytics/AnalyticsPathExplorerPage";
+import { AnalyticsQnaBehaviorPage } from "@/modules/admin/analytics/AnalyticsQnaBehaviorPage";
+import { AnalyticsSessionExplorerPage } from "@/modules/admin/analytics/AnalyticsSessionExplorerPage";
+import { AnalyticsTrackingHealthPage } from "@/modules/admin/analytics/AnalyticsTrackingHealthPage";
 import { accessControlProvider } from "@/providers/access-control-provider";
 import authProvider from "@/providers/auth-provider";
 import { AuthCallbackPage } from "@/pages/auth-callback";
@@ -62,13 +71,14 @@ const queryClientConfig = {
 function App() {
   return (
     <BrowserRouter>
-      <Refine
-        dataProvider={dataProvider(supabaseClient)}
-        liveProvider={liveProvider(supabaseClient)}
-        authProvider={authProvider}
-        accessControlProvider={accessControlProvider}
-        routerProvider={routerProvider}
-        resources={[
+      <AnalyticsProvider>
+        <Refine
+          dataProvider={dataProvider(supabaseClient)}
+          liveProvider={liveProvider(supabaseClient)}
+          authProvider={authProvider}
+          accessControlProvider={accessControlProvider}
+          routerProvider={routerProvider}
+          resources={[
           {
             name: "dashboard",
             list: "/dashboard"
@@ -104,6 +114,46 @@ function App() {
           {
             name: "admin-overview",
             list: "/admin/overview",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-analytics-overview",
+            list: "/admin/analytics/overview",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-analytics-feature-interest",
+            list: "/admin/analytics/feature-interest",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-analytics-paths",
+            list: "/admin/analytics/paths",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-analytics-funnels",
+            list: "/admin/analytics/funnels",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-analytics-content-interest",
+            list: "/admin/analytics/content-interest",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-analytics-qna-behavior",
+            list: "/admin/analytics/qna-behavior",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-analytics-sessions",
+            list: "/admin/analytics/sessions",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-analytics-tracking-health",
+            list: "/admin/analytics/tracking-health",
             meta: { hide: true }
           },
           {
@@ -195,71 +245,80 @@ function App() {
             clientConfig: queryClientConfig
           }
         }}
-      >
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <Authenticated key="authenticated-home" fallback={<PublicHomePage />} loading={<LoadingScreen />}>
-                <NavigateToResource resource="dashboard" />
-              </Authenticated>
-            }
-          />
-          <Route path="/auth/callback" element={<AuthCallbackPage />} />
+        >
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <Authenticated key="authenticated-home" fallback={<PublicHomePage />} loading={<LoadingScreen />}>
+                  <NavigateToResource resource="dashboard" />
+                </Authenticated>
+              }
+            />
+            <Route path="/auth/callback" element={<AuthCallbackPage />} />
 
-          <Route
-            element={
-              <Authenticated key="authenticated-app" fallback={<CatchAllNavigate to="/" />} loading={<LoadingScreen />}>
-                <AppLayout />
-              </Authenticated>
-            }
-          >
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/announcements" element={<AnnouncementsPage />} />
-            <Route path="/hub" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/journey" element={<JourneyPage />} />
-            <Route path="/flights" element={<FlightsPage />} />
-            <Route path="/schedule" element={<SchedulePage />} />
-            <Route path="/info" element={<InfoPage />} />
-            <Route path="/qna" element={<QnaPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/profile/:profileId" element={<ProfilePage />} />
-            <Route path="/posts/:postId" element={<PostDetailPage />} />
-          </Route>
+            <Route
+              element={
+                <Authenticated key="authenticated-app" fallback={<CatchAllNavigate to="/" />} loading={<LoadingScreen />}>
+                  <AppLayout />
+                </Authenticated>
+              }
+            >
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/announcements" element={<AnnouncementsPage />} />
+              <Route path="/hub" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/journey" element={<JourneyPage />} />
+              <Route path="/flights" element={<FlightsPage />} />
+              <Route path="/schedule" element={<SchedulePage />} />
+              <Route path="/info" element={<InfoPage />} />
+              <Route path="/qna" element={<QnaPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/profile/:profileId" element={<ProfilePage />} />
+              <Route path="/posts/:postId" element={<PostDetailPage />} />
+            </Route>
 
-          <Route
-            path="/admin"
-            element={
-              <Authenticated key="authenticated-admin" fallback={<CatchAllNavigate to="/" />} loading={<LoadingScreen />}>
-                <AdminGuard>
-                  <AdminLayout />
-                </AdminGuard>
-              </Authenticated>
-            }
-          >
-            <Route index element={<Navigate to="overview" replace />} />
-            <Route path="overview" element={<OverviewPage />} />
-            <Route path="operations/tracker" element={<UserTrackerPage />} />
-            <Route path="operations/allocations" element={<AllocationsPage />} />
-            <Route path="logistics/flights" element={<AdminFlightsPage />} />
-            <Route path="logistics/schedule" element={<AdminSchedulePage />} />
-            <Route path="logistics/locations" element={<AdminLocationsPage />} />
-            <Route path="logistics/contacts" element={<AdminContactsPage />} />
-            <Route path="logistics/journey" element={<JourneyComposerPage />} />
-            <Route path="content/library" element={<ContentLibraryPage />} />
-            <Route path="content/announcements" element={<AdminAnnouncementsPage />} />
-            <Route path="community/questions" element={<QuestionsPage />} />
-            <Route path="community/polls" element={<PollsPage />} />
-            <Route path="posts" element={<AdminPostsPage />} />
-          </Route>
+            <Route
+              path="/admin"
+              element={
+                <Authenticated key="authenticated-admin" fallback={<CatchAllNavigate to="/" />} loading={<LoadingScreen />}>
+                  <AdminGuard>
+                    <AdminLayout />
+                  </AdminGuard>
+                </Authenticated>
+              }
+            >
+              <Route index element={<Navigate to="overview" replace />} />
+              <Route path="overview" element={<OverviewPage />} />
+              <Route path="analytics/overview" element={<AnalyticsOverviewPage />} />
+              <Route path="analytics/feature-interest" element={<AnalyticsFeatureInterestPage />} />
+              <Route path="analytics/paths" element={<AnalyticsPathExplorerPage />} />
+              <Route path="analytics/funnels" element={<AnalyticsFunnelsPage />} />
+              <Route path="analytics/content-interest" element={<AnalyticsContentInterestPage />} />
+              <Route path="analytics/qna-behavior" element={<AnalyticsQnaBehaviorPage />} />
+              <Route path="analytics/sessions" element={<AnalyticsSessionExplorerPage />} />
+              <Route path="analytics/tracking-health" element={<AnalyticsTrackingHealthPage />} />
+              <Route path="operations/tracker" element={<UserTrackerPage />} />
+              <Route path="operations/allocations" element={<AllocationsPage />} />
+              <Route path="logistics/flights" element={<AdminFlightsPage />} />
+              <Route path="logistics/schedule" element={<AdminSchedulePage />} />
+              <Route path="logistics/locations" element={<AdminLocationsPage />} />
+              <Route path="logistics/contacts" element={<AdminContactsPage />} />
+              <Route path="logistics/journey" element={<JourneyComposerPage />} />
+              <Route path="content/library" element={<ContentLibraryPage />} />
+              <Route path="content/announcements" element={<AdminAnnouncementsPage />} />
+              <Route path="community/questions" element={<QuestionsPage />} />
+              <Route path="community/polls" element={<PollsPage />} />
+              <Route path="posts" element={<AdminPostsPage />} />
+            </Route>
 
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-        <UnsavedChangesNotifier />
-        <DocumentLangSync />
-        <Toaster richColors position="top-right" />
-      </Refine>
-      <Analytics />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+          <UnsavedChangesNotifier />
+          <DocumentLangSync />
+          <Toaster richColors position="top-right" />
+        </Refine>
+        {import.meta.env.VITE_ENABLE_VERCEL_ANALYTICS !== "false" ? <Analytics /> : null}
+      </AnalyticsProvider>
     </BrowserRouter>
   );
 }
