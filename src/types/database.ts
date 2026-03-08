@@ -1,6 +1,9 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: "12";
+  };
   public: {
     Tables: {
       landing_media: {
@@ -117,6 +120,7 @@ export type Database = {
           visa_status: string | null;
           required_documents_status: string | null;
           notes: string | null;
+          dietary_notes: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -127,6 +131,7 @@ export type Database = {
           visa_status?: string | null;
           required_documents_status?: string | null;
           notes?: string | null;
+          dietary_notes?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -135,6 +140,7 @@ export type Database = {
           visa_status?: string | null;
           required_documents_status?: string | null;
           notes?: string | null;
+          dietary_notes?: string | null;
           updated_at?: string;
         };
       };
@@ -265,6 +271,8 @@ export type Database = {
           sort_order: number;
           created_at: string;
           updated_at: string;
+          category: string;
+          is_published: boolean;
         };
         Insert: {
           id?: string;
@@ -274,6 +282,8 @@ export type Database = {
           sort_order?: number;
           created_at?: string;
           updated_at?: string;
+          category?: string;
+          is_published?: boolean;
         };
         Update: {
           slug?: string;
@@ -281,6 +291,8 @@ export type Database = {
           content_markdown?: string;
           sort_order?: number;
           updated_at?: string;
+          category?: string;
+          is_published?: boolean;
         };
       };
       announcements: {
@@ -295,6 +307,8 @@ export type Database = {
           published_at: string;
           created_at: string;
           updated_at: string;
+          active_from: string;
+          updated_by: string | null;
         };
         Insert: {
           id?: string;
@@ -307,6 +321,8 @@ export type Database = {
           published_at?: string;
           created_at?: string;
           updated_at?: string;
+          active_from?: string;
+          updated_by?: string | null;
         };
         Update: {
           title?: string;
@@ -317,6 +333,8 @@ export type Database = {
           expires_at?: string | null;
           published_at?: string;
           updated_at?: string;
+          active_from?: string;
+          updated_by?: string | null;
         };
       };
       posts: {
@@ -615,11 +633,82 @@ export type Database = {
         };
         Update: Record<string, never>;
       };
+      external_qa_question_map: {
+        Row: {
+          id: string;
+          source: string;
+          source_event_uuid: string;
+          source_question_id: string;
+          qa_question_id: string;
+          source_payload: Json;
+          imported_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          source: string;
+          source_event_uuid: string;
+          source_question_id: string;
+          qa_question_id: string;
+          source_payload?: Json;
+          imported_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          source?: string;
+          source_event_uuid?: string;
+          source_question_id?: string;
+          qa_question_id?: string;
+          source_payload?: Json;
+          updated_at?: string;
+        };
+      };
+      external_qa_reply_map: {
+        Row: {
+          id: string;
+          source: string;
+          source_event_uuid: string;
+          source_reply_id: string;
+          source_question_id: string;
+          qa_question_id: string;
+          qa_reply_id: string | null;
+          source_payload: Json;
+          imported_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          source: string;
+          source_event_uuid: string;
+          source_reply_id: string;
+          source_question_id: string;
+          qa_question_id: string;
+          qa_reply_id?: string | null;
+          source_payload?: Json;
+          imported_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          source?: string;
+          source_event_uuid?: string;
+          source_reply_id?: string;
+          source_question_id?: string;
+          qa_question_id?: string;
+          qa_reply_id?: string | null;
+          source_payload?: Json;
+          updated_at?: string;
+        };
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
     Enums: {
       app_role: "user" | "admin";
+      flight_direction: "departure" | "return";
+      time_block: "morning" | "afternoon" | "evening";
+      announcement_severity: "info" | "warning" | "critical";
+      reaction_type: "like" | "love" | "haha";
+      image_source: "admin" | "fallback";
     };
     CompositeTypes: Record<string, never>;
   };
