@@ -8,11 +8,20 @@
   "submitQuestion": "Submit question",
   "publicQa": "Public Q&A",
   "askPlaceholder": "Ask a question...",
+  "replyPlaceholder": "Write a reply...",
   "postAnonymously": "Post anonymously",
   "sending": "Sending...",
   "send": "Send",
   "askedBy": "Asked by",
   "anonymous": "Anonymous",
   "user": "User",
-  "adminLabel": "Admin"
+  "adminLabel": "Admin",
+  "livePoll": "Live Poll",
+  "votes": "votes",
+  "pinned": "Pinned",
+  "showReplies": "Show replies",
+  "hideReplies": "Hide replies",
+  "replyingAs": "Replying as",
+  "cancel": "Cancel",
+  "loadMore": "Load more"
 }

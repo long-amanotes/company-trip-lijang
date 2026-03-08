@@ -8,11 +8,20 @@
   "submitQuestion": "Gửi câu hỏi",
   "publicQa": "Hỏi đáp công khai",
   "askPlaceholder": "Đặt câu hỏi...",
+  "replyPlaceholder": "Viết câu trả lời...",
   "postAnonymously": "Đăng ẩn danh",
   "sending": "Đang gửi...",
   "send": "Gửi",
   "askedBy": "Đăng bởi",
   "anonymous": "Ẩn danh",
   "user": "Thành viên",
-  "adminLabel": "Quản trị"
+  "adminLabel": "Quản trị",
+  "livePoll": "Khảo sát trực tiếp",
+  "votes": "lượt bình chọn",
+  "pinned": "Ghim",
+  "showReplies": "Xem trả lời",
+  "hideReplies": "Ẩn trả lời",
+  "replyingAs": "Đang trả lời với tư cách",
+  "cancel": "Hủy",
+  "loadMore": "Tải thêm"
 }
