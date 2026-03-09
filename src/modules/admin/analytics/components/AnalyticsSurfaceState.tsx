@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 type AnalyticsSurfaceStateProps = {
   message?: string | null;
-  state: "empty" | "loading" | "not-configured";
+  state: "empty" | "error" | "loading" | "not-configured";
 };
 
 export function AnalyticsSurfaceState({ message, state }: AnalyticsSurfaceStateProps) {
@@ -15,9 +15,18 @@ export function AnalyticsSurfaceState({ message, state }: AnalyticsSurfaceStateP
   const title =
     state === "loading"
       ? t("loading")
+      : state === "error"
+        ? t("error")
       : state === "not-configured"
         ? t("notConfigured")
         : t("empty");
+
+  const description =
+    state === "loading"
+      ? "Waiting for the PostHog proxy to return curated analytics."
+      : state === "error"
+        ? "Resolve the authentication or function error, then retry the analytics request."
+        : "Check environment variables and tracking rollout state for this report.";
 
   return (
     <Card>
@@ -28,12 +37,7 @@ export function AnalyticsSurfaceState({ message, state }: AnalyticsSurfaceStateP
         </CardTitle>
         {message && <CardDescription>{message}</CardDescription>}
       </CardHeader>
-      <CardContent className="text-sm text-slate-400">
-        {state === "loading"
-          ? "Waiting for the PostHog proxy to return curated analytics."
-          : "Check environment variables and tracking rollout state for this report."}
-      </CardContent>
+      <CardContent className="text-sm text-slate-400">{description}</CardContent>
     </Card>
   );
 }
-

@@ -12,6 +12,7 @@
   "last30Days": "Last 30 days",
   "comparePrevious": "Compare previous period",
   "loading": "Loading analytics...",
+  "error": "Analytics request failed.",
   "notConfigured": "PostHog is not configured for this environment.",
   "empty": "No analytics data available for the current filters."
 }

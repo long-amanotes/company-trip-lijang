@@ -12,6 +12,7 @@
   "last30Days": "30 ngày qua",
   "comparePrevious": "So sánh kỳ trước",
   "loading": "Đang tải analytics...",
+  "error": "Yêu cầu analytics bị lỗi.",
   "notConfigured": "PostHog chưa được cấu hình cho môi trường này.",
   "empty": "Chưa có dữ liệu analytics cho bộ lọc hiện tại."
 }

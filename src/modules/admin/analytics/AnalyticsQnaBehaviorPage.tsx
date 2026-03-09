@@ -12,6 +12,10 @@ export function AnalyticsQnaBehaviorPage() {
     return <AnalyticsSurfaceState state="loading" />;
   }
 
+  if (query.isError) {
+    return <AnalyticsSurfaceState state="error" message={query.error instanceof Error ? query.error.message : null} />;
+  }
+
   if (!query.data?.configured) {
     return <AnalyticsSurfaceState state="not-configured" message={query.data?.meta.message ?? null} />;
   }
@@ -69,4 +73,3 @@ export function AnalyticsQnaBehaviorPage() {
     </div>
   );
 }
-
