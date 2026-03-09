@@ -375,51 +375,82 @@ function configuredResponse(report: AnalyticsReportName, dateRange: AnalyticsDat
   };
 }
 
+class PostHogRequestError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "PostHogRequestError";
+    this.status = status;
+  }
+}
+
 function createSupabaseClients(req: Request) {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const authHeader = req.headers.get("Authorization");
 
-  if (!supabaseUrl || !anonKey || !serviceRoleKey || !authHeader) {
+  if (!supabaseUrl || !anonKey || !authHeader) {
     return null;
   }
 
-  return {
-    admin: createClient(supabaseUrl, serviceRoleKey),
-    auth: createClient(supabaseUrl, anonKey, {
-      global: {
-        headers: {
-          Authorization: authHeader,
-        },
+  const user = createClient(supabaseUrl, anonKey, {
+    global: {
+      headers: {
+        Authorization: authHeader,
       },
-    }),
+    },
+  });
+
+  return {
+    // These analytics reads are covered by admin RLS, so the caller-scoped client is a safe fallback.
+    db: serviceRoleKey ? createClient(supabaseUrl, serviceRoleKey) : user,
+    user,
   };
+}
+
+function getAccessTokenFromAuthHeader(authHeader: string | null) {
+  if (!authHeader?.startsWith("Bearer ")) {
+    return null;
+  }
+
+  return authHeader.slice("Bearer ".length).trim() || null;
 }
 
 async function requireAdmin(req: Request) {
   const clients = createSupabaseClients(req);
   if (!clients) {
-    return { error: jsonResponse({ error: "Missing Supabase function secrets or Authorization header." }, 401) };
+    return { error: jsonResponse({ error: "Missing Supabase auth configuration or Authorization header." }, 401) };
   }
 
-  const { data: userData, error: userError } = await clients.auth.auth.getUser();
+  const accessToken = getAccessTokenFromAuthHeader(req.headers.get("Authorization"));
+  if (!accessToken) {
+    return { error: jsonResponse({ error: "Unauthorized." }, 401) };
+  }
+
+  const { data: userData, error: userError } = await clients.user.auth.getUser(accessToken);
   if (userError || !userData.user) {
     return { error: jsonResponse({ error: "Unauthorized." }, 401) };
   }
 
-  const roleQuery = await clients.admin
+  const userId = userData.user.id;
+  const roleQuery = await clients.db
     .from("user_roles")
     .select("role")
-    .eq("user_id", userData.user.id)
+    .eq("user_id", userId)
     .maybeSingle();
+
+  if (roleQuery.error) {
+    return { error: jsonResponse({ error: `Failed to resolve admin role: ${roleQuery.error.message}` }, 500) };
+  }
 
   const role = normalizeString(roleQuery.data?.role);
   if (role !== "admin") {
     return { error: jsonResponse({ error: "Admin access required." }, 403) };
   }
 
-  return { admin: clients.admin, userId: userData.user.id };
+  return { db: clients.db, userId };
 }
 
 function getPostHogConfig() {
@@ -456,7 +487,7 @@ async function posthogFetch(config: NonNullable<ReturnType<typeof getPostHogConf
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`PostHog request failed (${response.status}): ${errorText}`);
+    throw new PostHogRequestError(response.status, `PostHog request failed (${response.status}): ${errorText}`);
   }
 
   return response.json();
@@ -1472,33 +1503,39 @@ serve(async (req) => {
     return jsonResponse({ error: "Method not allowed." }, 405);
   }
 
+  let requestBody: AnalyticsRequest | null = null;
+  let compare = false;
+
   try {
     const access = await requireAdmin(req);
     if (access.error) {
       return access.error;
     }
 
-    const body = (await req.json()) as AnalyticsRequest;
-    if (!body?.report || !body?.dateRange?.from || !body?.dateRange?.to) {
+    requestBody = (await req.json()) as AnalyticsRequest;
+    if (!requestBody?.report || !requestBody?.dateRange?.from || !requestBody?.dateRange?.to) {
       return jsonResponse({ error: "Invalid analytics request payload." }, 400);
     }
+
+    // Temporary circuit breaker: compare doubles the HogQL workload and is currently the main trigger for 503s.
+    compare = false;
 
     const config = getPostHogConfig();
     if (!config) {
       return jsonResponse(
         notConfiguredResponse(
-          body.report,
-          body.dateRange,
-          Boolean(body.compare),
+          requestBody.report,
+          requestBody.dateRange,
+          compare,
           "PostHog credentials are not configured for the analytics proxy.",
         ),
       );
     }
 
     const [currentRows, previousRows, metricConfigs] = await Promise.all([
-      loadEventRows(config, body.dateRange),
-      body.compare ? loadEventRows(config, getPreviousRange(body.dateRange)) : Promise.resolve([]),
-      loadMetricConfigs(access.admin),
+      loadEventRows(config, requestBody.dateRange),
+      compare ? loadEventRows(config, getPreviousRange(requestBody.dateRange)) : Promise.resolve([]),
+      loadMetricConfigs(access.db),
     ]);
 
     const health = buildTrackingHealthSummary(currentRows, previousRows);
@@ -1507,79 +1544,76 @@ serve(async (req) => {
       metricConfigs.feature_interest_weights ?? {},
     );
 
-    if (body.report === "overview") {
-      const [announcementTitleMap, sessions] = await Promise.all([
-        loadAnnouncementTitleMap(access.admin, currentRows),
-        buildSessions(config, currentRows),
-      ]);
+    if (requestBody.report === "overview") {
+      const announcementTitleMap = await loadAnnouncementTitleMap(access.db, currentRows);
       const topContent = buildContentRows(currentRows, announcementTitleMap, metricConfigs.top_content_weights ?? {});
       return jsonResponse(
-        configuredResponse(body.report, body.dateRange, Boolean(body.compare), {
+        configuredResponse(requestBody.report, requestBody.dateRange, compare, {
           alerts: health.alerts,
           kpis: buildOverviewKpis(currentRows, previousRows, moduleInterest),
           moduleInterest,
           topContent: topContent.slice(0, 6),
           topPaths: buildPaths(currentRows).slice(0, 6),
           trend: buildTrend(currentRows),
-        }, sessions.length === 0 ? "No sessions matched this date range." : null),
+        }),
       );
     }
 
-    if (body.report === "feature_interest") {
+    if (requestBody.report === "feature_interest") {
       return jsonResponse(
-        configuredResponse(body.report, body.dateRange, Boolean(body.compare), {
+        configuredResponse(requestBody.report, requestBody.dateRange, compare, {
           modules: moduleInterest,
         }),
       );
     }
 
-    if (body.report === "paths") {
+    if (requestBody.report === "paths") {
       return jsonResponse(
-        configuredResponse(body.report, body.dateRange, Boolean(body.compare), {
+        configuredResponse(requestBody.report, requestBody.dateRange, compare, {
           paths: buildPaths(currentRows),
         }),
       );
     }
 
-    if (body.report === "funnels") {
+    if (requestBody.report === "funnels") {
       return jsonResponse(
-        configuredResponse(body.report, body.dateRange, Boolean(body.compare), {
-          funnels: await buildFunnels(access.admin, currentRows),
+        configuredResponse(requestBody.report, requestBody.dateRange, compare, {
+          funnels: await buildFunnels(access.db, currentRows),
         }),
       );
     }
 
-    if (body.report === "content_interest") {
-      const announcementTitleMap = await loadAnnouncementTitleMap(access.admin, currentRows);
+    if (requestBody.report === "content_interest") {
+      const announcementTitleMap = await loadAnnouncementTitleMap(access.db, currentRows);
       return jsonResponse(
-        configuredResponse(body.report, body.dateRange, Boolean(body.compare), {
+        configuredResponse(requestBody.report, requestBody.dateRange, compare, {
           content: buildContentRows(currentRows, announcementTitleMap, metricConfigs.top_content_weights ?? {}),
         }),
       );
     }
 
-    if (body.report === "qna_behavior") {
+    if (requestBody.report === "qna_behavior") {
       return jsonResponse(
         configuredResponse(
-          body.report,
-          body.dateRange,
-          Boolean(body.compare),
-          await buildQnaReport(access.admin, currentRows, body.dateRange),
+          requestBody.report,
+          requestBody.dateRange,
+          compare,
+          await buildQnaReport(access.db, currentRows, requestBody.dateRange),
         ),
       );
     }
 
-    if (body.report === "sessions") {
+    if (requestBody.report === "sessions") {
       return jsonResponse(
-        configuredResponse(body.report, body.dateRange, Boolean(body.compare), {
+        configuredResponse(requestBody.report, requestBody.dateRange, compare, {
           sessions: await buildSessions(config, currentRows),
         }),
       );
     }
 
-    if (body.report === "tracking_health") {
+    if (requestBody.report === "tracking_health") {
       return jsonResponse(
-        configuredResponse(body.report, body.dateRange, Boolean(body.compare), {
+        configuredResponse(requestBody.report, requestBody.dateRange, compare, {
           summary: health.summary,
         }),
       );
@@ -1587,6 +1621,19 @@ serve(async (req) => {
 
     return jsonResponse({ error: "Unsupported report requested." }, 400);
   } catch (error) {
+    if (error instanceof PostHogRequestError && (error.status === 429 || error.status === 503)) {
+      if (requestBody?.report && requestBody?.dateRange?.from && requestBody?.dateRange?.to) {
+        return jsonResponse(
+          notConfiguredResponse(
+            requestBody.report,
+            requestBody.dateRange,
+            compare,
+            "PostHog is temporarily busy. Turn off compare or narrow the date range, then retry.",
+          ),
+        );
+      }
+    }
+
     console.error("[posthog-query]", error);
     return jsonResponse(
       {

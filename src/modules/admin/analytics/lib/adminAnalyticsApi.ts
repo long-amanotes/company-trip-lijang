@@ -6,21 +6,6 @@ import type {
   AnalyticsReportResponse,
 } from "@/modules/admin/analytics/lib/types";
 
-async function getAnalyticsAccessToken() {
-  const { data, error } = await supabaseClient.auth.getSession();
-
-  if (error) {
-    throw error;
-  }
-
-  const accessToken = data.session?.access_token;
-  if (!accessToken) {
-    throw new Error("Admin analytics requires an active Supabase session. Sign in again and retry.");
-  }
-
-  return accessToken;
-}
-
 async function normalizeFunctionsError(error: unknown) {
   if (!(error instanceof FunctionsHttpError)) {
     return error;
@@ -41,12 +26,8 @@ async function normalizeFunctionsError(error: unknown) {
 export async function fetchAnalyticsReport<T extends keyof AnalyticsReportPayloadMap>(
   request: AnalyticsReportRequest & { report: T },
 ) {
-  const accessToken = await getAnalyticsAccessToken();
   const { data, error } = await supabaseClient.functions.invoke("posthog-query", {
     body: request,
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
   });
 
   if (error) {

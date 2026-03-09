@@ -9,7 +9,7 @@ import { fetchAnalyticsReport } from "@/modules/admin/analytics/lib/adminAnalyti
 
 export function useAnalyticsReport<T extends AnalyticsReportName>(report: T) {
   const [rangeKey, setRangeKey] = useState<AnalyticsDateRangeKey>("7d");
-  const [compare, setCompare] = useState(true);
+  const [compare, setCompare] = useState(false);
   const [filters, setFilters] = useState<Record<string, string | number | boolean | null>>({});
 
   const dateRange = useMemo(() => createAnalyticsDateRange(rangeKey), [rangeKey]);
@@ -23,6 +23,9 @@ export function useAnalyticsReport<T extends AnalyticsReportName>(report: T) {
         filters,
         report,
       }),
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    retry: false,
   });
 
   return {
