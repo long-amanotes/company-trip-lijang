@@ -2,6 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useGetIdentity } from "@refinedev/core";
 
 import { trackQnaViewed, trackQuestionCreated } from "@/analytics/analytics-service";
+import {
+  buildQuestionInsertPayload,
+  resolveQuestionAuthorId,
+} from "@/modules/qna/lib/question-submission";
 import { supabaseClient } from "@/utility/supabase-client";
 import type { AppIdentity } from "@/types/app";
 
@@ -187,15 +191,10 @@ export function useQnaActions() {
     async (content: string, isAnonymous: boolean): Promise<string | null> => {
       setIsSubmittingQuestion(true);
       try {
+        const authorId = await resolveQuestionAuthorId(identity?.id);
         const { data, error } = await supabaseClient
           .from("qa_questions")
-          .insert({
-            content: content.trim(),
-            guest_name: isAnonymous ? "Anonymous" : null,
-            is_anonymous: isAnonymous,
-            is_pinned: false,
-            is_public: true,
-          })
+          .insert(buildQuestionInsertPayload({ authorId, content, isAnonymous }))
           .select("id")
           .single();
 
@@ -206,7 +205,7 @@ export function useQnaActions() {
         setIsSubmittingQuestion(false);
       }
     },
-    []
+    [identity?.id]
   );
 
   const submitReply = useCallback(
@@ -278,20 +277,20 @@ export function useQnaPoll() {
     async function fetchPoll() {
       setLoading(true);
       try {
-        const { data: polls, error } = await supabaseClient
+        const { data: pollData, error } = await supabaseClient
           .from("qa_polls")
           .select(`*, qa_poll_options(id, text, sort_order, qa_poll_votes(count))`)
           .order("created_at", { ascending: false })
           .limit(1)
-          .single();
+          .maybeSingle();
 
-        if (error || !polls) {
+        if (error || !pollData) {
           setPoll(null);
           return;
         }
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const options: QnaPollOption[] = ((polls as any).qa_poll_options ?? [])
+        const options: QnaPollOption[] = ((pollData as any).qa_poll_options ?? [])
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           .sort((a: any, b: any) => a.sort_order - b.sort_order)
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -305,8 +304,8 @@ export function useQnaPoll() {
         const totalVotes = options.reduce((s, o) => s + o.voteCount, 0);
 
         setPoll({
-          id: polls.id,
-          question: polls.question,
+          id: pollData.id,
+          question: pollData.question,
           totalVotes,
           options,
         });

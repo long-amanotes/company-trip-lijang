@@ -7,6 +7,10 @@ import { UserAvatar } from "@/components/common/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { getAnonymousAvatarUrl } from "@/lib/avatars";
+import {
+  buildQuestionInsertPayload,
+  resolveQuestionAuthorId,
+} from "@/modules/qna/lib/question-submission";
 import { supabaseClient } from "@/utility/supabase-client";
 import type { Database } from "@/types/database";
 
@@ -125,15 +129,10 @@ export function PublicQnAWidget() {
     setIsSubmitting(true);
 
     try {
+      const authorId = await resolveQuestionAuthorId();
       const { data, error } = await supabaseClient
         .from("qa_questions")
-        .insert({
-          content: question.trim(),
-          guest_name: isAnonymous ? "Anonymous" : null,
-          is_anonymous: isAnonymous,
-          is_pinned: false,
-          is_public: true,
-        })
+        .insert(buildQuestionInsertPayload({ authorId, content: question, isAnonymous }))
         .select("id")
         .single();
 
