@@ -94,6 +94,7 @@ h4 {
   border-radius: 1rem;
   min-height: 360px;
   width: 100%;
+  background: #eef2f7;
 }
 
 .glass-card {
@@ -108,6 +109,154 @@ h4 {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--glass-dark-border);
+}
+
+.journey-map-surface .leaflet-pane,
+.journey-map-surface .leaflet-control {
+  z-index: 10;
+}
+
+.journey-map-surface .leaflet-control-zoom {
+  border: 0;
+  box-shadow: 0 18px 35px rgba(15, 23, 42, 0.16);
+}
+
+.journey-map-surface .leaflet-control-zoom a {
+  height: 36px;
+  width: 36px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.88);
+  color: #0f172a;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.journey-map-surface .leaflet-control-zoom a:hover {
+  border-color: rgba(59, 130, 246, 0.4);
+  background: rgba(255, 255, 255, 0.96);
+  color: #1d4ed8;
+}
+
+.journey-map-surface .leaflet-control-zoom a:first-child {
+  border-radius: 14px 14px 0 0;
+}
+
+.journey-map-surface .leaflet-control-zoom a:last-child {
+  border-radius: 0 0 14px 14px;
+}
+
+.journey-map-surface .leaflet-control-attribution {
+  margin: 0 14px 14px 0;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #475569;
+  padding: 4px 10px;
+  font-size: 10px;
+  line-height: 1.4;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.journey-map-surface .leaflet-control-attribution a {
+  color: #334155;
+}
+
+.leaflet-tooltip.journey-map-tooltip {
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.12);
+  padding: 8px 10px;
+}
+
+.leaflet-tooltip.journey-map-tooltip.leaflet-tooltip-top::before {
+  border-top-color: rgba(255, 255, 255, 0.92);
+}
+
+.journey-map-icon {
+  background: transparent;
+  border: 0;
+}
+
+.journey-map-pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.journey-map-pin__core {
+  position: relative;
+  z-index: 2;
+  display: block;
+  height: 14px;
+  width: 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.98);
+  background: #2563eb;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.24);
+}
+
+.journey-map-pin::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.08);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.journey-map-pin--normal .journey-map-pin__core {
+  height: 12px;
+  width: 12px;
+  background: #0f172a;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+}
+
+.journey-map-pin--dimmed {
+  opacity: 0.35;
+}
+
+.journey-map-pin--dimmed .journey-map-pin__core {
+  background: #94a3b8;
+  box-shadow: none;
+}
+
+.journey-map-pin--route-endpoint .journey-map-pin__core {
+  height: 14px;
+  width: 14px;
+  background: #0f766e;
+  box-shadow: 0 12px 22px rgba(15, 118, 110, 0.18);
+}
+
+.journey-map-pin--route-endpoint::after,
+.journey-map-pin--selected::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.journey-map-pin--route-endpoint::after {
+  animation: journeyMapPulse 2.4s ease-in-out infinite;
+  background: rgba(15, 118, 110, 0.12);
+}
+
+.journey-map-pin--selected .journey-map-pin__core {
+  height: 16px;
+  width: 16px;
+  background: #1d4ed8;
+  box-shadow: 0 14px 28px rgba(29, 78, 216, 0.24);
+}
+
+.journey-map-pin--selected::after {
+  animation: journeyMapPulse 2.6s ease-in-out infinite;
 }
 
 /* Premium floating panels for landing (Q&A and Notices) */
@@ -203,6 +352,18 @@ h4 {
   }
   50% {
     transform: translateY(-4px);
+  }
+}
+
+@keyframes journeyMapPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.28);
+    opacity: 0;
   }
 }
 
