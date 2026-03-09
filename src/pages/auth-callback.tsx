@@ -1,8 +1,12 @@
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import type { LucideIcon } from "lucide-react";
+import { AlertTriangle, CheckCircle, ChevronDown, Home, MapPinned, Plane, Shield } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { writeSessionStartedAt } from "@/utility/auth-session-policy";
 import { supabaseClient } from "@/utility/supabase-client";
 
@@ -35,17 +39,175 @@ function formatDebugValue(value: unknown) {
   return String(value);
 }
 
+type CallbackStatus = "loading" | "error" | "success";
+
+type JourneyMilestone = {
+  icon: LucideIcon;
+  label: string;
+};
+
+function CallbackBackdrop() {
+  return (
+    <div aria-hidden className="absolute inset-0 overflow-hidden">
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: [
+            "radial-gradient(circle at 18% 18%, rgba(148, 163, 184, 0.12), transparent 18%)",
+            "radial-gradient(circle at 78% 14%, rgba(56, 189, 248, 0.16), transparent 22%)",
+            "linear-gradient(180deg, #02060a 0%, #07111a 42%, #0a0f14 100%)"
+          ].join(", ")
+        }}
+      />
+      <div className="absolute top-[14%] left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-sky-300/10 blur-[140px]" />
+      <div className="absolute top-[20%] right-[12%] h-40 w-40 rounded-full bg-sky-500/10 blur-[100px]" />
+      <div className="absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-[#05080c] via-[#071019]/95 to-transparent" />
+      <div
+        className="absolute inset-x-[-10%] bottom-0 h-[38%] opacity-80"
+        style={{
+          clipPath: "polygon(0 100%, 9% 66%, 22% 82%, 36% 44%, 48% 74%, 60% 38%, 73% 80%, 86% 55%, 100% 100%)",
+          background: "linear-gradient(180deg, rgba(18, 28, 40, 0.92) 0%, rgba(4, 7, 11, 1) 100%)"
+        }}
+      />
+      <div
+        className="absolute inset-x-[-16%] bottom-[-4%] h-[32%] opacity-95"
+        style={{
+          clipPath: "polygon(0 100%, 13% 72%, 28% 88%, 41% 55%, 56% 82%, 68% 60%, 82% 87%, 100% 70%, 100% 100%)",
+          background: "linear-gradient(180deg, rgba(8, 12, 18, 0.96) 0%, rgba(1, 3, 6, 1) 100%)"
+        }}
+      />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black via-black/80 to-transparent" />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: "radial-gradient(circle, transparent 18%, rgba(2, 6, 10, 0.88) 100%)"
+        }}
+      />
+    </div>
+  );
+}
+
+function JourneyProgress({
+  activeIndex,
+  milestones,
+  reducedMotion,
+  status
+}: {
+  activeIndex: number;
+  milestones: JourneyMilestone[];
+  reducedMotion: boolean;
+  status: CallbackStatus;
+}) {
+  const progressStops = [18, 58, 100];
+  const progressWidth =
+    status === "success" ? progressStops[progressStops.length - 1] : progressStops[Math.max(0, activeIndex)] ?? 18;
+
+  return (
+    <div className="w-full">
+      <div className="relative mx-auto h-14 w-full max-w-xl">
+        <div className="absolute inset-x-[10%] top-1/2 -translate-y-1/2">
+          <div className="relative h-px bg-white/10">
+            <motion.div
+              aria-hidden
+              className="absolute inset-y-0 left-0 rounded-full bg-sky-300 shadow-[0_0_16px_rgba(56,189,248,0.55)]"
+              animate={{ width: `${Math.max(progressWidth, 6)}%` }}
+              transition={{ duration: reducedMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}
+            />
+            {status === "loading" && !reducedMotion && (
+              <motion.div
+                aria-hidden
+                className="absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-sky-200 shadow-[0_0_22px_rgba(125,211,252,0.8)]"
+                animate={{ left: ["0%", "100%"], x: ["-50%", "-50%"] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              />
+            )}
+          </div>
+        </div>
+
+        <div className="absolute inset-0 grid grid-cols-3 gap-3">
+          {milestones.map(({ icon: Icon, label }, index) => {
+            const reached = status === "success" || index < activeIndex;
+            const active = status === "loading" ? index === activeIndex : status === "success" ? index === activeIndex : false;
+
+            return (
+              <div key={label} className="flex flex-col items-center justify-between">
+                <motion.div
+                  animate={
+                    active && !reducedMotion && status === "loading"
+                      ? { y: [0, -5, 0], scale: [1, 1.04, 1] }
+                      : { y: 0, scale: 1 }
+                  }
+                  transition={{ duration: 1.6, repeat: active && !reducedMotion ? Infinity : 0, ease: "easeInOut" }}
+                  className={cn(
+                    "flex h-12 w-12 items-center justify-center rounded-full border transition-colors",
+                    reached || active
+                      ? "border-sky-300/50 bg-sky-300/12 text-sky-100 shadow-[0_0_28px_rgba(56,189,248,0.18)]"
+                      : "border-white/10 bg-white/[0.03] text-slate-500"
+                  )}
+                >
+                  <Icon className="h-5 w-5" />
+                </motion.div>
+                <span
+                  className={cn(
+                    "font-ui text-[10px] uppercase tracking-[0.22em]",
+                    reached || active ? "text-slate-200" : "text-slate-500"
+                  )}
+                >
+                  {label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function AuthCallbackPage() {
+  const { t, i18n } = useTranslation(["auth", "common", "dashboard"]);
   const navigate = useNavigate();
-  const [status, setStatus] = useState<"loading" | "error" | "success">("loading");
+  const reduceMotion = useReducedMotion();
+  const [status, setStatus] = useState<CallbackStatus>("loading");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorPayload, setErrorPayload] = useState<CallbackErrorPayload | null>(null);
+  const [loadingStepIndex, setLoadingStepIndex] = useState(0);
 
   const searchParams = useMemo(() => new URLSearchParams(window.location.search), []);
   const code = useMemo(() => searchParams.get("code"), [searchParams]);
   const auth0Error = useMemo(() => searchParams.get("error"), [searchParams]);
   const auth0ErrorDescription = useMemo(() => searchParams.get("error_description"), [searchParams]);
   const callbackStateKey = useMemo(() => (code ? `auth0-callback:${code}` : null), [code]);
+  const loadingSteps = useMemo(
+    () => [
+      t("auth:callback.steps.signingIn"),
+      t("auth:callback.steps.securingSession"),
+      t("auth:callback.steps.openingDashboard")
+    ],
+    [i18n.resolvedLanguage, t]
+  );
+  const milestones = useMemo<JourneyMilestone[]>(
+    () => [
+      { icon: Plane, label: t("auth:callback.milestones.trip") },
+      { icon: Shield, label: t("auth:callback.milestones.security") },
+      { icon: Home, label: t("auth:callback.milestones.dashboard") }
+    ],
+    [i18n.resolvedLanguage, t]
+  );
+
+  useEffect(() => {
+    if (status !== "loading" || reduceMotion) {
+      return;
+    }
+
+    const intervalId = window.setInterval(() => {
+      setLoadingStepIndex((current) => (current + 1) % loadingSteps.length);
+    }, 1600);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [loadingSteps.length, reduceMotion, status]);
 
   useEffect(() => {
     const run = async () => {
@@ -149,41 +311,182 @@ export function AuthCallbackPage() {
     void run();
   }, [auth0Error, auth0ErrorDescription, callbackStateKey, code, navigate]);
 
+  const statusLabel =
+    status === "loading"
+      ? loadingSteps[reduceMotion ? 0 : loadingStepIndex]
+      : status === "success"
+        ? t("auth:callback.success.message")
+        : t("auth:callback.error.description");
+  const headline = status === "error" ? t("auth:callback.error.title") : t("auth:callback.title");
+  const statusIcon =
+    status === "error" ? (
+      <AlertTriangle className="h-8 w-8" />
+    ) : status === "success" ? (
+      <CheckCircle className="h-8 w-8" />
+    ) : (
+      <MapPinned className="h-8 w-8" />
+    );
+  const showDebugSection = Boolean(errorMessage || errorPayload?.stage || errorPayload?.hint || errorPayload?.details);
+
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
-      <Card className="w-full max-w-xl">
-        <CardHeader>
-          <CardTitle>Auth0 Callback</CardTitle>
-          <CardDescription>Đang exchange auth code để tạo Supabase session.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {status === "loading" && <p className="text-sm text-slate-600">Processing authentication...</p>}
-          {status === "success" && <p className="text-sm text-emerald-700">Authenticated. Redirecting to dashboard...</p>}
-          {status === "error" && (
-            <>
-              <p className="text-sm text-rose-700">{errorMessage}</p>
-              {errorPayload?.stage && (
-                <p className="text-xs text-slate-500">
-                  Failure stage: <span className="font-medium text-slate-700">{errorPayload.stage}</span>
-                </p>
+    <div className="signin-glass-theme relative min-h-screen overflow-hidden bg-[#02060a] text-slate-100">
+      <CallbackBackdrop />
+
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute top-[18%] left-[12%] h-28 w-28 rounded-full bg-white/5 blur-3xl" />
+        <div className="absolute right-[8%] bottom-[20%] h-36 w-36 rounded-full bg-sky-400/8 blur-[100px]" />
+      </div>
+
+      <main className="relative z-10 flex min-h-screen items-center justify-center p-4 sm:p-6">
+        <div className="w-full max-w-4xl">
+          <div className="mb-4 hidden items-center justify-between px-4 lg:flex">
+            <div className="flex items-center gap-3 text-[10px] font-ui uppercase tracking-[0.34em] text-slate-400/80">
+              <div className="h-px w-10 bg-white/12" />
+              <span>{t("dashboard:tripTitle")}</span>
+            </div>
+            <p className="font-ui text-[10px] uppercase tracking-[0.34em] text-slate-500">Amanotes</p>
+          </div>
+
+          <section className="glass-dark relative overflow-hidden rounded-[2rem] border border-white/10 px-6 py-8 shadow-[0_28px_80px_rgba(0,0,0,0.52)] sm:px-10 sm:py-12">
+            <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/45 to-transparent" />
+
+            <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+              <motion.div
+                animate={
+                  status === "loading" && !reduceMotion
+                    ? { y: [0, -8, 0], scale: [1, 1.03, 1] }
+                    : { y: 0, scale: 1 }
+                }
+                transition={{ duration: 2.8, repeat: status === "loading" && !reduceMotion ? Infinity : 0, ease: "easeInOut" }}
+                className={cn(
+                  "mb-6 flex h-20 w-20 items-center justify-center rounded-full border",
+                  status === "error"
+                    ? "border-rose-400/30 bg-rose-400/10 text-rose-100"
+                    : status === "success"
+                      ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
+                      : "border-sky-300/30 bg-sky-300/10 text-sky-100"
+                )}
+              >
+                {statusIcon}
+              </motion.div>
+
+              <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">{headline}</h1>
+
+              <div
+                aria-live="polite"
+                role={status === "error" ? "alert" : "status"}
+                className="mt-4 min-h-[3.5rem] max-w-xl"
+              >
+                {reduceMotion || status !== "loading" ? (
+                  <p
+                    className={cn(
+                      "font-ui text-base leading-relaxed sm:text-lg",
+                      status === "error"
+                        ? "text-rose-100/90"
+                        : status === "success"
+                          ? "text-emerald-100/90"
+                          : "text-slate-300"
+                    )}
+                  >
+                    {statusLabel}
+                  </p>
+                ) : (
+                  <AnimatePresence mode="wait">
+                    <motion.p
+                      key={statusLabel}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.3, ease: "easeOut" }}
+                      className="font-ui text-base leading-relaxed text-slate-300 sm:text-lg"
+                    >
+                      {statusLabel}
+                    </motion.p>
+                  </AnimatePresence>
+                )}
+              </div>
+
+              <div className="mt-8 w-full max-w-xl">
+                <JourneyProgress
+                  activeIndex={status === "success" ? milestones.length - 1 : loadingStepIndex}
+                  milestones={milestones}
+                  reducedMotion={!!reduceMotion}
+                  status={status}
+                />
+              </div>
+
+              {status !== "error" && (
+                <p className="mt-8 font-ui text-sm italic tracking-[0.03em] text-slate-500">{t("auth:callback.wait")}</p>
               )}
-              {errorPayload?.details && Object.keys(errorPayload.details).length > 0 && (
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Debug details</p>
-                  <ul className="mt-2 space-y-1 text-xs text-slate-600">
-                    {Object.entries(errorPayload.details).map(([key, value]) => (
-                      <li key={key}>
-                        <span className="font-medium text-slate-700">{key}:</span> {formatDebugValue(value)}
-                      </li>
-                    ))}
-                  </ul>
+
+              {status === "error" && (
+                <div className="mt-8 flex w-full max-w-xl flex-col items-stretch gap-4">
+                  <Button
+                    className="mx-auto w-full max-w-xs"
+                    onClick={() => navigate("/", { replace: true })}
+                    size="lg"
+                    variant="outline"
+                  >
+                    {t("common:actions.backToHome")}
+                  </Button>
+
+                  {showDebugSection && (
+                    <details className="group rounded-2xl border border-white/10 bg-black/25 text-left">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-ui text-sm text-slate-300">
+                        <span>{t("auth:callback.technicalDetails")}</span>
+                        <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" />
+                      </summary>
+                      <div className="space-y-4 border-t border-white/8 px-4 py-4 font-ui text-sm text-slate-300">
+                        {errorMessage && (
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                              {t("auth:callback.technicalMessage")}
+                            </p>
+                            <p className="mt-2 leading-relaxed text-slate-300">{errorMessage}</p>
+                          </div>
+                        )}
+
+                        {errorPayload?.stage && (
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                              {t("auth:callback.failureStage")}
+                            </p>
+                            <p className="mt-2 text-slate-300">{errorPayload.stage}</p>
+                          </div>
+                        )}
+
+                        {errorPayload?.hint && (
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                              {t("auth:callback.hint")}
+                            </p>
+                            <p className="mt-2 leading-relaxed text-slate-300">{errorPayload.hint}</p>
+                          </div>
+                        )}
+
+                        {errorPayload?.details && Object.keys(errorPayload.details).length > 0 && (
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                              {t("auth:callback.debugDetails")}
+                            </p>
+                            <ul className="mt-2 space-y-2 text-sm text-slate-400">
+                              {Object.entries(errorPayload.details).map(([key, value]) => (
+                                <li key={key}>
+                                  <span className="font-medium text-slate-200">{key}:</span> {formatDebugValue(value)}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </details>
+                  )}
                 </div>
               )}
-              <Button onClick={() => navigate("/", { replace: true })}>Back to landing page</Button>
-            </>
-          )}
-        </CardContent>
-      </Card>
+            </div>
+          </section>
+        </div>
+      </main>
     </div>
   );
 }
