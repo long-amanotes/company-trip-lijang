@@ -353,20 +353,38 @@ serve(async (req) => {
       }
     }
 
-    // Only insert role for new users; never overwrite existing role (preserves admin).
-    const { data: existingRole } = await admin
+    const emailLower = email.trim().toLowerCase();
+    const { data: existingRole, error: existingRoleError } = await admin
       .from("user_roles")
       .select("role")
       .eq("user_id", userId)
       .maybeSingle();
+
+    if (existingRoleError) {
+      return errorResponse(500, "role-sync", existingRoleError.message, {
+        hint: "Verify the user_roles table exists and the service role can query records.",
+        cause: existingRoleError
+      });
+    }
+
+    const { data: pendingRow, error: pendingAdminError } = await admin
+      .from("pending_admin_emails")
+      .select("email")
+      .eq("email", emailLower)
+      .maybeSingle();
+
+    if (pendingAdminError) {
+      return errorResponse(500, "role-sync", pendingAdminError.message, {
+        hint: "Verify the pending_admin_emails table exists and the service role can query records.",
+        cause: pendingAdminError
+      });
+    }
+
+    const isPendingAdmin = Boolean(pendingRow);
+
+    // handle_new_user inserts a default "user" role on auth.users creation.
+    // Promote pending admins here as well so first login does not get stuck as "user".
     if (!existingRole) {
-      const emailLower = (email ?? "").trim().toLowerCase();
-      const { data: pendingRow } = await admin
-        .from("pending_admin_emails")
-        .select("email")
-        .eq("email", emailLower)
-        .maybeSingle();
-      const isPendingAdmin = Boolean(pendingRow);
       const role = isPendingAdmin ? "admin" : "user";
       const { error: roleError } = await admin.from("user_roles").insert({
         user_id: userId,
@@ -378,9 +396,22 @@ serve(async (req) => {
           cause: roleError
         });
       }
-      if (isPendingAdmin && pendingRow?.email) {
-        await admin.from("pending_admin_emails").delete().eq("email", pendingRow.email);
+    } else if (isPendingAdmin && existingRole.role !== "admin") {
+      const { error: roleError } = await admin
+        .from("user_roles")
+        .update({ role: "admin" })
+        .eq("user_id", userId);
+
+      if (roleError) {
+        return errorResponse(500, "role-sync", roleError.message, {
+          hint: "Verify the user_roles table exists, migrations are applied, and the service role can update records.",
+          cause: roleError
+        });
       }
+    }
+
+    if (isPendingAdmin && pendingRow?.email) {
+      await admin.from("pending_admin_emails").delete().eq("email", pendingRow.email);
     }
 
     return jsonResponse(
