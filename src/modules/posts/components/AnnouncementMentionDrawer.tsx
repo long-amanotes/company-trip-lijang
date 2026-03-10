@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { getProfilePath } from "@/lib/profile-paths";
 import type { AnnouncementMentionDirectoryEntry, AnnouncementTeamRow } from "@/modules/posts/types/post.types";
 
+const ORG_CHART_URL = "https://app.glean.com/directory/orgchart?qe=https%3A%2F%2Famanotes-be.glean.com%2F";
+
 interface AnnouncementMentionDrawerProps {
   activeEntry: AnnouncementMentionDirectoryEntry | null;
   fallbackTeam: AnnouncementTeamRow | null;
@@ -39,7 +41,7 @@ function TeamSection({ team }: { team: AnnouncementTeamRow }) {
 
       {team.orgChartUrl && (
         <Button asChild variant="outline" size="sm" className="rounded-full">
-          <a href={team.orgChartUrl} target="_blank" rel="noreferrer">
+          <a href={ORG_CHART_URL} target="_blank" rel="noreferrer">
             Open org chart
             <ArrowUpRight className="ml-2 h-4 w-4" />
           </a>
@@ -91,20 +93,20 @@ export function AnnouncementMentionDrawer({
   return (
     <AnimatePresence>
       {open && (
-        <>
+        <div className="fixed inset-0 z-40 flex items-center justify-center">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-slate-950/60"
+            className="absolute inset-0 bg-slate-950/60"
             onClick={onClose}
           />
-          <motion.aside
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: "spring", damping: 26, stiffness: 260 }}
-            className="fixed right-0 top-0 z-50 h-full w-[420px] border-l border-white/10 bg-slate-950 shadow-2xl"
+            className="relative z-50 w-full max-w-md rounded-[1.75rem] border border-white/10 bg-slate-950 shadow-2xl"
           >
             <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
               <div>
@@ -116,7 +118,7 @@ export function AnnouncementMentionDrawer({
               </Button>
             </div>
 
-            <div className="custom-scrollbar h-[calc(100%-3.5rem)] space-y-6 overflow-y-auto p-4">
+            <div className="custom-scrollbar max-h-[70vh] space-y-6 overflow-y-auto p-4">
               {activeEntry?.entityType === "person" && (
                 <div className="rounded-[1.5rem] border border-primary/20 bg-primary/[0.08] p-4">
                   <div className="flex items-center gap-3">
@@ -137,7 +139,7 @@ export function AnnouncementMentionDrawer({
                   {activeEntry.summary && <p className="mt-3 text-sm leading-6 text-slate-300">{activeEntry.summary}</p>}
                   {activeEntry.orgChartUrl && (
                     <Button asChild variant="outline" size="sm" className="mt-3 rounded-full">
-                      <a href={activeEntry.orgChartUrl} target="_blank" rel="noreferrer">
+                      <a href={ORG_CHART_URL} target="_blank" rel="noreferrer">
                         Open org chart
                         <ArrowUpRight className="ml-2 h-4 w-4" />
                       </a>
@@ -154,8 +156,8 @@ export function AnnouncementMentionDrawer({
                 </div>
               )}
             </div>
-          </motion.aside>
-        </>
+          </motion.div>
+        </div>
       )}
     </AnimatePresence>
   );
