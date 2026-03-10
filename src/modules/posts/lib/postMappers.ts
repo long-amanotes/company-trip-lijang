@@ -4,18 +4,18 @@ import type { FeedPost, FeedPostAuthor, PostFormValues } from "@/modules/posts/t
 type CountRelation = Array<{ count: number | null }>;
 type RawPostRecord = {
   id: string;
-  announcement_severity: FeedPost["announcementSeverity"];
+  announcement_severity?: FeedPost["announcementSeverity"];
   author_id: string;
   post_type: FeedPost["postType"];
   title: string | null;
   content: string;
-  content_format: FeedPost["contentFormat"];
+  content_format?: FeedPost["contentFormat"];
   visibility: FeedPost["visibility"];
   is_pinned: boolean;
   pin_priority: number;
-  mentions: string[];
+  mentions?: string[];
   status: FeedPost["status"];
-  public_preview_enabled: boolean;
+  public_preview_enabled?: boolean;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -56,13 +56,13 @@ export function mapPostRecord(record: RawPostRecord): FeedPost {
     postType: record.post_type,
     title: record.title,
     content: record.content,
-    contentFormat: record.content_format,
+    contentFormat: record.content_format ?? (record.post_type === "announcement" ? "mrkdwn" : "plain_text"),
     mentions: record.mentions ?? [],
-    announcementSeverity: record.announcement_severity,
+    announcementSeverity: record.announcement_severity ?? "info",
     visibility: record.visibility,
     isPinned: record.is_pinned,
     pinPriority: record.pin_priority,
-    publicPreviewEnabled: record.public_preview_enabled,
+    publicPreviewEnabled: record.public_preview_enabled ?? false,
     status: record.status,
     publishedAt: record.published_at,
     createdAt: record.created_at,

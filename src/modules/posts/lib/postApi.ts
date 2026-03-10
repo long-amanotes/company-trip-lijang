@@ -5,7 +5,7 @@ import type { FeedPost, PostCommentItem, PostFormValues } from "@/modules/posts/
 import { mapPostRecord, sortFeedPosts, sortPinnedAnnouncements } from "@/modules/posts/lib/postMappers";
 import type { AppRole } from "@/types/app";
 
-const POST_SELECT = `
+const MODERN_POST_SELECT = `
   id,
   author_id,
   post_type,
@@ -42,10 +42,53 @@ const POST_SELECT = `
   post_reactions(count)
 `;
 
+const LEGACY_POST_SELECT = `
+  id,
+  author_id,
+  post_type,
+  title,
+  content,
+  visibility,
+  is_pinned,
+  pin_priority,
+  mentions,
+  status,
+  published_at,
+  created_at,
+  updated_at,
+  legacy_announcement_id,
+  profiles!posts_author_id_fkey (
+    id,
+    display_name,
+    avatar_url,
+    email
+  ),
+  post_media (
+    id,
+    post_id,
+    media_type,
+    media_url,
+    thumbnail_url,
+    sort_order,
+    created_at
+  ),
+  post_comments(count),
+  post_reactions(count)
+`;
+
 type ViewerContext = {
   role: AppRole;
   userId: string | null;
 };
+
+type SchemaCompatibilityError = {
+  code?: string | null;
+  message?: string | null;
+};
+
+type PostSchemaMode = "legacy" | "modern";
+
+let cachedPostSchemaMode: PostSchemaMode | null = null;
 
 async function getRequiredUserId() {
   const { data: userData, error: userError } = await supabaseClient.auth.getUser();
@@ -54,6 +97,95 @@ async function getRequiredUserId() {
   }
 
   return userData.user.id;
+}
+
+function isLegacyPostsSchemaError(error: SchemaCompatibilityError | null | undefined) {
+  const message = error?.message?.toLowerCase() ?? "";
+  return (
+    error?.code === "42703" &&
+    (message.includes("posts.content_format") ||
+      message.includes("posts.announcement_severity") ||
+      message.includes("posts.public_preview_enabled"))
+  );
+}
+
+function stripUnsupportedPostFields<T extends Record<string, unknown>>(payload: T) {
+  const legacyPayload = { ...payload } as Record<string, unknown>;
+  delete legacyPayload.content_format;
+  delete legacyPayload.announcement_severity;
+  delete legacyPayload.public_preview_enabled;
+  return legacyPayload;
+}
+
+function getPostSelect(mode: PostSchemaMode) {
+  return mode === "modern" ? MODERN_POST_SELECT : LEGACY_POST_SELECT;
+}
+
+async function runPostQuery(
+  executor: (selectClause: string) => Promise<{
+    data: unknown;
+    error: SchemaCompatibilityError | null;
+  }>
+) {
+  const modes: PostSchemaMode[] =
+    cachedPostSchemaMode === "legacy" ? ["legacy"] : cachedPostSchemaMode === "modern" ? ["modern"] : ["modern", "legacy"];
+
+  let lastError: SchemaCompatibilityError | null = null;
+
+  for (const mode of modes) {
+    const result = await executor(getPostSelect(mode));
+
+    if (!result.error) {
+      cachedPostSchemaMode = mode;
+      return result.data;
+    }
+
+    if (mode === "modern" && isLegacyPostsSchemaError(result.error)) {
+      cachedPostSchemaMode = "legacy";
+      lastError = result.error;
+      continue;
+    }
+
+    throw result.error;
+  }
+
+  throw lastError ?? new Error("Unable to load posts.");
+}
+
+async function runPostMutation(
+  modernPayload: Record<string, unknown>,
+  executor: (
+    payload: Record<string, unknown>,
+    selectClause: string
+  ) => Promise<{
+    data: unknown;
+    error: SchemaCompatibilityError | null;
+  }>
+) {
+  const modes: PostSchemaMode[] =
+    cachedPostSchemaMode === "legacy" ? ["legacy"] : cachedPostSchemaMode === "modern" ? ["modern"] : ["modern", "legacy"];
+
+  let lastError: SchemaCompatibilityError | null = null;
+
+  for (const mode of modes) {
+    const payload = mode === "modern" ? modernPayload : stripUnsupportedPostFields(modernPayload);
+    const result = await executor(payload, getPostSelect(mode));
+
+    if (!result.error) {
+      cachedPostSchemaMode = mode;
+      return result.data;
+    }
+
+    if (mode === "modern" && isLegacyPostsSchemaError(result.error)) {
+      cachedPostSchemaMode = "legacy";
+      lastError = result.error;
+      continue;
+    }
+
+    throw result.error;
+  }
+
+  throw lastError ?? new Error("Unable to save post.");
 }
 
 function toStoragePath(mediaUrl: string) {
@@ -135,14 +267,7 @@ export async function fetchPostById(postId: string) {
   // Supabase client typing in this repo predates the hand-maintained schema extensions for `posts`.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const postsTable = supabaseClient.from("posts") as any;
-  const { data, error } = await postsTable
-    .select(POST_SELECT)
-    .eq("id", postId)
-    .single();
-
-  if (error) {
-    throw error;
-  }
+  const data = (await runPostQuery(async (selectClause) => postsTable.select(selectClause).eq("id", postId).single())) as RawPostRecord | null;
 
   const [post] = await mapPostsWithViewerState(data ? [data] : [], userId);
   if (!post) {
@@ -184,95 +309,87 @@ export function sanitizePostInput(values: PostFormValues) {
 
 export async function fetchPostsFeed() {
   const viewer = await getViewerContext();
-  let query = supabaseClient
-    .from("posts")
-    .select(POST_SELECT)
-    .eq("status", "published")
-    .order("published_at", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false });
+  const data = (await runPostQuery(async (selectClause) => {
+    let query = supabaseClient
+      .from("posts")
+      .select(selectClause)
+      .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
 
-  if (viewer.role !== "admin") {
-    query = query.eq("visibility", "authenticated");
-  }
+    if (viewer.role !== "admin") {
+      query = query.eq("visibility", "authenticated");
+    }
 
-  const { data, error } = await query;
-
-  if (error) {
-    throw error;
-  }
+    return await query;
+  })) as RawPostRecord[] | null;
 
   return sortFeedPosts(await mapPostsWithViewerState(data, viewer.userId));
 }
 
 export async function fetchPinnedAnnouncements() {
   const viewer = await getViewerContext();
-  let query = supabaseClient
-    .from("posts")
-    .select(POST_SELECT)
-    .eq("post_type", "announcement")
-    .eq("status", "published")
-    .eq("is_pinned", true)
-    .order("pin_priority", { ascending: false })
-    .order("published_at", { ascending: false, nullsFirst: false })
-    .limit(3);
+  const data = (await runPostQuery(async (selectClause) => {
+    let query = supabaseClient
+      .from("posts")
+      .select(selectClause)
+      .eq("post_type", "announcement")
+      .eq("status", "published")
+      .eq("is_pinned", true)
+      .order("pin_priority", { ascending: false })
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .limit(3);
 
-  if (viewer.role !== "admin") {
-    query = query.eq("visibility", "authenticated");
-  }
+    if (viewer.role !== "admin") {
+      query = query.eq("visibility", "authenticated");
+    }
 
-  const { data, error } = await query;
-
-  if (error) {
-    throw error;
-  }
+    return await query;
+  })) as RawPostRecord[] | null;
 
   return sortPinnedAnnouncements(await mapPostsWithViewerState(data, viewer.userId));
 }
 
 export async function fetchAnnouncementArchive() {
   const viewer = await getViewerContext();
-  let query = supabaseClient
-    .from("posts")
-    .select(POST_SELECT)
-    .eq("post_type", "announcement")
-    .eq("status", "published")
-    .order("is_pinned", { ascending: false })
-    .order("pin_priority", { ascending: false })
-    .order("published_at", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false });
+  const data = (await runPostQuery(async (selectClause) => {
+    let query = supabaseClient
+      .from("posts")
+      .select(selectClause)
+      .eq("post_type", "announcement")
+      .eq("status", "published")
+      .order("is_pinned", { ascending: false })
+      .order("pin_priority", { ascending: false })
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
 
-  if (viewer.role !== "admin") {
-    query = query.eq("visibility", "authenticated");
-  }
+    if (viewer.role !== "admin") {
+      query = query.eq("visibility", "authenticated");
+    }
 
-  const { data, error } = await query;
-
-  if (error) {
-    throw error;
-  }
+    return await query;
+  })) as RawPostRecord[] | null;
 
   return mapPostsWithViewerState(data, viewer.userId);
 }
 
 export async function fetchPostsByAuthor(authorId: string) {
   const viewer = await getViewerContext();
-  let query = supabaseClient
-    .from("posts")
-    .select(POST_SELECT)
-    .eq("author_id", authorId)
-    .eq("status", "published")
-    .order("published_at", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false });
+  const data = (await runPostQuery(async (selectClause) => {
+    let query = supabaseClient
+      .from("posts")
+      .select(selectClause)
+      .eq("author_id", authorId)
+      .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
 
-  if (viewer.role !== "admin") {
-    query = query.eq("visibility", "authenticated");
-  }
+    if (viewer.role !== "admin") {
+      query = query.eq("visibility", "authenticated");
+    }
 
-  const { data, error } = await query;
-
-  if (error) {
-    throw error;
-  }
+    return await query;
+  })) as RawPostRecord[] | null;
 
   return mapPostsWithViewerState(data, viewer.userId);
 }
@@ -419,14 +536,12 @@ export async function togglePostLike({ postId, shouldLike }: { postId: string; s
 
 export async function fetchAdminPosts() {
   const viewer = await getViewerContext();
-  const { data, error } = await supabaseClient
-    .from("posts")
-    .select(POST_SELECT)
-    .order("updated_at", { ascending: false });
-
-  if (error) {
-    throw error;
-  }
+  const data = (await runPostQuery(async (selectClause) =>
+    await supabaseClient
+      .from("posts")
+      .select(selectClause)
+      .order("updated_at", { ascending: false })
+  )) as RawPostRecord[] | null;
 
   return mapPostsWithViewerState(data, viewer.userId);
 }
@@ -461,7 +576,7 @@ async function resolveAuthorIdForSave(values: PostFormValues) {
 }
 
 export async function savePost(values: PostFormValues) {
-  const payload = sanitizePostInput(values);
+  const modernPayload = sanitizePostInput(values);
   const authorId = await resolveAuthorIdForSave(values);
   // Supabase client typing in this repo predates the hand-maintained schema extensions for `posts`.
   // Casting is kept local to the mutation layer so the rest of the app stays typed.
@@ -469,33 +584,24 @@ export async function savePost(values: PostFormValues) {
   const postsTable = supabaseClient.from("posts") as any;
 
   if (values.id) {
-    const { data, error } = await postsTable
-      .update({
-        ...payload,
+    const data = (await runPostMutation(
+      {
+        ...modernPayload,
         author_id: authorId
-      })
-      .eq("id", values.id)
-      .select(POST_SELECT)
-      .single();
-
-    if (error) {
-      throw error;
-    }
+      },
+      async (payload, selectClause) => await postsTable.update(payload).eq("id", values.id).select(selectClause).single()
+    )) as RawPostRecord;
 
     return mapPostRecord(data);
   }
 
-  const { data, error } = await postsTable
-    .insert({
+  const data = (await runPostMutation(
+    {
       author_id: authorId,
-      ...payload
-    })
-    .select(POST_SELECT)
-    .single();
-
-  if (error) {
-    throw error;
-  }
+      ...modernPayload
+    },
+    async (payload, selectClause) => await postsTable.insert(payload).select(selectClause).single()
+  )) as RawPostRecord;
 
   return mapPostRecord(data);
 }
@@ -519,8 +625,8 @@ export async function createFeedPost({
   const postsTable = supabaseClient.from("posts") as any;
   const postType = files.length > 0 ? "photo" : "normal";
   const publishedAt = new Date().toISOString();
-  const { data, error } = await postsTable
-    .insert({
+  const data = (await runPostMutation(
+    {
       author_id: userId,
       content: normalizedContent,
       content_format: "plain_text",
@@ -534,13 +640,9 @@ export async function createFeedPost({
       status: "published",
       title: null,
       visibility: "authenticated"
-    })
-    .select(POST_SELECT)
-    .single();
-
-  if (error) {
-    throw error;
-  }
+    },
+    async (payload, selectClause) => await postsTable.insert(payload).select(selectClause).single()
+  )) as RawPostRecord;
 
   if (files.length > 0) {
     await uploadPostMedia(data.id, files);
@@ -636,7 +738,7 @@ export async function fetchAnnouncementTeams() {
     .order("name", { ascending: true });
 
   if (error) {
-    throw error;
+    return [];
   }
 
   return data ?? [];
