@@ -89,7 +89,7 @@ alter table public.announcements
 
 create unique index if not exists announcements_source_post_id_key
 on public.announcements (source_post_id)
-where source_post_id is not null;
+;
 
 drop policy if exists announcements_public_read on public.announcements;
 drop policy if exists announcements_projected_read on public.announcements;
