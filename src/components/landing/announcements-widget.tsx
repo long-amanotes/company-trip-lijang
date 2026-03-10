@@ -54,6 +54,7 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
       const { data, error } = await supabaseClient
         .from("announcements")
         .select("*")
+        .not("source_post_id", "is", null)
         .eq("is_public", true)
         .eq("is_pinned", true)
         .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
@@ -119,8 +120,8 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
                     {t(`severity.${config.labelKey}`)}
                   </Badge>
                 </div>
-                <p className="text-xs text-slate-400 mt-1 line-clamp-2">
-                  {announcement.content}
+                <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-slate-500">
+                  {new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(announcement.published_at))}
                 </p>
               </div>
             </div>

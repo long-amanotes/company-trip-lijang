@@ -22,6 +22,7 @@ import { getPostPath } from "@/lib/post-paths";
 import { getProfilePath } from "@/lib/profile-paths";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { AnnouncementContentBlock } from "@/modules/posts/components/AnnouncementContentBlock";
 import { PostLightbox } from "@/modules/posts/components/PostLightbox";
 import { usePostComments, usePostFeedMutations } from "@/modules/posts/hooks/usePosts";
 import type { FeedPost, PostCommentItem } from "@/modules/posts/types/post.types";
@@ -568,19 +569,14 @@ export function PostCard({
     }
   };
   const contentBlock = (
-    <div
-      className={cn(
-        "space-y-3",
-        post.postType === "announcement" && "rounded-[1.5rem] border border-primary/20 bg-primary/[0.08] px-4 py-4"
-      )}
-    >
-      {post.title && (
-        <h3 className={cn("whitespace-pre-wrap text-base font-semibold text-white", post.postType === "announcement" && "text-lg")}>
-          {post.title}
-        </h3>
-      )}
-      <p className="whitespace-pre-wrap text-[15px] leading-7 text-slate-200">{post.content}</p>
-    </div>
+    post.postType === "announcement" ? (
+      <AnnouncementContentBlock post={post} dense={!detailMode} />
+    ) : (
+      <div className="space-y-3">
+        {post.title && <h3 className="whitespace-pre-wrap text-base font-semibold text-white">{post.title}</h3>}
+        <p className="whitespace-pre-wrap text-[15px] leading-7 text-slate-200">{post.content}</p>
+      </div>
+    )
   );
 
   return (
@@ -615,8 +611,8 @@ export function PostCard({
               </div>
             </div>
 
-            {detailMode ? (
-              contentBlock
+            {detailMode ? contentBlock : post.postType === "announcement" ? (
+              <div>{contentBlock}</div>
             ) : (
               <Link to={postPath} className="block transition-opacity hover:opacity-95" onClick={handleAnnouncementOpen}>
                 {contentBlock}

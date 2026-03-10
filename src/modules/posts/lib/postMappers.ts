@@ -1,16 +1,21 @@
+import { extractAnnouncementMentions } from "@/modules/posts/lib/announcement-utils";
 import type { FeedPost, FeedPostAuthor, PostFormValues } from "@/modules/posts/types/post.types";
 
 type CountRelation = Array<{ count: number | null }>;
 type RawPostRecord = {
   id: string;
+  announcement_severity: FeedPost["announcementSeverity"];
   author_id: string;
   post_type: FeedPost["postType"];
   title: string | null;
   content: string;
+  content_format: FeedPost["contentFormat"];
   visibility: FeedPost["visibility"];
   is_pinned: boolean;
   pin_priority: number;
+  mentions: string[];
   status: FeedPost["status"];
+  public_preview_enabled: boolean;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -19,17 +24,21 @@ type RawPostRecord = {
     id?: string;
     display_name?: string | null;
     avatar_url?: string | null;
+    email?: string | null;
   } | null;
   post_media?: FeedPost["media"];
   post_comments?: CountRelation;
   post_reactions?: CountRelation;
 };
 
-function resolveAuthor(profile: { id?: string; display_name?: string | null; avatar_url?: string | null } | null | undefined): FeedPostAuthor {
+function resolveAuthor(
+  profile: { id?: string; display_name?: string | null; avatar_url?: string | null; email?: string | null } | null | undefined
+): FeedPostAuthor {
   return {
     id: profile?.id ?? "",
     name: profile?.display_name || "Amanotes Team",
-    avatarUrl: profile?.avatar_url ?? null
+    avatarUrl: profile?.avatar_url ?? null,
+    email: profile?.email ?? null
   };
 }
 
@@ -47,9 +56,13 @@ export function mapPostRecord(record: RawPostRecord): FeedPost {
     postType: record.post_type,
     title: record.title,
     content: record.content,
+    contentFormat: record.content_format,
+    mentions: record.mentions ?? [],
+    announcementSeverity: record.announcement_severity,
     visibility: record.visibility,
     isPinned: record.is_pinned,
     pinPriority: record.pin_priority,
+    publicPreviewEnabled: record.public_preview_enabled,
     status: record.status,
     publishedAt: record.published_at,
     createdAt: record.created_at,
@@ -85,6 +98,9 @@ export function sortPinnedAnnouncements(posts: FeedPost[]) {
 
 export function buildPreviewPost(values: PostFormValues, media: FeedPost["media"]): FeedPost {
   const publishedAt = values.publishedAt || new Date().toISOString();
+  const title = values.title.trim() || null;
+  const content = values.content.trim();
+  const mentions = extractAnnouncementMentions(`${title ?? ""}\n${content}`);
 
   return {
     id: values.id ?? "preview-post",
@@ -92,14 +108,19 @@ export function buildPreviewPost(values: PostFormValues, media: FeedPost["media"
     author: {
       id: "preview-author",
       name: "Preview",
-      avatarUrl: null
+      avatarUrl: null,
+      email: values.authorEmail.trim() || null
     },
     postType: values.postType,
-    title: values.title.trim() || null,
-    content: values.content.trim(),
+    title,
+    content,
+    contentFormat: values.contentFormat,
+    mentions,
+    announcementSeverity: values.announcementSeverity,
     visibility: values.visibility,
     isPinned: values.postType === "announcement" ? values.isPinned : false,
     pinPriority: values.postType === "announcement" ? values.pinPriority : 0,
+    publicPreviewEnabled: values.postType === "announcement" ? values.publicPreviewEnabled : false,
     status: values.status,
     publishedAt,
     createdAt: publishedAt,

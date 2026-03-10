@@ -9,11 +9,15 @@ export type PostType = PostRow["post_type"];
 export type PostStatus = PostRow["status"];
 export type PostVisibility = PostRow["visibility"];
 export type ReactionType = PostReactionRow["reaction_type"];
+export type AnnouncementSeverity = PostRow["announcement_severity"];
+export type AnnouncementContentFormat = PostRow["content_format"];
+export type AnnouncementTeamRow = Database["public"]["Tables"]["teams"]["Row"];
 
 export interface FeedPostAuthor {
   id: string;
   name: string;
   avatarUrl: string | null;
+  email: string | null;
 }
 
 export interface FeedPost {
@@ -23,9 +27,13 @@ export interface FeedPost {
   postType: PostType;
   title: string | null;
   content: string;
+  contentFormat: AnnouncementContentFormat;
+  mentions: string[];
+  announcementSeverity: AnnouncementSeverity;
   visibility: PostVisibility;
   isPinned: boolean;
   pinPriority: number;
+  publicPreviewEnabled: boolean;
   status: PostStatus;
   publishedAt: string | null;
   createdAt: string;
@@ -42,9 +50,14 @@ export interface PostFormValues {
   postType: PostType;
   title: string;
   content: string;
+  contentFormat: AnnouncementContentFormat;
+  announcementSeverity: AnnouncementSeverity;
   visibility: PostVisibility;
   isPinned: boolean;
   pinPriority: number;
+  publicPreviewEnabled: boolean;
+  authorEmail: string;
+  preserveOriginalAuthor: boolean;
   status: PostStatus;
   publishedAt: string;
 }

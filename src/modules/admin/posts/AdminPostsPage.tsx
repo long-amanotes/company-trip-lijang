@@ -18,9 +18,14 @@ const EMPTY_FORM: PostFormValues = {
   postType: "normal",
   title: "",
   content: "",
+  contentFormat: "plain_text",
+  announcementSeverity: "info",
   visibility: "authenticated",
   isPinned: false,
   pinPriority: 0,
+  publicPreviewEnabled: false,
+  authorEmail: "",
+  preserveOriginalAuthor: false,
   status: "published",
   publishedAt: ""
 };
@@ -39,9 +44,14 @@ function toFormValues(post: FeedPost): PostFormValues {
     postType: post.postType,
     title: post.title ?? "",
     content: post.content,
+    contentFormat: post.contentFormat,
+    announcementSeverity: post.announcementSeverity,
     visibility: post.visibility,
     isPinned: post.isPinned,
     pinPriority: post.pinPriority,
+    publicPreviewEnabled: post.publicPreviewEnabled,
+    authorEmail: post.author.email ?? "",
+    preserveOriginalAuthor: Boolean(post.author.email),
     status: post.status,
     publishedAt: toDateTimeLocal(post.publishedAt)
   };

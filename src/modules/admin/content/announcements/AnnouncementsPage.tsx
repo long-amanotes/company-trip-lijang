@@ -1,125 +1,300 @@
-import { Bell, Plus } from "lucide-react";
-import { useMemo, useState, useEffect } from "react";
+import { Bell, Plus, Upload } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
-import { AnnouncementFormDrawer } from "@/modules/admin/content/announcements/AnnouncementFormDrawer";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AnnouncementEditorForm } from "@/modules/admin/content/announcements/AnnouncementEditorForm";
+import { AnnouncementImportDrawer } from "@/modules/admin/content/announcements/AnnouncementImportDrawer";
 import { AnnouncementsTable } from "@/modules/admin/content/announcements/AnnouncementsTable";
-import { useAnnouncements } from "@/modules/admin/content/announcements/hooks/useAnnouncements";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { AdminFilterBar } from "@/modules/admin/shared/AdminFilterBar";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
 import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
-import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
-import type { Database } from "@/types/database";
+import { ADMIN_PAGE_SIZE, AdminPagination } from "@/modules/admin/shared/AdminPagination";
+import { AdminPostMediaManager } from "@/modules/admin/posts/AdminPostMediaManager";
+import { PostCard } from "@/modules/posts/components/PostCard";
+import { useAdminPostMutations, useAdminPosts } from "@/modules/posts/hooks/usePosts";
+import { buildPreviewPost } from "@/modules/posts/lib/postMappers";
+import type { FeedPost, PostFormValues } from "@/modules/posts/types/post.types";
 
-type AnnouncementRow = Database["public"]["Tables"]["announcements"]["Row"];
+const EMPTY_ANNOUNCEMENT_FORM: PostFormValues = {
+  postType: "announcement",
+  title: "",
+  content: "",
+  contentFormat: "mrkdwn",
+  announcementSeverity: "info",
+  visibility: "authenticated",
+  isPinned: true,
+  pinPriority: 100,
+  publicPreviewEnabled: true,
+  authorEmail: "",
+  preserveOriginalAuthor: true,
+  status: "published",
+  publishedAt: ""
+};
 
 const SEVERITY_OPTIONS = [
-  { label: "All severities", value: "" },
   { label: "Info", value: "info" },
   { label: "Warning", value: "warning" },
-  { label: "Critical", value: "critical" },
+  { label: "Critical", value: "critical" }
 ];
 
+function toDateTimeLocal(value: string | null) {
+  if (!value) {
+    return "";
+  }
+
+  return value.slice(0, 16);
+}
+
+function toFormValues(post: FeedPost): PostFormValues {
+  return {
+    id: post.id,
+    postType: "announcement",
+    title: post.title ?? "",
+    content: post.content,
+    contentFormat: post.contentFormat,
+    announcementSeverity: post.announcementSeverity,
+    visibility: post.visibility,
+    isPinned: post.isPinned,
+    pinPriority: post.pinPriority,
+    publicPreviewEnabled: post.publicPreviewEnabled,
+    authorEmail: post.author.email ?? "",
+    preserveOriginalAuthor: Boolean(post.author.email),
+    status: post.status,
+    publishedAt: toDateTimeLocal(post.publishedAt)
+  };
+}
+
 export function AnnouncementsPage() {
-  const { announcements, isLoading, createAnnouncement, updateAnnouncement, deleteAnnouncement, togglePin } = useAnnouncements();
+  const adminPostsQuery = useAdminPosts();
+  const {
+    deletePostMutation,
+    removeMediaMutation,
+    reorderMediaMutation,
+    savePostMutation,
+    uploadMediaMutation
+  } = useAdminPostMutations();
+
   const [search, setSearch] = useState("");
   const [severityFilter, setSeverityFilter] = useState("");
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editingAnnouncement, setEditingAnnouncement] = useState<AnnouncementRow | null>(null);
   const [page, setPage] = useState(1);
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+  const [formValues, setFormValues] = useState<PostFormValues>(EMPTY_ANNOUNCEMENT_FORM);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [importDrawerOpen, setImportDrawerOpen] = useState(false);
+
+  const posts = useMemo(
+    () => (adminPostsQuery.data ?? []).filter((post) => post.postType === "announcement"),
+    [adminPostsQuery.data]
+  );
 
   const filteredAnnouncements = useMemo(() => {
-    let result = announcements;
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      result = result.filter(
-        (a) => a.title.toLowerCase().includes(q) || a.content.toLowerCase().includes(q),
-      );
-    }
-    if (severityFilter) {
-      result = result.filter((a) => a.severity === severityFilter);
-    }
-    return result;
-  }, [announcements, search, severityFilter]);
+    return posts.filter((post) => {
+      const q = search.trim().toLowerCase();
+      const matchesSearch =
+        q.length === 0 ||
+        (post.title ?? "").toLowerCase().includes(q) ||
+        post.content.toLowerCase().includes(q) ||
+        (post.author.email ?? "").toLowerCase().includes(q);
+      const matchesSeverity = severityFilter.length === 0 || post.announcementSeverity === severityFilter;
+      return matchesSearch && matchesSeverity;
+    });
+  }, [posts, search, severityFilter]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [search, severityFilter]);
+  const selectedPost = useMemo(
+    () => posts.find((post) => post.id === selectedPostId) ?? null,
+    [posts, selectedPostId]
+  );
 
   const paginatedAnnouncements = useMemo(() => {
     const start = (page - 1) * ADMIN_PAGE_SIZE;
     return filteredAnnouncements.slice(start, start + ADMIN_PAGE_SIZE);
   }, [filteredAnnouncements, page]);
 
-  if (isLoading) {
+  const previewPost = buildPreviewPost(formValues, selectedPost?.media ?? []);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, severityFilter]);
+
+  useEffect(() => {
+    if (selectedPost) {
+      setFormValues(toFormValues(selectedPost));
+      setErrorMessage(null);
+      return;
+    }
+
+    setFormValues((current) => (current.id ? EMPTY_ANNOUNCEMENT_FORM : current));
+  }, [selectedPost]);
+
+  const handleSave = async () => {
+    setErrorMessage(null);
+
+    try {
+      const savedPost = await savePostMutation.mutateAsync({
+        ...formValues,
+        postType: "announcement",
+        contentFormat: "mrkdwn"
+      });
+      setSelectedPostId(savedPost.id);
+      setFormValues(toFormValues(savedPost));
+      toast.success(formValues.id ? "Announcement updated." : "Announcement created.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to save announcement.";
+      setErrorMessage(message);
+      toast.error(message);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!formValues.id) {
+      return;
+    }
+
+    try {
+      await deletePostMutation.mutateAsync(formValues.id);
+      setSelectedPostId(null);
+      setFormValues(EMPTY_ANNOUNCEMENT_FORM);
+      toast.success("Announcement deleted.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to delete announcement.";
+      setErrorMessage(message);
+      toast.error(message);
+    }
+  };
+
+  if (adminPostsQuery.isLoading) {
     return <AdminLoadingState variant="table" />;
   }
 
   return (
-    <div>
+    <div className="space-y-6">
       <AdminPageHeader
         title="Announcements"
-        description="Client-facing updates shown on the dashboard and announcements page. Set severity, pin, and visibility."
+        description="Manage authored announcement posts, preserve original Slack-style formatting, and control the public title-only projection."
         actions={
-          <button
-            type="button"
-            onClick={() => {
-              setEditingAnnouncement(null);
-              setDrawerOpen(true);
-            }}
-            className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-slate-200"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Create announcement
-          </button>
+          <>
+            <Button variant="outline" onClick={() => setImportDrawerOpen(true)}>
+              <Upload className="mr-2 h-4 w-4" />
+              Import from Slack
+            </Button>
+            <Button
+              onClick={() => {
+                setSelectedPostId(null);
+                setFormValues(EMPTY_ANNOUNCEMENT_FORM);
+                setErrorMessage(null);
+              }}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              New announcement
+            </Button>
+          </>
         }
       />
 
       <AdminFilterBar
         searchValue={search}
         onSearch={setSearch}
-        searchPlaceholder="Search title or content..."
+        searchPlaceholder="Search title, body, or author email..."
         filters={[{ key: "severity", label: "Severity", options: SEVERITY_OPTIONS }]}
         activeFilters={severityFilter ? { severity: severityFilter } : {}}
-        onFilterChange={(key, value) => (key === "severity" ? setSeverityFilter(value) : undefined)}
+        onFilterChange={(key, value) => {
+          if (key === "severity") {
+            setSeverityFilter(value);
+          }
+        }}
       />
 
-      {filteredAnnouncements.length === 0 ? (
-        <AdminEmptyState
-          icon={Bell}
-          title="No announcements"
-          description="Create announcements to show on the dashboard. You can set severity, pin important ones, and control visibility and date range."
-          action={{ label: "Create announcement", onClick: () => setDrawerOpen(true) }}
-        />
-      ) : (
-        <>
-          <AnnouncementsTable
-            announcements={paginatedAnnouncements}
-            onEdit={(a) => {
-              setEditingAnnouncement(a);
-              setDrawerOpen(true);
-            }}
-            onTogglePin={togglePin}
-            onDelete={deleteAnnouncement}
-          />
-          <AdminPagination
-            totalCount={filteredAnnouncements.length}
-            page={page}
-            pageSize={ADMIN_PAGE_SIZE}
-            onPageChange={setPage}
-          />
-        </>
-      )}
+      <div className="grid items-start gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="space-y-4">
+          {filteredAnnouncements.length === 0 ? (
+            <AdminEmptyState
+              icon={Bell}
+              title="No announcements yet"
+              description="Create or import a Slack announcement to populate the authenticated feed and the public title-only landing widget."
+              action={{ label: "Import from Slack", onClick: () => setImportDrawerOpen(true) }}
+            />
+          ) : (
+            <>
+              <AnnouncementsTable
+                announcements={paginatedAnnouncements}
+                selectedAnnouncementId={selectedPostId}
+                onSelect={(postId) => setSelectedPostId(postId)}
+              />
+              <AdminPagination totalCount={filteredAnnouncements.length} page={page} pageSize={ADMIN_PAGE_SIZE} onPageChange={setPage} />
+            </>
+          )}
+        </div>
 
-      <AnnouncementFormDrawer
-        open={drawerOpen}
-        onClose={() => {
-          setDrawerOpen(false);
-          setEditingAnnouncement(null);
+        <div className="space-y-6">
+          <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_380px]">
+            <AnnouncementEditorForm
+              value={formValues}
+              onChange={setFormValues}
+              onSubmit={handleSave}
+              onDelete={handleDelete}
+              canDelete={Boolean(formValues.id)}
+              isSaving={savePostMutation.isPending}
+              isDeleting={deletePostMutation.isPending}
+              errorMessage={errorMessage}
+            />
+
+            <Card className="glass-card border-0">
+              <CardHeader>
+                <CardTitle>Live preview</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <PostCard post={previewPost} interactive={false} />
+              </CardContent>
+            </Card>
+          </div>
+
+          <AdminPostMediaManager
+            postId={selectedPost?.id}
+            media={selectedPost?.media ?? []}
+            onUpload={async (files) => {
+              if (!selectedPost?.id) {
+                return;
+              }
+
+              try {
+                await uploadMediaMutation.mutateAsync({ postId: selectedPost.id, files });
+                toast.success("Media uploaded.");
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : "Unable to upload media.");
+              }
+            }}
+            onRemove={async (mediaId, mediaUrl) => {
+              try {
+                await removeMediaMutation.mutateAsync({ mediaId, mediaUrl });
+                toast.success("Media removed.");
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : "Unable to remove media.");
+              }
+            }}
+            onSortChange={async (mediaId, sortOrder) => {
+              try {
+                await reorderMediaMutation.mutateAsync({ mediaId, sortOrder });
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : "Unable to reorder media.");
+              }
+            }}
+            isUploading={uploadMediaMutation.isPending}
+            isMutating={removeMediaMutation.isPending || reorderMediaMutation.isPending}
+          />
+        </div>
+      </div>
+
+      <AnnouncementImportDrawer
+        open={importDrawerOpen}
+        onClose={() => setImportDrawerOpen(false)}
+        onImport={(values) => {
+          setSelectedPostId(null);
+          setFormValues(values);
+          setErrorMessage(null);
         }}
-        announcement={editingAnnouncement}
-        onCreate={createAnnouncement}
-        onUpdate={updateAnnouncement}
       />
     </div>
   );

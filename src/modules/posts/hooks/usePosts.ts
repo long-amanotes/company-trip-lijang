@@ -7,6 +7,7 @@ import {
   deletePost,
   fetchAdminPosts,
   fetchPinnedAnnouncements,
+  fetchAnnouncementTeams,
   fetchPostById,
   fetchPostComments,
   fetchPostReactions,
@@ -26,7 +27,8 @@ export const postKeys = {
   detail: (postId: string) => ["posts", postId] as const,
   comments: (postId: string) => ["posts", postId, "comments"] as const,
   reactions: (postId: string) => ["posts", postId, "reactions"] as const,
-  admin: ["posts", "admin"] as const
+  admin: ["posts", "admin"] as const,
+  teams: ["posts", "announcement-teams"] as const
 };
 
 export function usePostsFeed() {
@@ -81,6 +83,13 @@ export function useAdminPosts() {
   });
 }
 
+export function useAnnouncementTeams() {
+  return useQuery({
+    queryKey: postKeys.teams,
+    queryFn: fetchAnnouncementTeams
+  });
+}
+
 function useInvalidatePostQueries() {
   const queryClient = useQueryClient();
 
@@ -89,7 +98,8 @@ function useInvalidatePostQueries() {
       queryClient.invalidateQueries({ queryKey: postKeys.feed }),
       queryClient.invalidateQueries({ queryKey: postKeys.pinned }),
       queryClient.invalidateQueries({ queryKey: postKeys.archive }),
-      queryClient.invalidateQueries({ queryKey: postKeys.admin })
+      queryClient.invalidateQueries({ queryKey: postKeys.admin }),
+      queryClient.invalidateQueries({ queryKey: postKeys.teams })
     ]);
   };
 }

@@ -8,13 +8,17 @@ function createPost(overrides: Partial<FeedPost>): FeedPost {
   return {
     id: overrides.id ?? "post-id",
     authorId: overrides.authorId ?? "author-id",
-    author: overrides.author ?? { id: "author-id", name: "Author", avatarUrl: null },
+    author: overrides.author ?? { id: "author-id", name: "Author", avatarUrl: null, email: "author@amanotes.com" },
     postType: overrides.postType ?? "announcement",
     title: overrides.title ?? "Title",
     content: overrides.content ?? "Content",
+    contentFormat: overrides.contentFormat ?? "mrkdwn",
+    mentions: overrides.mentions ?? [],
+    announcementSeverity: overrides.announcementSeverity ?? "info",
     visibility: overrides.visibility ?? "authenticated",
     isPinned: overrides.isPinned ?? true,
     pinPriority: overrides.pinPriority ?? 0,
+    publicPreviewEnabled: overrides.publicPreviewEnabled ?? true,
     status: overrides.status ?? "published",
     publishedAt: overrides.publishedAt ?? "2026-03-08T09:00:00.000Z",
     createdAt: overrides.createdAt ?? "2026-03-08T09:00:00.000Z",
@@ -44,14 +48,39 @@ describe("post domain helpers", () => {
       postType: "photo",
       title: "",
       content: "Photo update",
+      contentFormat: "plain_text",
+      announcementSeverity: "info",
       visibility: "authenticated",
       isPinned: true,
       pinPriority: 200,
+      publicPreviewEnabled: true,
+      authorEmail: "",
+      preserveOriginalAuthor: false,
       status: "published",
       publishedAt: ""
     });
 
     expect(payload.is_pinned).toBe(false);
     expect(payload.pin_priority).toBe(0);
+  });
+
+  it("stores normalized mentions on announcement payloads", () => {
+    const payload = sanitizePostInput({
+      postType: "announcement",
+      title: "[Trip Update]",
+      content: "Hi @channel and @pc_comm",
+      contentFormat: "mrkdwn",
+      announcementSeverity: "info",
+      visibility: "authenticated",
+      isPinned: true,
+      pinPriority: 50,
+      publicPreviewEnabled: true,
+      authorEmail: "ha.nguyen@amanotes.com",
+      preserveOriginalAuthor: true,
+      status: "published",
+      publishedAt: ""
+    });
+
+    expect(payload.mentions).toEqual(["channel:all", "team:pc_comm"]);
   });
 });

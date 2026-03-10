@@ -69,6 +69,28 @@ export function AdminPostForm({
           <Input value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} placeholder={t("optionalTitle")} />
         </label>
 
+        {value.postType === "announcement" && (
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="grid gap-2 text-sm">
+              <span className="font-medium text-slate-700">Author email</span>
+              <Input
+                value={value.authorEmail}
+                onChange={(event) => onChange({ ...value, authorEmail: event.target.value })}
+                placeholder="ha.nguyen@amanotes.com"
+              />
+            </label>
+
+            <label className="flex items-center gap-2 text-sm pt-7">
+              <input
+                type="checkbox"
+                checked={value.preserveOriginalAuthor}
+                onChange={(event) => onChange({ ...value, preserveOriginalAuthor: event.target.checked })}
+              />
+              <span className="font-medium text-slate-700">Preserve original author</span>
+            </label>
+          </div>
+        )}
+
         <label className="grid gap-2 text-sm">
           <span className="font-medium text-slate-700">{t("content")}</span>
           <Textarea
@@ -102,6 +124,35 @@ export function AdminPostForm({
           </label>
         </div>
 
+        {value.postType === "announcement" && (
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="grid gap-2 text-sm">
+              <span className="font-medium text-slate-700">Content format</span>
+              <select
+                className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+                value={value.contentFormat}
+                onChange={(event) => onChange({ ...value, contentFormat: event.target.value as PostFormValues["contentFormat"] })}
+              >
+                <option value="plain_text">Plain text</option>
+                <option value="mrkdwn">Slack mrkdwn</option>
+              </select>
+            </label>
+
+            <label className="grid gap-2 text-sm">
+              <span className="font-medium text-slate-700">Announcement severity</span>
+              <select
+                className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+                value={value.announcementSeverity}
+                onChange={(event) => onChange({ ...value, announcementSeverity: event.target.value as PostFormValues["announcementSeverity"] })}
+              >
+                <option value="info">Info</option>
+                <option value="warning">Warning</option>
+                <option value="critical">Critical</option>
+              </select>
+            </label>
+          </div>
+        )}
+
         <div className="grid gap-4 md:grid-cols-[auto_1fr] md:items-end">
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -124,6 +175,17 @@ export function AdminPostForm({
             />
           </label>
         </div>
+
+        {value.postType === "announcement" && (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={value.publicPreviewEnabled}
+              onChange={(event) => onChange({ ...value, publicPreviewEnabled: event.target.checked })}
+            />
+            <span className="font-medium text-slate-700">Show title on public landing</span>
+          </label>
+        )}
 
         {errorMessage && <p className="text-sm text-rose-700">{errorMessage}</p>}
 

@@ -45,6 +45,7 @@ export type Database = {
           is_public: boolean
           published_at: string
           severity: Database["public"]["Enums"]["announcement_severity"]
+          source_post_id: string | null
           title: string
           updated_at: string
           updated_by: string | null
@@ -59,6 +60,7 @@ export type Database = {
           is_public?: boolean
           published_at?: string
           severity?: Database["public"]["Enums"]["announcement_severity"]
+          source_post_id?: string | null
           title: string
           updated_at?: string
           updated_by?: string | null
@@ -73,11 +75,19 @@ export type Database = {
           is_public?: boolean
           published_at?: string
           severity?: Database["public"]["Enums"]["announcement_severity"]
+          source_post_id?: string | null
           title?: string
           updated_at?: string
           updated_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "announcements_source_post_id_fkey"
+            columns: ["source_post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "announcements_updated_by_fkey"
             columns: ["updated_by"]
@@ -810,9 +820,11 @@ export type Database = {
       }
       posts: {
         Row: {
+          announcement_severity: Database["public"]["Enums"]["announcement_severity"]
           author_id: string
           checkin_location: string | null
           content: string
+          content_format: Database["public"]["Enums"]["content_format"]
           created_at: string
           id: string
           is_pinned: boolean
@@ -821,6 +833,7 @@ export type Database = {
           mentions: string[]
           pin_priority: number
           post_type: string
+          public_preview_enabled: boolean
           published_at: string | null
           status: string
           title: string | null
@@ -828,9 +841,11 @@ export type Database = {
           visibility: string
         }
         Insert: {
+          announcement_severity?: Database["public"]["Enums"]["announcement_severity"]
           author_id: string
           checkin_location?: string | null
           content: string
+          content_format?: Database["public"]["Enums"]["content_format"]
           created_at?: string
           id?: string
           is_pinned?: boolean
@@ -839,6 +854,7 @@ export type Database = {
           mentions?: string[]
           pin_priority?: number
           post_type?: string
+          public_preview_enabled?: boolean
           published_at?: string | null
           status?: string
           title?: string | null
@@ -846,9 +862,11 @@ export type Database = {
           visibility?: string
         }
         Update: {
+          announcement_severity?: Database["public"]["Enums"]["announcement_severity"]
           author_id?: string
           checkin_location?: string | null
           content?: string
+          content_format?: Database["public"]["Enums"]["content_format"]
           created_at?: string
           id?: string
           is_pinned?: boolean
@@ -857,6 +875,7 @@ export type Database = {
           mentions?: string[]
           pin_priority?: number
           post_type?: string
+          public_preview_enabled?: boolean
           published_at?: string | null
           status?: string
           title?: string | null
@@ -879,6 +898,72 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      team_memberships: {
+        Row: {
+          created_at: string
+          id: string
+          profile_id: string
+          team_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          profile_id: string
+          team_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          profile_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_memberships_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_memberships_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          created_at: string
+          handle: string
+          id: string
+          kind: string
+          name: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          handle: string
+          id?: string
+          kind?: string
+          name: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          handle?: string
+          id?: string
+          kind?: string
+          name?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       pending_admin_emails: {
         Row: {
@@ -1470,6 +1555,7 @@ export type Database = {
     Enums: {
       announcement_severity: "info" | "warning" | "critical"
       app_role: "user" | "admin"
+      content_format: "plain_text" | "mrkdwn"
       flight_direction: "departure" | "return"
       image_source: "admin" | "fallback"
       journey_item_type: "flight" | "transfer" | "activity" | "stay" | "note"
@@ -1610,6 +1696,7 @@ export const Constants = {
     Enums: {
       announcement_severity: ["info", "warning", "critical"],
       app_role: ["user", "admin"],
+      content_format: ["plain_text", "mrkdwn"],
       flight_direction: ["departure", "return"],
       image_source: ["admin", "fallback"],
       journey_item_type: ["flight", "transfer", "activity", "stay", "note"],
@@ -1621,4 +1708,3 @@ export const Constants = {
     },
   },
 } as const
-

@@ -1,4 +1,5 @@
 import i18n from "@/i18n";
+import { extractAnnouncementMentions } from "@/modules/posts/lib/announcement-utils";
 import { supabaseClient } from "@/utility/supabase-client";
 import type { FeedPost, PostCommentItem, PostFormValues } from "@/modules/posts/types/post.types";
 import { mapPostRecord, sortFeedPosts, sortPinnedAnnouncements } from "@/modules/posts/lib/postMappers";
@@ -10,9 +11,13 @@ const POST_SELECT = `
   post_type,
   title,
   content,
+  content_format,
+  announcement_severity,
   visibility,
   is_pinned,
   pin_priority,
+  mentions,
+  public_preview_enabled,
   status,
   published_at,
   created_at,
@@ -21,7 +26,8 @@ const POST_SELECT = `
   profiles!posts_author_id_fkey (
     id,
     display_name,
-    avatar_url
+    avatar_url,
+    email
   ),
   post_media (
     id,
@@ -40,6 +46,15 @@ type ViewerContext = {
   role: AppRole;
   userId: string | null;
 };
+
+async function getRequiredUserId() {
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !userData.user) {
+    throw userError ?? new Error("No authenticated user found.");
+  }
+
+  return userData.user.id;
+}
 
 function toStoragePath(mediaUrl: string) {
   const marker = "/post-media/";
@@ -148,14 +163,20 @@ export function sanitizePostInput(values: PostFormValues) {
   const pinPriority = postType === "announcement" && isPinned ? values.pinPriority : 0;
   const publishedAt =
     values.status === "published" ? values.publishedAt || new Date().toISOString() : values.publishedAt || null;
+  const title = values.title.trim() || null;
+  const mentions = extractAnnouncementMentions(`${title ?? ""}\n${content}`);
 
   return {
     post_type: postType,
-    title: values.title.trim() || null,
+    title,
     content,
+    content_format: postType === "announcement" ? values.contentFormat : "plain_text",
+    announcement_severity: postType === "announcement" ? values.announcementSeverity : "info",
     visibility: values.visibility,
     is_pinned: isPinned,
     pin_priority: pinPriority,
+    mentions,
+    public_preview_enabled: postType === "announcement" ? values.publicPreviewEnabled : false,
     status: values.status,
     published_at: publishedAt
   };
@@ -307,7 +328,8 @@ export async function fetchPostComments(postId: string) {
       author: {
         id: row.profiles?.id ?? row.author_id,
         name: row.profiles?.display_name || "Traveler",
-        avatarUrl: row.profiles?.avatar_url ?? null
+        avatarUrl: row.profiles?.avatar_url ?? null,
+        email: null
       }
     })
   );
@@ -409,8 +431,38 @@ export async function fetchAdminPosts() {
   return mapPostsWithViewerState(data, viewer.userId);
 }
 
+async function resolveAuthorIdForSave(values: PostFormValues) {
+  const fallbackAuthorId = await getRequiredUserId();
+  const authorEmail = values.authorEmail.trim().toLowerCase();
+
+  if (!authorEmail) {
+    return fallbackAuthorId;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("id")
+    .ilike("email", authorEmail)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  if (data?.id) {
+    return data.id;
+  }
+
+  if (values.preserveOriginalAuthor) {
+    throw new Error(`Could not resolve author "${authorEmail}". Turn off preserve original author to use your admin profile instead.`);
+  }
+
+  return fallbackAuthorId;
+}
+
 export async function savePost(values: PostFormValues) {
   const payload = sanitizePostInput(values);
+  const authorId = await resolveAuthorIdForSave(values);
   // Supabase client typing in this repo predates the hand-maintained schema extensions for `posts`.
   // Casting is kept local to the mutation layer so the rest of the app stays typed.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -418,7 +470,10 @@ export async function savePost(values: PostFormValues) {
 
   if (values.id) {
     const { data, error } = await postsTable
-      .update(payload)
+      .update({
+        ...payload,
+        author_id: authorId
+      })
       .eq("id", values.id)
       .select(POST_SELECT)
       .single();
@@ -430,14 +485,9 @@ export async function savePost(values: PostFormValues) {
     return mapPostRecord(data);
   }
 
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-  if (userError || !userData.user) {
-    throw userError ?? new Error("No authenticated user found.");
-  }
-
   const { data, error } = await postsTable
     .insert({
-      author_id: userData.user.id,
+      author_id: authorId,
       ...payload
     })
     .select(POST_SELECT)
@@ -463,10 +513,7 @@ export async function createFeedPost({
     throw new Error("Post content cannot be empty.");
   }
 
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-  if (userError || !userData.user) {
-    throw userError ?? new Error("No authenticated user found.");
-  }
+  const userId = await getRequiredUserId();
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const postsTable = supabaseClient.from("posts") as any;
@@ -474,11 +521,15 @@ export async function createFeedPost({
   const publishedAt = new Date().toISOString();
   const { data, error } = await postsTable
     .insert({
-      author_id: userData.user.id,
+      author_id: userId,
       content: normalizedContent,
+      content_format: "plain_text",
+      announcement_severity: "info",
       is_pinned: false,
+      mentions: extractAnnouncementMentions(normalizedContent),
       pin_priority: 0,
       post_type: postType,
+      public_preview_enabled: false,
       published_at: publishedAt,
       status: "published",
       title: null,
@@ -509,12 +560,7 @@ export async function deletePost(postId: string) {
 export async function uploadPostMedia(postId: string, files: File[]) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const postMediaTable = supabaseClient.from("post_media") as any;
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-  if (userError || !userData.user) {
-    throw userError ?? new Error("No authenticated user found.");
-  }
-
-  const userId = userData.user.id;
+  const userId = await getRequiredUserId();
   const { data: existingMedia, error: mediaError } = await postMediaTable
     .select("sort_order")
     .eq("post_id", postId)
@@ -580,4 +626,18 @@ export async function updatePostMediaSortOrder(mediaId: string, sortOrder: numbe
   if (error) {
     throw error;
   }
+}
+
+export async function fetchAnnouncementTeams() {
+  const { data, error } = await supabaseClient
+    .from("teams")
+    .select("*")
+    .order("kind", { ascending: true })
+    .order("name", { ascending: true });
+
+  if (error) {
+    throw error;
+  }
+
+  return data ?? [];
 }

@@ -3,6 +3,8 @@ import { Link } from "react-router";
 
 import { trackAnnouncementOpened } from "@/analytics/analytics-service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getPostPath } from "@/lib/post-paths";
+import { AnnouncementContentBlock } from "@/modules/posts/components/AnnouncementContentBlock";
 import type { FeedPost } from "@/modules/posts/types/post.types";
 
 interface PinnedAnnouncementsProps {
@@ -28,20 +30,24 @@ function formatAnnouncementDate(value: string | null, fallbackValue: string) {
 
 function AnnouncementLink({ post, mobile = false }: { post: FeedPost; mobile?: boolean }) {
   return (
-    <a
-      href={`#post-${post.id}`}
-      className={`rounded-xl p-4 transition-all hover:bg-white/[0.04] ${mobile ? "min-w-[260px] snap-start border border-white/8 bg-white/[0.03]" : "block"}`}
-      onClick={() => {
-        void trackAnnouncementOpened(post.id, mobile ? "pinned_mobile" : "pinned_desktop");
-      }}
-    >
+    <div className={`rounded-xl p-4 transition-all hover:bg-white/[0.04] ${mobile ? "min-w-[260px] snap-start border border-white/8 bg-white/[0.03]" : "block"}`}>
       <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
         <Pin className="h-3.5 w-3.5" />
         {formatAnnouncementDate(post.publishedAt, post.createdAt)}
       </div>
-      <p className="mt-2 text-sm font-medium leading-snug text-white">{post.title || "Announcement"}</p>
-      {mobile && <p className="mt-2 line-clamp-3 text-sm text-slate-400">{post.content}</p>}
-    </a>
+      <div className="mt-3">
+        <AnnouncementContentBlock post={post} dense />
+      </div>
+      <Link
+        to={getPostPath(post.id)}
+        className="mt-3 inline-flex text-xs font-semibold text-primary transition-colors hover:text-white"
+        onClick={() => {
+          void trackAnnouncementOpened(post.id, mobile ? "pinned_mobile" : "pinned_desktop");
+        }}
+      >
+        Open announcement
+      </Link>
+    </div>
   );
 }
 
