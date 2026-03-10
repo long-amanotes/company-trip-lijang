@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AnnouncementEditorForm } from "@/modules/admin/content/announcements/AnnouncementEditorForm";
 import { AnnouncementImportDrawer } from "@/modules/admin/content/announcements/AnnouncementImportDrawer";
+import { AnnouncementMentionDirectoryCard } from "@/modules/admin/content/announcements/AnnouncementMentionDirectoryCard";
+import { AnnouncementMentionFormDrawer } from "@/modules/admin/content/announcements/AnnouncementMentionFormDrawer";
 import { AnnouncementsTable } from "@/modules/admin/content/announcements/AnnouncementsTable";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { AdminFilterBar } from "@/modules/admin/shared/AdminFilterBar";
@@ -14,9 +16,9 @@ import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
 import { ADMIN_PAGE_SIZE, AdminPagination } from "@/modules/admin/shared/AdminPagination";
 import { AdminPostMediaManager } from "@/modules/admin/posts/AdminPostMediaManager";
 import { PostCard } from "@/modules/posts/components/PostCard";
-import { useAdminPostMutations, useAdminPosts } from "@/modules/posts/hooks/usePosts";
+import { useAdminPostMutations, useAdminPosts, useAnnouncementMentions, useAnnouncementTeams } from "@/modules/posts/hooks/usePosts";
 import { buildPreviewPost } from "@/modules/posts/lib/postMappers";
-import type { FeedPost, PostFormValues } from "@/modules/posts/types/post.types";
+import type { AnnouncementMentionFormValues, FeedPost, PostFormValues } from "@/modules/posts/types/post.types";
 
 const EMPTY_ANNOUNCEMENT_FORM: PostFormValues = {
   postType: "announcement",
@@ -32,6 +34,20 @@ const EMPTY_ANNOUNCEMENT_FORM: PostFormValues = {
   preserveOriginalAuthor: true,
   status: "published",
   publishedAt: ""
+};
+
+const EMPTY_MENTION_FORM: AnnouncementMentionFormValues = {
+  handle: "",
+  label: "",
+  entityType: "team",
+  teamId: "",
+  profileEmail: "",
+  title: "",
+  summary: "",
+  canonicalEmail: "",
+  orgChartUrl: "",
+  sortOrder: 0,
+  isActive: true
 };
 
 const SEVERITY_OPTIONS = [
@@ -69,10 +85,14 @@ function toFormValues(post: FeedPost): PostFormValues {
 
 export function AnnouncementsPage() {
   const adminPostsQuery = useAdminPosts();
+  const mentionDirectoryQuery = useAnnouncementMentions();
+  const teamsQuery = useAnnouncementTeams();
   const {
+    deleteAnnouncementMentionMutation,
     deletePostMutation,
     removeMediaMutation,
     reorderMediaMutation,
+    saveAnnouncementMentionMutation,
     savePostMutation,
     uploadMediaMutation
   } = useAdminPostMutations();
@@ -84,6 +104,8 @@ export function AnnouncementsPage() {
   const [formValues, setFormValues] = useState<PostFormValues>(EMPTY_ANNOUNCEMENT_FORM);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [importDrawerOpen, setImportDrawerOpen] = useState(false);
+  const [mentionDrawerOpen, setMentionDrawerOpen] = useState(false);
+  const [mentionFormValues, setMentionFormValues] = useState<AnnouncementMentionFormValues>(EMPTY_MENTION_FORM);
 
   const posts = useMemo(
     () => (adminPostsQuery.data ?? []).filter((post) => post.postType === "announcement"),
@@ -161,6 +183,28 @@ export function AnnouncementsPage() {
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unable to delete announcement.";
       setErrorMessage(message);
+      toast.error(message);
+    }
+  };
+
+  const handleSaveMention = async () => {
+    try {
+      await saveAnnouncementMentionMutation.mutateAsync(mentionFormValues);
+      toast.success(mentionFormValues.id ? "Mention alias updated." : "Mention alias created.");
+      setMentionDrawerOpen(false);
+      setMentionFormValues(EMPTY_MENTION_FORM);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to save mention alias.";
+      toast.error(message);
+    }
+  };
+
+  const handleDeleteMention = async (mentionId: string) => {
+    try {
+      await deleteAnnouncementMentionMutation.mutateAsync(mentionId);
+      toast.success("Mention alias deleted.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to delete mention alias.";
       toast.error(message);
     }
   };
@@ -251,6 +295,33 @@ export function AnnouncementsPage() {
             </Card>
           </div>
 
+          <AnnouncementMentionDirectoryCard
+            entries={mentionDirectoryQuery.data ?? []}
+            loading={mentionDirectoryQuery.isLoading}
+            onCreate={() => {
+              setMentionFormValues(EMPTY_MENTION_FORM);
+              setMentionDrawerOpen(true);
+            }}
+            onEdit={(entry) => {
+              setMentionFormValues({
+                id: entry.id,
+                handle: entry.handle,
+                label: entry.label,
+                entityType: entry.entityType,
+                teamId: entry.teamId ?? "",
+                profileEmail: entry.profile?.email ?? "",
+                title: entry.title ?? "",
+                summary: entry.summary ?? "",
+                canonicalEmail: entry.canonicalEmail ?? "",
+                orgChartUrl: entry.orgChartUrl ?? "",
+                sortOrder: entry.sortOrder,
+                isActive: entry.isActive
+              });
+              setMentionDrawerOpen(true);
+            }}
+            onDelete={handleDeleteMention}
+          />
+
           <AdminPostMediaManager
             postId={selectedPost?.id}
             media={selectedPost?.media ?? []}
@@ -295,6 +366,15 @@ export function AnnouncementsPage() {
           setFormValues(values);
           setErrorMessage(null);
         }}
+      />
+      <AnnouncementMentionFormDrawer
+        open={mentionDrawerOpen}
+        onClose={() => setMentionDrawerOpen(false)}
+        onChange={setMentionFormValues}
+        onSubmit={handleSaveMention}
+        teams={teamsQuery.data ?? []}
+        value={mentionFormValues}
+        saving={saveAnnouncementMentionMutation.isPending}
       />
     </div>
   );

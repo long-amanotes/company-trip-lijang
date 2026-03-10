@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useAnnouncementMentions } from "@/modules/posts/hooks/usePosts";
 import { extractAnnouncementMentions } from "@/modules/posts/lib/announcement-utils";
 import type { PostFormValues } from "@/modules/posts/types/post.types";
 
@@ -28,7 +29,9 @@ export function AnnouncementEditorForm({
   onSubmit,
   value
 }: AnnouncementEditorFormProps) {
-  const mentions = extractAnnouncementMentions(`${value.title}\n${value.content}`);
+  const mentionDirectoryQuery = useAnnouncementMentions();
+  const mentionDirectory = mentionDirectoryQuery.data ?? [];
+  const mentions = extractAnnouncementMentions(`${value.title}\n${value.content}`, mentionDirectory);
 
   return (
     <Card className="glass-card border-0">
@@ -62,6 +65,21 @@ export function AnnouncementEditorForm({
             placeholder="Paste or edit the announcement body in Slack-style mrkdwn"
           />
         </label>
+
+        <div className="rounded-[1.25rem] border border-white/10 bg-white/[0.04] px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Available mention aliases</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {mentionDirectory.length > 0 ? (
+              mentionDirectory.map((entry) => (
+                <span key={entry.id} className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs text-slate-300">
+                  @{entry.handle}
+                </span>
+              ))
+            ) : (
+              <span className="text-sm text-slate-500">No mention aliases configured yet.</span>
+            )}
+          </div>
+        </div>
 
         <div className="grid gap-4 md:grid-cols-3">
           <label className="grid gap-2 text-sm">
