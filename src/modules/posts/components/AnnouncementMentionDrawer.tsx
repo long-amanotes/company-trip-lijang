@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Mail, Users, X } from "lucide-react";
 import { Link } from "react-router";
+import { createPortal } from "react-dom";
 
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Button } from "@/components/ui/button";
@@ -90,75 +91,82 @@ export function AnnouncementMentionDrawer({
   const open = Boolean(activeEntry || fallbackTeam);
   const team = activeEntry?.team ?? fallbackTeam;
 
-  return (
+  if (!open) {
+    return null;
+  }
+
+  if (typeof document === "undefined") {
+    return null;
+  }
+
+  return createPortal(
     <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-slate-950/60"
-            onClick={onClose}
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            transition={{ type: "spring", damping: 26, stiffness: 260 }}
-            className="relative z-50 w-full max-w-md rounded-[1.75rem] border border-white/10 bg-slate-950 shadow-2xl"
-          >
-            <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Mention CTA</p>
-                <h2 className="text-sm font-semibold text-white">{activeEntry?.label ?? `@${fallbackTeam?.handle ?? "team"}`}</h2>
-              </div>
-              <Button type="button" variant="ghost" className="h-10 w-10 rounded-full p-0" onClick={onClose}>
-                <X className="h-4 w-4" />
-              </Button>
+      <div className="fixed inset-0 z-50 flex items-center justify-center px-3 sm:px-0">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="absolute inset-0 bg-slate-950/60"
+          onClick={onClose}
+        />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.96, y: 12 }}
+          transition={{ type: "spring", damping: 26, stiffness: 260 }}
+          className="relative z-50 w-full max-w-md rounded-[1.75rem] border border-white/10 bg-slate-950 shadow-2xl sm:max-w-lg lg:max-w-xl"
+        >
+          <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Mention CTA</p>
+              <h2 className="text-sm font-semibold text-white">{activeEntry?.label ?? `@${fallbackTeam?.handle ?? "team"}`}</h2>
             </div>
+            <Button type="button" variant="ghost" className="h-10 w-10 rounded-full p-0" onClick={onClose}>
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
 
-            <div className="custom-scrollbar max-h-[70vh] space-y-6 overflow-y-auto p-4">
-              {activeEntry?.entityType === "person" && (
-                <div className="rounded-[1.5rem] border border-primary/20 bg-primary/[0.08] p-4">
-                  <div className="flex items-center gap-3">
-                    <UserAvatar
-                      avatarUrl={activeEntry.profile?.avatarUrl}
-                      name={activeEntry.profile?.name ?? activeEntry.label}
-                      fallbackSeed={activeEntry.profile?.id ?? activeEntry.id}
-                      className="h-12 w-12 text-sm"
-                    />
-                    <div>
-                      <p className="text-base font-semibold text-white">{activeEntry.profile?.name ?? activeEntry.label}</p>
-                      {activeEntry.title && <p className="text-sm text-slate-300">{activeEntry.title}</p>}
-                      {(activeEntry.profile?.email ?? activeEntry.canonicalEmail) && (
-                        <p className="text-xs text-slate-400">{activeEntry.profile?.email ?? activeEntry.canonicalEmail}</p>
-                      )}
-                    </div>
+          <div className="custom-scrollbar max-h-[80vh] space-y-6 overflow-y-auto p-4">
+            {activeEntry?.entityType === "person" && (
+              <div className="rounded-[1.5rem] border border-primary/20 bg-primary/[0.08] p-4">
+                <div className="flex items-center gap-3">
+                  <UserAvatar
+                    avatarUrl={activeEntry.profile?.avatarUrl}
+                    name={activeEntry.profile?.name ?? activeEntry.label}
+                    fallbackSeed={activeEntry.profile?.id ?? activeEntry.id}
+                    className="h-12 w-12 text-sm"
+                  />
+                  <div>
+                    <p className="text-base font-semibold text-white">{activeEntry.profile?.name ?? activeEntry.label}</p>
+                    {activeEntry.title && <p className="text-sm text-slate-300">{activeEntry.title}</p>}
+                    {(activeEntry.profile?.email ?? activeEntry.canonicalEmail) && (
+                      <p className="text-xs text-slate-400">{activeEntry.profile?.email ?? activeEntry.canonicalEmail}</p>
+                    )}
                   </div>
-                  {activeEntry.summary && <p className="mt-3 text-sm leading-6 text-slate-300">{activeEntry.summary}</p>}
-                  {activeEntry.orgChartUrl && (
-                    <Button asChild variant="outline" size="sm" className="mt-3 rounded-full">
-                      <a href={ORG_CHART_URL} target="_blank" rel="noreferrer">
-                        Open org chart
-                        <ArrowUpRight className="ml-2 h-4 w-4" />
-                      </a>
-                    </Button>
-                  )}
                 </div>
-              )}
+                {activeEntry.summary && <p className="mt-3 text-sm leading-6 text-slate-300">{activeEntry.summary}</p>}
+                {activeEntry.orgChartUrl && (
+                  <Button asChild variant="outline" size="sm" className="mt-3 rounded-full">
+                    <a href={ORG_CHART_URL} target="_blank" rel="noreferrer">
+                      Open org chart
+                      <ArrowUpRight className="ml-2 h-4 w-4" />
+                    </a>
+                  </Button>
+                )}
+              </div>
+            )}
 
-              {team ? (
-                <TeamSection team={team} />
-              ) : (
-                <div className="rounded-[1.5rem] border border-dashed border-white/10 px-4 py-5 text-sm text-slate-500">
-                  This mention is configured, but no team mapping has been synced yet.
-                </div>
-              )}
-            </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+            {team ? (
+              <TeamSection team={team} />
+            ) : (
+              <div className="rounded-[1.5rem] border border-dashed border-white/10 px-4 py-5 text-sm text-slate-500">
+                This mention is configured, but no team mapping has been synced yet.
+              </div>
+            )}
+          </div>
+        </motion.div>
+      </div>
+    </AnimatePresence>,
+    document.body
   );
 }

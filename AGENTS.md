@@ -17,3 +17,12 @@ This file helps AI agents (including Serena) understand project conventions and 
 - **Adding a namespace**: Create `en/<name>.json` and `vi/<name>.json`, import and register them in `src/i18n/index.ts` under `resources` and in the `ns` array.
 
 See `docs/i18n.md` for full i18n documentation.
+
+## Learned User Preferences
+
+- When the user asks to finish or wrap up a task, prefer to commit and push (including Supabase migrations and functions when relevant).
+
+## Learned Workspace Facts
+
+- Run Supabase migrations in timestamp order; do not run single migration files in the SQL editor when the DB may be missing dependencies (e.g. `teams`, `announcement_mentions`). Use `pnpm db:reset` or `pnpm db:push`; for local, start Docker first.
+- Do not commit `.cursor/hooks/` or other Cursor local state; keep them in `.gitignore`.
