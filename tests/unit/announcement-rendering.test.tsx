@@ -48,7 +48,7 @@ function createAnnouncement(overrides: Partial<FeedPost> = {}): FeedPost {
     title: overrides.title ?? "[Trip Update]",
     content:
       overrides.content ??
-      "Hi @pc_comm\n[LINK INFO DECK](https://docs.google.com/spreadsheets/d/abc123/edit#gid=1)",
+      "Hi @pc_comm\n> Bring your passport.\nChi tiet khung gio: [LINK_INFO_DECK], https://docs.google.com/spreadsheets/d/abc123/edit#gid=1",
     contentFormat: overrides.contentFormat ?? "mrkdwn",
     mentions: overrides.mentions ?? ["team:pc_comm"],
     announcementSeverity: overrides.announcementSeverity ?? "info",
@@ -73,6 +73,10 @@ describe("announcement rendering", () => {
     renderWithQueryClient(<AnnouncementContentBlock post={createAnnouncement()} />);
 
     expect(screen.getByText("@pc_comm")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "LINK_INFO_DECK" })).toHaveAttribute(
+      "href",
+      "https://docs.google.com/spreadsheets/d/abc123/edit#gid=1"
+    );
     expect(await screen.findByText("Google Sheets")).toBeInTheDocument();
   });
 

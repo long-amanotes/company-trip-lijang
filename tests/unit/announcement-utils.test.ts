@@ -11,15 +11,25 @@ import {
 describe("announcement utils", () => {
   it("normalizes Slack mrkdwn into markdown-safe content", () => {
     const normalized = normalizeAnnouncementText(
-      "Hi @channel\nSee <https://example.com|deck> and ping @pc_comm.\n~Done~ :camera_with_flash:",
+      "Hi @channel\nSee <https://example.com|deck> and ping @pc_comm.\n> Stay ready.\n~Done~ :camera_with_flash:",
       "mrkdwn"
     );
 
     expect(normalized).toContain("[@channel](mention://channel/all)");
     expect(normalized).toContain("[deck](https://example.com)");
     expect(normalized).toContain("[@pc_comm](mention://team/pc_comm)");
+    expect(normalized).toContain("> Stay ready.");
     expect(normalized).toContain("~~Done~~");
     expect(normalized).toContain("📸");
+  });
+
+  it("normalizes placeholder links into markdown links", () => {
+    const normalized = normalizeAnnouncementText(
+      "Chi tiet khung gio: [LINK_INFO_DECK], https://docs.google.com/spreadsheets/d/abc123/edit#gid=1",
+      "mrkdwn"
+    );
+
+    expect(normalized).toContain("[LINK_INFO_DECK](https://docs.google.com/spreadsheets/d/abc123/edit#gid=1)");
   });
 
   it("extracts normalized mentions", () => {
@@ -45,6 +55,15 @@ describe("announcement utils", () => {
   it("parses the first non-empty line as title when importing from Slack", () => {
     expect(
       parseSlackAnnouncementImport("\n\n[Trip Update]\n\nHello team")
+    ).toEqual({
+      title: "[Trip Update]",
+      content: "Hello team"
+    });
+  });
+
+  it("skips the copied Slack header metadata when importing", () => {
+    expect(
+      parseSlackAnnouncementImport("Michelle [3:57 PM] - Tuesday, March 3rd\n\n[Trip Update]\n\nHello team")
     ).toEqual({
       title: "[Trip Update]",
       content: "Hello team"

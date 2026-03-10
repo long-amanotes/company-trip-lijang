@@ -14,14 +14,16 @@ const EMOJI_SHORTCODE_MAP: Record<string, string> = {
   round_pushpin: "📍",
   snow_capped_mountain: "🏔️",
   sparkles: "✨",
-  warning: "⚠️"
-  ,
+  warning: "⚠️",
   white_check_mark: "✅"
 };
 
 const MENTION_PATTERN = /(^|[^\w.])@([a-z][a-z0-9_.-]{1,79})/gi;
 const SLACK_LINK_WITH_LABEL_PATTERN = /<((?:https?:\/\/|mailto:)[^>|]+)\|([^>]+)>/gi;
 const SLACK_LINK_PATTERN = /<((?:https?:\/\/|mailto:)[^>]+)>/gi;
+const INLINE_LABEL_URL_PATTERN = /\[([^\]\n]+)\]\s*(?:,|:)\s*(https?:\/\/[^\s<]+)/gi;
+const LINK_ALIAS_DEFINITION_PATTERN = /^([A-Z0-9_ ]{3,}):\s*(https?:\/\/[^\s<]+)\s*$/gim;
+const SLACK_HEADER_LINE_PATTERN = /^\s*.+\[[0-9]{1,2}:\d{2}\s?(?:AM|PM)\]\s*-\s*.+$/i;
 const STRIKETHROUGH_PATTERN = /~([^~\n]+)~/g;
 const URL_PATTERN = /https?:\/\/[^\s<)]+/gi;
 const SUPPORTED_TEAM_HANDLES = new Set([
@@ -56,6 +58,50 @@ function normalizeSlackLinks(input: string) {
   return input
     .replace(SLACK_LINK_WITH_LABEL_PATTERN, (_, url: string, label: string) => `[${label}](${url})`)
     .replace(SLACK_LINK_PATTERN, (_, url: string) => `<${url}>`);
+}
+
+function trimTrailingUrlPunctuation(value: string) {
+  return value.replace(/[),.;!?]+$/, "");
+}
+
+function normalizeInlineLabelUrls(input: string) {
+  return input.replace(INLINE_LABEL_URL_PATTERN, (_, label: string, rawUrl: string) => {
+    const url = trimTrailingUrlPunctuation(rawUrl);
+    const trailingText = rawUrl.slice(url.length);
+    return `[${label}](${url})${trailingText}`;
+  });
+}
+
+function normalizeLinkAliasKey(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function resolveLinkAliases(input: string) {
+  const aliases = new Map<string, string>();
+  const body = input
+    .replace(LINK_ALIAS_DEFINITION_PATTERN, (_, label: string, rawUrl: string) => {
+      aliases.set(normalizeLinkAliasKey(label), trimTrailingUrlPunctuation(rawUrl));
+      return "";
+    })
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  if (aliases.size === 0) {
+    return input;
+  }
+
+  return body.replace(/\[([^\]\n]+)\](?!\()/g, (match, label: string) => {
+    const url = aliases.get(normalizeLinkAliasKey(label));
+    return url ? `[${label}](${url})` : match;
+  });
+}
+
+function normalizeMarkdownLinks(input: string) {
+  return normalizeInlineLabelUrls(resolveLinkAliases(normalizeSlackLinks(input)));
 }
 
 function normalizeTeamHandle(value: string) {
@@ -105,7 +151,8 @@ function normalizeMentionsToMarkdown(input: string) {
 }
 
 export function normalizeAnnouncementText(input: string, contentFormat: AnnouncementContentFormat) {
-  const withLinks = normalizeSlackLinks(input.replace(/\r\n/g, "\n").trim());
+  const normalizedInput = input.replace(/\r\n/g, "\n").trim();
+  const withLinks = contentFormat === "mrkdwn" ? normalizeMarkdownLinks(normalizedInput) : normalizeSlackLinks(normalizedInput);
   const withEmoji = replaceEmojiShortcodes(withLinks);
 
   if (contentFormat === "plain_text") {
@@ -116,7 +163,7 @@ export function normalizeAnnouncementText(input: string, contentFormat: Announce
 }
 
 export function extractFirstAnnouncementUrl(input: string) {
-  const normalized = normalizeSlackLinks(input);
+  const normalized = normalizeMarkdownLinks(input);
   const match = normalized.match(URL_PATTERN);
 
   if (!match?.length) {
@@ -183,7 +230,12 @@ export function buildFallbackLinkPreview(rawUrl: string) {
 
 export function parseSlackAnnouncementImport(rawText: string) {
   const lines = rawText.replace(/\r\n/g, "\n").split("\n");
-  const firstContentIndex = lines.findIndex((line) => line.trim().length > 0);
+  const initialContentIndex = lines.findIndex((line) => line.trim().length > 0);
+
+  const firstContentIndex =
+    initialContentIndex !== -1 && SLACK_HEADER_LINE_PATTERN.test(lines[initialContentIndex] ?? "")
+      ? lines.findIndex((line, index) => index > initialContentIndex && line.trim().length > 0)
+      : initialContentIndex;
 
   if (firstContentIndex === -1) {
     return {
