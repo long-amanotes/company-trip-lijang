@@ -32,7 +32,7 @@ export function AnnouncementsTable({
             <Pin className={cn("h-3.5 w-3.5", !announcement.isPinned && "opacity-40")} />
             {announcement.announcementSeverity}
             <span className="text-slate-600">•</span>
-            {announcement.publicPreviewEnabled ? "public title on" : "private title"}
+            {announcement.visibility === "admin" ? "admin only" : "public teaser auto"}
           </div>
           <p className="mt-2 text-sm font-semibold text-white">{announcement.title || "Untitled announcement"}</p>
           <p className="mt-2 line-clamp-3 text-sm text-slate-400">{announcement.content}</p>

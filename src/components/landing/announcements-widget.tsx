@@ -15,7 +15,7 @@ type AnnouncementsWidgetProps = {
   onRequireLogin?: () => void;
 };
 
-const MAX_PUBLIC_NOTICES = 1;
+const MAX_PUBLIC_NOTICES = 3;
 
 function getPublicAnnouncementTitle(announcement: Announcement) {
   const rawTitle = (announcement.title ?? "").replace(/\s+/g, " ").trim() || "Announcement";

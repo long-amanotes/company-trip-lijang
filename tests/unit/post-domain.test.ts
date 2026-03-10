@@ -62,6 +62,7 @@ describe("post domain helpers", () => {
 
     expect(payload.is_pinned).toBe(false);
     expect(payload.pin_priority).toBe(0);
+    expect(payload.public_preview_enabled).toBe(false);
   });
 
   it("stores normalized mentions on announcement payloads", async () => {
@@ -82,5 +83,26 @@ describe("post domain helpers", () => {
     });
 
     expect(payload.mentions).toEqual(["channel:all", "team:pc_comm"]);
+    expect(payload.public_preview_enabled).toBe(true);
+  });
+
+  it("keeps admin-only announcements off the public landing widget", async () => {
+    const payload = await sanitizePostInput({
+      postType: "announcement",
+      title: "[Internal Update]",
+      content: "For admins only",
+      contentFormat: "mrkdwn",
+      announcementSeverity: "warning",
+      visibility: "admin",
+      isPinned: true,
+      pinPriority: 30,
+      publicPreviewEnabled: true,
+      authorEmail: "ha.nguyen@amanotes.com",
+      preserveOriginalAuthor: true,
+      status: "published",
+      publishedAt: ""
+    });
+
+    expect(payload.public_preview_enabled).toBe(false);
   });
 });

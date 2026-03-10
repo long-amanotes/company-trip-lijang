@@ -180,10 +180,11 @@ export function AdminPostForm({
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
-              checked={value.publicPreviewEnabled}
-              onChange={(event) => onChange({ ...value, publicPreviewEnabled: event.target.checked })}
+              checked={value.visibility !== "admin"}
+              disabled
+              readOnly
             />
-            <span className="font-medium text-slate-700">Show title on public landing</span>
+            <span className="font-medium text-slate-700">Published non-admin announcements show on public landing automatically (max 3)</span>
           </label>
         )}
 

@@ -58,6 +58,36 @@ describe("public announcements widget", () => {
               active_from: null,
               expires_at: null,
               updated_by: null
+            },
+            {
+              id: "third-announcement-id",
+              title: "[Third Trip Update]",
+              content: "Third teaser body",
+              severity: "critical",
+              is_pinned: false,
+              is_public: true,
+              source_post_id: "third-post-id",
+              published_at: "2026-03-07T10:10:00.000Z",
+              created_at: "2026-03-07T10:10:00.000Z",
+              updated_at: "2026-03-07T10:10:00.000Z",
+              active_from: null,
+              expires_at: null,
+              updated_by: null
+            },
+            {
+              id: "fourth-announcement-id",
+              title: "[Fourth Trip Update]",
+              content: "Fourth teaser body",
+              severity: "info",
+              is_pinned: false,
+              is_public: true,
+              source_post_id: "fourth-post-id",
+              published_at: "2026-03-06T10:10:00.000Z",
+              created_at: "2026-03-06T10:10:00.000Z",
+              updated_at: "2026-03-06T10:10:00.000Z",
+              active_from: null,
+              expires_at: null,
+              updated_by: null
             }
           ],
           error: null
@@ -73,7 +103,7 @@ describe("public announcements widget", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders the title and severity/date only for projected public announcements", async () => {
+  it("renders up to three projected public announcements and hides the body copy", async () => {
     const user = userEvent.setup();
     render(<AnnouncementsWidget onRequireLogin={onRequireLogin} />);
 
@@ -81,13 +111,14 @@ describe("public announcements widget", () => {
     await waitFor(() => {
       expect(screen.getByText("Mar 9")).toBeInTheDocument();
     });
-    expect(screen.queryByText("[Older Trip Update]")).not.toBeInTheDocument();
+    expect(screen.getByText("[Older Trip Update]")).toBeInTheDocument();
+    expect(screen.getByText("[Third Trip Update]")).toBeInTheDocument();
+    expect(screen.queryByText("[Fourth Trip Update]")).not.toBeInTheDocument();
     expect(screen.queryByText("This should stay hidden on the public landing widget.")).not.toBeInTheDocument();
-    expect(screen.queryByText(/view all/i)).not.toBeInTheDocument();
     expect(lte).toHaveBeenCalledTimes(1);
     expect(limit).toHaveBeenCalledTimes(1);
 
-    await user.click(screen.getByRole("button", { name: /trip update/i }));
+    await user.click(screen.getByText("[Trip Update]").closest("button")!);
     expect(onRequireLogin).toHaveBeenCalledTimes(1);
   });
 });
