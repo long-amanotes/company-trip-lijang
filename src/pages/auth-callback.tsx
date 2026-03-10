@@ -87,6 +87,98 @@ function CallbackBackdrop() {
   );
 }
 
+function StatusHalo({
+  reducedMotion,
+  status
+}: {
+  reducedMotion: boolean;
+  status: CallbackStatus;
+}) {
+  const showOrbit = status !== "error" && !reducedMotion;
+  const isLoading = status === "loading" && !reducedMotion;
+  const isSuccess = status === "success" && !reducedMotion;
+
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      <motion.div
+        className={cn(
+          "absolute inset-[-14px] rounded-full border",
+          status === "error"
+            ? "border-rose-300/18"
+            : status === "success"
+              ? "border-emerald-200/24"
+              : "border-sky-200/22"
+        )}
+        animate={
+          isLoading
+            ? { scale: [1, 1.1, 1], opacity: [0.2, 0.45, 0.2] }
+            : isSuccess
+              ? { scale: [1, 1.2, 1.05], opacity: [0.24, 0.48, 0.18] }
+              : { scale: 1, opacity: status === "error" ? 0.18 : 0.24 }
+        }
+        transition={
+          isLoading
+            ? { duration: 1.8, repeat: Infinity, ease: "easeInOut" }
+            : isSuccess
+              ? { duration: 0.95, ease: [0.22, 1, 0.36, 1] }
+              : { duration: 0.2 }
+        }
+      />
+
+      {showOrbit && (
+        <motion.div
+          className={cn(
+            "absolute inset-[-26px] rounded-full border border-dashed",
+            status === "success" ? "border-emerald-200/20" : "border-sky-200/18"
+          )}
+          animate={
+            isLoading
+              ? { rotate: 360, opacity: [0.16, 0.4, 0.16] }
+              : { rotate: 180, scale: [1, 1.18], opacity: [0.3, 0] }
+          }
+          transition={
+            isLoading
+              ? { duration: 7, repeat: Infinity, ease: "linear" }
+              : { duration: 0.95, ease: [0.22, 1, 0.36, 1] }
+          }
+        />
+      )}
+
+      {isLoading && (
+        <>
+          <motion.div
+            className="absolute inset-[-18px]"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 3.6, repeat: Infinity, ease: "linear" }}
+          >
+            <div className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-sky-100 shadow-[0_0_14px_rgba(186,230,253,0.95)]" />
+          </motion.div>
+          <motion.div
+            className="absolute inset-[-22px]"
+            animate={{ rotate: -360 }}
+            transition={{ duration: 5.2, repeat: Infinity, ease: "linear" }}
+          >
+            <div className="absolute bottom-0 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-white/70 shadow-[0_0_12px_rgba(255,255,255,0.8)]" />
+          </motion.div>
+        </>
+      )}
+
+      <AnimatePresence>
+        {isSuccess && (
+          <motion.div
+            key="success-burst"
+            className="absolute inset-[-32px] rounded-full bg-emerald-300/12 blur-2xl"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: [0, 0.55, 0.18], scale: [0.8, 1.28, 1.05] }}
+            exit={{ opacity: 0, scale: 1.1 }}
+            transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 function JourneyProgress({
   activeIndex,
   milestones,
@@ -113,6 +205,23 @@ function JourneyProgress({
               animate={{ width: `${Math.max(progressWidth, 6)}%` }}
               transition={{ duration: reducedMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}
             />
+            {!reducedMotion && status !== "error" && (
+              <motion.div
+                aria-hidden
+                className={cn(
+                  "absolute inset-y-[-2px] left-0 w-24 rounded-full bg-gradient-to-r blur-sm",
+                  status === "success"
+                    ? "from-emerald-300/0 via-emerald-100/90 to-emerald-300/0"
+                    : "from-sky-300/0 via-sky-100/90 to-sky-300/0"
+                )}
+                animate={status === "success" ? { x: ["68%", "112%"], opacity: [0, 0.95, 0] } : { x: ["-15%", "108%"], opacity: [0, 0.95, 0] }}
+                transition={
+                  status === "success"
+                    ? { duration: 0.9, ease: "easeInOut" }
+                    : { duration: 2.1, repeat: Infinity, ease: "easeInOut" }
+                }
+              />
+            )}
             {status === "loading" && !reducedMotion && (
               <motion.div
                 aria-hidden
@@ -128,16 +237,25 @@ function JourneyProgress({
           {milestones.map(({ icon: Icon, label }, index) => {
             const reached = status === "success" || index < activeIndex;
             const active = status === "loading" ? index === activeIndex : status === "success" ? index === activeIndex : false;
+            const shouldAnimate = !reducedMotion && ((status === "loading" && active) || (status === "success" && reached));
 
             return (
               <div key={label} className="flex flex-col items-center justify-between">
                 <motion.div
                   animate={
-                    active && !reducedMotion && status === "loading"
+                    shouldAnimate && status === "loading"
                       ? { y: [0, -5, 0], scale: [1, 1.04, 1] }
+                      : shouldAnimate && status === "success"
+                        ? { y: [0, -4, 0], scale: [1, 1.1, 1] }
                       : { y: 0, scale: 1 }
                   }
-                  transition={{ duration: 1.6, repeat: active && !reducedMotion ? Infinity : 0, ease: "easeInOut" }}
+                  transition={
+                    status === "loading" && shouldAnimate
+                      ? { duration: 1.6, repeat: Infinity, ease: "easeInOut" }
+                      : status === "success" && shouldAnimate
+                        ? { duration: 0.6, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }
+                        : { duration: 0.2 }
+                  }
                   className={cn(
                     "flex h-12 w-12 items-center justify-center rounded-full border transition-colors",
                     reached || active
@@ -165,7 +283,7 @@ function JourneyProgress({
 }
 
 export function AuthCallbackPage() {
-  const { t, i18n } = useTranslation(["auth", "common", "dashboard"]);
+  const { t } = useTranslation(["auth", "common", "dashboard"]);
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   const [status, setStatus] = useState<CallbackStatus>("loading");
@@ -184,7 +302,7 @@ export function AuthCallbackPage() {
       t("auth:callback.steps.securingSession"),
       t("auth:callback.steps.openingDashboard")
     ],
-    [i18n.resolvedLanguage, t]
+    [t]
   );
   const milestones = useMemo<JourneyMilestone[]>(
     () => [
@@ -192,7 +310,7 @@ export function AuthCallbackPage() {
       { icon: Shield, label: t("auth:callback.milestones.security") },
       { icon: Home, label: t("auth:callback.milestones.dashboard") }
     ],
-    [i18n.resolvedLanguage, t]
+    [t]
   );
 
   useEffect(() => {
@@ -208,6 +326,20 @@ export function AuthCallbackPage() {
       window.clearInterval(intervalId);
     };
   }, [loadingSteps.length, reduceMotion, status]);
+
+  useEffect(() => {
+    if (status !== "success") {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      navigate("/dashboard", { replace: true });
+    }, reduceMotion ? 450 : 1250);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [navigate, reduceMotion, status]);
 
   useEffect(() => {
     const run = async () => {
@@ -296,9 +428,6 @@ export function AuthCallbackPage() {
         if (callbackStateKey) {
           sessionStorage.setItem(callbackStateKey, "done");
         }
-        setTimeout(() => {
-          navigate("/dashboard", { replace: true });
-        }, 800);
       } catch (error) {
         if (callbackStateKey) {
           sessionStorage.removeItem(callbackStateKey);
@@ -349,17 +478,44 @@ export function AuthCallbackPage() {
 
           <section className="glass-dark relative overflow-hidden rounded-[2rem] border border-white/10 px-6 py-8 shadow-[0_28px_80px_rgba(0,0,0,0.52)] sm:px-10 sm:py-12">
             <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/45 to-transparent" />
+            {status !== "error" && !reduceMotion && (
+              <motion.div
+                aria-hidden
+                className={cn(
+                  "pointer-events-none absolute left-1/2 top-10 h-28 w-56 -translate-x-1/2 rounded-full blur-3xl",
+                  status === "success" ? "bg-emerald-300/16" : "bg-sky-300/14"
+                )}
+                animate={
+                  status === "success"
+                    ? { opacity: [0.18, 0.42, 0.08], scale: [0.95, 1.18, 1.32] }
+                    : { x: ["-18%", "18%", "-18%"], opacity: [0.12, 0.32, 0.12], scale: [0.96, 1.08, 0.96] }
+                }
+                transition={
+                  status === "success"
+                    ? { duration: 1.05, ease: [0.22, 1, 0.36, 1] }
+                    : { duration: 3.8, repeat: Infinity, ease: "easeInOut" }
+                }
+              />
+            )}
 
             <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
               <motion.div
                 animate={
                   status === "loading" && !reduceMotion
                     ? { y: [0, -8, 0], scale: [1, 1.03, 1] }
+                    : status === "success" && !reduceMotion
+                      ? { y: [0, -6, 0], scale: [1, 1.14, 0.98, 1], rotate: [0, -3, 3, 0] }
                     : { y: 0, scale: 1 }
                 }
-                transition={{ duration: 2.8, repeat: status === "loading" && !reduceMotion ? Infinity : 0, ease: "easeInOut" }}
+                transition={
+                  status === "loading" && !reduceMotion
+                    ? { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
+                    : status === "success" && !reduceMotion
+                      ? { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
+                      : { duration: 0.2 }
+                }
                 className={cn(
-                  "mb-6 flex h-20 w-20 items-center justify-center rounded-full border",
+                  "relative mb-6 flex h-20 w-20 items-center justify-center rounded-full border",
                   status === "error"
                     ? "border-rose-400/30 bg-rose-400/10 text-rose-100"
                     : status === "success"
@@ -367,6 +523,7 @@ export function AuthCallbackPage() {
                       : "border-sky-300/30 bg-sky-300/10 text-sky-100"
                 )}
               >
+                <StatusHalo reducedMotion={!!reduceMotion} status={status} />
                 {statusIcon}
               </motion.div>
 
@@ -377,7 +534,7 @@ export function AuthCallbackPage() {
                 role={status === "error" ? "alert" : "status"}
                 className="mt-4 min-h-[3.5rem] max-w-xl"
               >
-                {reduceMotion || status !== "loading" ? (
+                {reduceMotion ? (
                   <p
                     className={cn(
                       "font-ui text-base leading-relaxed sm:text-lg",
@@ -393,12 +550,19 @@ export function AuthCallbackPage() {
                 ) : (
                   <AnimatePresence mode="wait">
                     <motion.p
-                      key={statusLabel}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.3, ease: "easeOut" }}
-                      className="font-ui text-base leading-relaxed text-slate-300 sm:text-lg"
+                      key={`${status}-${statusLabel}`}
+                      initial={{ opacity: 0, y: status === "success" ? 12 : 10, filter: "blur(6px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
+                      transition={{ duration: status === "success" ? 0.45 : 0.3, ease: "easeOut" }}
+                      className={cn(
+                        "font-ui text-base leading-relaxed sm:text-lg",
+                        status === "error"
+                          ? "text-rose-100/90"
+                          : status === "success"
+                            ? "text-emerald-100/90"
+                            : "text-slate-300"
+                      )}
                     >
                       {statusLabel}
                     </motion.p>

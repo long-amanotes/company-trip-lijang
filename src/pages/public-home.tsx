@@ -47,6 +47,49 @@ const DEV_AUTH_ACCOUNTS = {
   }
 } as const;
 
+function LoginButtonMark({
+  pending,
+  reducedMotion
+}: {
+  pending: boolean;
+  reducedMotion: boolean;
+}) {
+  return (
+    <span
+      className={cn(
+        "relative flex h-8 w-8 items-center justify-center rounded-full bg-white transition-colors duration-300",
+        pending && "bg-white/14 ring-1 ring-white/20"
+      )}
+    >
+      {pending ? (
+        <>
+          {!reducedMotion && (
+            <motion.span
+              aria-hidden
+              className="absolute inset-[-3px] rounded-full border border-white/20"
+              animate={{ scale: [0.96, 1.08, 0.96], opacity: [0.18, 0.45, 0.18] }}
+              transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+            />
+          )}
+          <motion.span
+            aria-hidden
+            className="absolute inset-[1px] rounded-full border-2 border-slate-950/10 border-t-slate-950/75"
+            animate={reducedMotion ? { rotate: 0 } : { rotate: 360 }}
+            transition={reducedMotion ? { duration: 0 } : { duration: 0.85, repeat: Infinity, ease: "linear" }}
+          />
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-slate-950/75" />
+        </>
+      ) : (
+        <img
+          src={GOOGLE_LOGO_SVG}
+          alt="Google"
+          className="h-5 w-5"
+        />
+      )}
+    </span>
+  );
+}
+
 export function PublicHomePage() {
   const [backgroundImages, setBackgroundImages] = useState<LandingMedia[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -324,14 +367,29 @@ export function PublicHomePage() {
                 whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                 transition={{ type: "tween", duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white">
-                  <img
-                    src={GOOGLE_LOGO_SVG}
-                    alt="Google"
-                    className="w-5 h-5"
+                {isPending && !reduceMotion && (
+                  <motion.span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-y-1 left-[-35%] w-1/3 rounded-full bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent)] blur-sm"
+                    animate={{ x: ["0%", "420%"] }}
+                    transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
                   />
-                </span>
-                <span>{isPending ? t("auth:redirecting") : t("auth:signInWithGoogle")}</span>
+                )}
+                <LoginButtonMark pending={isPending} reducedMotion={!!reduceMotion} />
+                <motion.span
+                  animate={
+                    isPending && !reduceMotion
+                      ? { opacity: [0.72, 1, 0.72] }
+                      : { opacity: 1 }
+                  }
+                  transition={
+                    isPending && !reduceMotion
+                      ? { duration: 1.1, repeat: Infinity, ease: "easeInOut" }
+                      : { duration: 0.2 }
+                  }
+                >
+                  {isPending ? t("auth:redirecting") : t("auth:signInWithGoogle")}
+                </motion.span>
               </motion.button>
               <p
                 className={cn(
