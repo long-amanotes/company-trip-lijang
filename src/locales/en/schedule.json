@@ -26,5 +26,83 @@
   "noTime": "No time set",
   "noDuration": "Not specified",
   "durationMinutes": "{{minutes}} min",
-  "durationHoursMinutes": "{{hours}}h {{minutes}}m"
+  "durationHoursMinutes": "{{hours}}h {{minutes}}m",
+  "journey": {
+    "title": "Journey",
+    "filters": {
+      "all": "All",
+      "flight": "Flight",
+      "transfer": "Transfer",
+      "activity": "Activity",
+      "stay": "Stay"
+    },
+    "map": {
+      "itemCount": "{{count}} items"
+    },
+    "detail": {
+      "selected": "Selected detail",
+      "emptyTitle": "Select an item in the journey",
+      "emptyDescription": "Map, timeline, and detail panel stay in sync when you select an item.",
+      "closePanel": "Close detail panel",
+      "assigned": "Assigned to you",
+      "contactFallback": "Journey support contact",
+      "notes": "Notes",
+      "imageLibrary": "Image library",
+      "imageLibraryDescription": "Suggested images for the destination and journey context.",
+      "openLargeImage": "Open large image",
+      "noValue": "Not set"
+    },
+    "labels": {
+      "time": "Time",
+      "status": "Status",
+      "airline": "Airline",
+      "flight": "Flight",
+      "departure": "Departure",
+      "arrival": "Arrival",
+      "terminalGate": "Terminal / gate",
+      "duration": "Duration",
+      "baggage": "Baggage",
+      "seat": "Seat",
+      "vehicle": "Vehicle",
+      "pickupPoint": "Pickup point",
+      "dropoffPoint": "Drop-off point",
+      "estimatedArrival": "Estimated arrival",
+      "destination": "Destination",
+      "timeRange": "Time range",
+      "hotel": "Hotel",
+      "address": "Address",
+      "roomBuilding": "Room / building",
+      "checkInNote": "Check-in note",
+      "selected": "Selected",
+      "tripDays": "Trip days",
+      "totalLegs": "Total legs"
+    },
+    "actions": {
+      "viewSeatMap": "View seat map",
+      "call": "Call",
+      "showPanels": "Show panels",
+      "fullMap": "Full map"
+    },
+    "empty": {
+      "title": "No journey data yet",
+      "description": "The map is ready, but the published journey does not contain any items yet. Add data in Journey Composer or bootstrap it from Flights and Schedule."
+    },
+    "summary": {
+      "noneSelected": "None selected"
+    },
+    "timeline": {
+      "title": "Timeline",
+      "itemsVisible": "{{count}} items visible"
+    },
+    "mobile": {
+      "collapse": "Collapse journey panel",
+      "expand": "Expand journey panel"
+    },
+    "lightbox": {
+      "close": "Close preview image",
+      "alt": "Journey image library"
+    },
+    "routeStopFallback": "Map stop",
+    "routeSummaryFallback": "Journey overview"
+  }
 }

@@ -26,5 +26,83 @@
   "noTime": "Chưa có thời gian",
   "noDuration": "Chưa xác định",
   "durationMinutes": "{{minutes}} phút",
-  "durationHoursMinutes": "{{hours}} giờ {{minutes}} phút"
+  "durationHoursMinutes": "{{hours}} giờ {{minutes}} phút",
+  "journey": {
+    "title": "Hành trình",
+    "filters": {
+      "all": "Tất cả",
+      "flight": "Bay",
+      "transfer": "Di chuyển",
+      "activity": "Hoạt động",
+      "stay": "Lưu trú"
+    },
+    "map": {
+      "itemCount": "{{count}} mục"
+    },
+    "detail": {
+      "selected": "Chi tiết đang chọn",
+      "emptyTitle": "Chọn một mục trong hành trình",
+      "emptyDescription": "Bản đồ, timeline và panel chi tiết sẽ đồng bộ ngay khi bạn chọn một mục.",
+      "closePanel": "Đóng bảng chi tiết",
+      "assigned": "Của bạn",
+      "contactFallback": "Liên hệ hỗ trợ hành trình",
+      "notes": "Ghi chú",
+      "imageLibrary": "Thư viện ảnh",
+      "imageLibraryDescription": "Ảnh gợi ý cho điểm đến và bối cảnh hành trình.",
+      "openLargeImage": "Mở ảnh lớn",
+      "noValue": "Chưa xác định"
+    },
+    "labels": {
+      "time": "Thời gian",
+      "status": "Trạng thái",
+      "airline": "Hãng bay",
+      "flight": "Chuyến bay",
+      "departure": "Khởi hành",
+      "arrival": "Đến nơi",
+      "terminalGate": "Nhà ga / cổng",
+      "duration": "Thời lượng",
+      "baggage": "Hành lý",
+      "seat": "Ghế",
+      "vehicle": "Phương tiện",
+      "pickupPoint": "Điểm đón",
+      "dropoffPoint": "Điểm trả",
+      "estimatedArrival": "Giờ đến dự kiến",
+      "destination": "Điểm đến",
+      "timeRange": "Khung giờ",
+      "hotel": "Khách sạn",
+      "address": "Địa chỉ",
+      "roomBuilding": "Phòng / tòa",
+      "checkInNote": "Ghi chú nhận phòng",
+      "selected": "Đang chọn",
+      "tripDays": "Số ngày",
+      "totalLegs": "Tổng chặng"
+    },
+    "actions": {
+      "viewSeatMap": "Xem sơ đồ ghế",
+      "call": "Gọi",
+      "showPanels": "Hiện bảng",
+      "fullMap": "Toàn cảnh"
+    },
+    "empty": {
+      "title": "Chưa có dữ liệu hành trình",
+      "description": "Bản đồ đã sẵn sàng, nhưng bản hành trình đã xuất bản vẫn chưa có mục nào. Hãy thêm dữ liệu trong Journey Composer hoặc khởi tạo từ Flights và Schedule."
+    },
+    "summary": {
+      "noneSelected": "Chưa chọn"
+    },
+    "timeline": {
+      "title": "Dòng thời gian",
+      "itemsVisible": "{{count}} mục đang hiển thị"
+    },
+    "mobile": {
+      "collapse": "Thu gọn bảng hành trình",
+      "expand": "Mở rộng bảng hành trình"
+    },
+    "lightbox": {
+      "close": "Đóng ảnh xem trước",
+      "alt": "Thư viện ảnh hành trình"
+    },
+    "routeStopFallback": "Điểm dừng trên bản đồ",
+    "routeSummaryFallback": "Tổng quan hành trình"
+  }
 }

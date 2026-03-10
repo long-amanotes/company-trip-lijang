@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import type {
   JourneyFilter,
   JourneyItemStatus,
@@ -70,7 +71,7 @@ export function getItemHeadlineRoute(item: JourneyItemViewModel) {
     return `${fromLabel} → ${toLabel}`;
   }
 
-  return getLocalizedLocationName(item.primaryLocation) || item.subtitle || "Điểm dừng trên bản đồ";
+  return getLocalizedLocationName(item.primaryLocation) || item.subtitle || i18n.t("schedule:journey.routeStopFallback");
 }
 
 export function getItemTimeLabel(item: JourneyItemViewModel) {
@@ -84,7 +85,7 @@ export function getItemTimeLabel(item: JourneyItemViewModel) {
   }
 
   const timeBlock = typeof item.metadata.time_block === "string" ? item.metadata.time_block : null;
-  return getLocalizedTimeBlockLabel(timeBlock) || "Chưa có thời gian";
+  return getLocalizedTimeBlockLabel(timeBlock) || i18n.t("schedule:noTime");
 }
 
 export function resolveSummary(payload: Pick<JourneyPayload, "items">) {
@@ -101,7 +102,7 @@ export function resolveSummary(payload: Pick<JourneyPayload, "items">) {
     last?.toLocation?.airport_code ||
     last?.primaryLocation?.short_label ||
     getLocalizedLocationName(last?.primaryLocation);
-  const routeSummary = firstLabel && lastLabel ? `${firstLabel} → ${lastLabel}` : "Tổng quan hành trình";
+  const routeSummary = firstLabel && lastLabel ? `${firstLabel} → ${lastLabel}` : i18n.t("schedule:journey.routeSummaryFallback");
   const totalLegs = payload.items.filter((item) => item.type === "flight" || item.type === "transfer" || getItemRoutePoints(item).length > 1).length;
 
   return {

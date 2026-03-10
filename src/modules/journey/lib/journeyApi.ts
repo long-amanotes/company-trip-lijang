@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { DEFAULT_TRIP_WEATHER_STOP } from "@/modules/home/lib/trip-config";
 import { resolveJourneyItemStatus, resolveSummary } from "@/modules/journey/lib/journeySelectors";
 import type {
@@ -259,7 +260,7 @@ export async function fetchJourneyPayload(mode: "draft" | "published" = "publish
       summary: {
         tripDays: 0,
         totalLegs: 0,
-        routeSummary: "Tổng quan hành trình",
+        routeSummary: i18n.t("schedule:journey.routeSummaryFallback"),
       },
     };
   }

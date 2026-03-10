@@ -18,6 +18,7 @@ import {
 import { Circle, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, ZoomControl } from "react-leaflet";
 import { divIcon, latLngBounds } from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,7 @@ import {
   getItemHeadlineRoute,
   getItemRoutePoints,
   getItemTimeLabel,
+  resolveSummary,
 } from "@/modules/journey/lib/journeySelectors";
 import type {
   JourneyFilter,
@@ -72,26 +74,20 @@ type JourneyExperienceProps = {
   onHotlineClick?: (item: JourneyItemViewModel) => void;
 };
 
-const FILTERS: Array<{ key: JourneyFilter; label: string }> = [
-  { key: "all", label: "Tất cả" },
-  { key: "flight", label: "Bay" },
-  { key: "transfer", label: "Di chuyển" },
-  { key: "activity", label: "Hoạt động" },
-  { key: "stay", label: "Lưu trú" },
-];
-
-const SCOPES: Array<{ key: JourneyScope; label: string }> = [
-  { key: "today", label: getJourneyScopeLabel("today") },
-  { key: "full-trip", label: getJourneyScopeLabel("full-trip") },
-];
-
-const TYPE_META: Record<JourneyItemType, { label: string; icon: typeof Plane }> = {
-  activity: { label: getJourneyTypeLabel("activity"), icon: Camera },
-  flight: { label: getJourneyTypeLabel("flight"), icon: Plane },
-  note: { label: getJourneyTypeLabel("note"), icon: FileText },
-  stay: { label: getJourneyTypeLabel("stay"), icon: BedDouble },
-  transfer: { label: getJourneyTypeLabel("transfer"), icon: CarFront },
+const TYPE_ICONS: Record<JourneyItemType, typeof Plane> = {
+  activity: Camera,
+  flight: Plane,
+  note: FileText,
+  stay: BedDouble,
+  transfer: CarFront,
 };
+
+function getTypeMeta(type: JourneyItemType) {
+  return {
+    label: getJourneyTypeLabel(type),
+    icon: TYPE_ICONS[type],
+  };
+}
 
 function formatDateTime(value: string | null | undefined) {
   return formatJourneyDateTime(value);
@@ -278,6 +274,7 @@ function JourneyMapCanvas({
   selectedItem: JourneyItemViewModel | null;
   onSelect: (item: JourneyItemViewModel) => void;
 }) {
+  const { t } = useTranslation("schedule");
   const travelItems = useMemo(
     () => items.filter((item) => resolveMapPresentation(item).hasTravelPath),
     [items],
@@ -328,7 +325,7 @@ function JourneyMapCanvas({
                 <div className="space-y-0.5">
                   <div className="text-[11px] font-semibold text-slate-900">{item.title}</div>
                   <div className="text-[10px] text-slate-600">
-                    {TYPE_META[item.type].label} • {getLocalizedLocationName(location)}
+                    {getTypeMeta(item.type).label} • {getLocalizedLocationName(location)}
                   </div>
                 </div>
               </Tooltip>
@@ -366,7 +363,7 @@ function JourneyMapCanvas({
           const markerState = resolveMarkerState(marker, selectedItem);
           const label =
             marker.items.length > 1
-              ? `${getLocalizedLocationName(marker.location) || marker.location.name} • ${marker.items.length} mục`
+              ? `${getLocalizedLocationName(marker.location) || marker.location.name} • ${t("journey.map.itemCount", { count: marker.items.length })}`
               : getLocalizedLocationName(marker.location) || marker.location.name;
 
           return (
@@ -387,7 +384,7 @@ function JourneyMapCanvas({
               >
                 <div className="space-y-0.5">
                   <div className="text-[11px] font-semibold text-slate-900">{label}</div>
-                  <div className="text-[10px] text-slate-600">{TYPE_META[marker.preferredItem.type].label}</div>
+                  <div className="text-[10px] text-slate-600">{getTypeMeta(marker.preferredItem.type).label}</div>
                 </div>
               </Tooltip>
             </Marker>
@@ -399,10 +396,12 @@ function JourneyMapCanvas({
 }
 
 function DetailMeta({ label, value }: { label: string; value: string | null | undefined }) {
+  const { t } = useTranslation("schedule");
+
   return (
     <div className="rounded-2xl border border-white/8 bg-black/20 p-3">
       <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{label}</p>
-      <p className="mt-2 text-sm font-medium text-white">{value || "Chưa xác định"}</p>
+      <p className="mt-2 text-sm font-medium text-white">{value || t("journey.detail.noValue")}</p>
     </div>
   );
 }
@@ -416,7 +415,8 @@ function TimelineCard({
   isSelected: boolean;
   onClick: () => void;
 }) {
-  const meta = TYPE_META[item.type];
+  const { t } = useTranslation("schedule");
+  const meta = getTypeMeta(item.type);
   const Icon = meta.icon;
 
   return (
@@ -455,7 +455,7 @@ function TimelineCard({
               <Clock3 className="h-3 w-3" />
               <span className="truncate">{getItemTimeLabel(item)}</span>
             </span>
-            {item.viewerAssigned && <span className="text-white">Chặng của bạn</span>}
+            {item.viewerAssigned && <span className="text-white">{t("journey.detail.assigned")}</span>}
           </div>
         </div>
       </div>
@@ -478,19 +478,21 @@ function JourneyDetailPanel({
   onHotlineClick: (item: JourneyItemViewModel) => void;
   onClearSelection: () => void;
 }) {
+  const { t } = useTranslation("schedule");
+
   if (!item) {
     return (
       <div className="flex h-full items-center justify-center rounded-[1.75rem] border border-white/8 bg-[rgba(8,8,8,0.72)] p-6 text-center backdrop-blur-xl">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Chi tiết đang chọn</p>
-          <h3 className="mt-3 text-2xl font-semibold text-white">Chọn một mục trong hành trình</h3>
-          <p className="mt-2 text-sm text-slate-400">Bản đồ, timeline và panel chi tiết sẽ đồng bộ ngay khi bạn chọn một mục.</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">{t("journey.detail.selected")}</p>
+          <h3 className="mt-3 text-2xl font-semibold text-white">{t("journey.detail.emptyTitle")}</h3>
+          <p className="mt-2 text-sm text-slate-400">{t("journey.detail.emptyDescription")}</p>
         </div>
       </div>
     );
   }
 
-  const meta = TYPE_META[item.type];
+  const meta = getTypeMeta(item.type);
   const heroImage = getPrimaryDetailImage(item, fallbackImages);
   const description = typeof item.metadata.description === "string" ? item.metadata.description : item.notes;
   const seatMapUrl = typeof item.metadata.seat_map_url === "string" ? item.metadata.seat_map_url : item.flight?.seat_map_url;
@@ -515,7 +517,7 @@ function JourneyDetailPanel({
           type="button"
           onClick={onClearSelection}
           className="absolute right-4 top-4 rounded-full border border-white/12 bg-black/45 p-2 text-white transition-colors hover:bg-black/70"
-          aria-label="Đóng bảng chi tiết"
+          aria-label={t("journey.detail.closePanel")}
         >
           <X className="h-4 w-4" />
         </button>
@@ -524,7 +526,7 @@ function JourneyDetailPanel({
             <span className="rounded-full bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-black">{meta.label}</span>
             {item.viewerAssigned && (
               <span className="rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
-                Của bạn
+                {t("journey.detail.assigned")}
               </span>
             )}
           </div>
@@ -535,27 +537,27 @@ function JourneyDetailPanel({
 
       <div className="custom-scrollbar flex-1 space-y-5 overflow-y-auto overscroll-y-contain p-5">
         <div className="grid grid-cols-2 gap-3">
-          <DetailMeta label="Thời gian" value={getItemTimeLabel(item)} />
-          <DetailMeta label="Trạng thái" value={getJourneyStatusLabel(item.status)} />
+          <DetailMeta label={t("journey.labels.time")} value={getItemTimeLabel(item)} />
+          <DetailMeta label={t("journey.labels.status")} value={getJourneyStatusLabel(item.status)} />
         </div>
 
         {item.type === "flight" && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <DetailMeta label="Hãng bay" value={item.flight?.airline || null} />
-              <DetailMeta label="Chuyến bay" value={item.flight?.code || item.title} />
-              <DetailMeta label="Khởi hành" value={`${item.flight?.origin_airport || "—"} • ${formatDateTime(item.startsAt)}`} />
-              <DetailMeta label="Đến nơi" value={`${item.flight?.destination_airport || "—"} • ${formatDateTime(item.endsAt)}`} />
+              <DetailMeta label={t("journey.labels.airline")} value={item.flight?.airline || null} />
+              <DetailMeta label={t("journey.labels.flight")} value={item.flight?.code || item.title} />
+              <DetailMeta label={t("journey.labels.departure")} value={`${item.flight?.origin_airport || "—"} • ${formatDateTime(item.startsAt)}`} />
+              <DetailMeta label={t("journey.labels.arrival")} value={`${item.flight?.destination_airport || "—"} • ${formatDateTime(item.endsAt)}`} />
               <DetailMeta
-                label="Nhà ga / cổng"
+                label={t("journey.labels.terminalGate")}
                 value={
                   [item.flight?.departure_terminal, item.flight?.departure_gate].filter(Boolean).join(" • ") ||
                   [item.flight?.arrival_terminal, item.flight?.arrival_gate].filter(Boolean).join(" • ")
                 }
               />
-              <DetailMeta label="Thời lượng" value={formatDuration(item.flight?.duration_minutes)} />
-              <DetailMeta label="Hành lý" value={item.flight?.baggage_info || null} />
-              <DetailMeta label="Ghế" value={seatNumber || null} />
+              <DetailMeta label={t("journey.labels.duration")} value={formatDuration(item.flight?.duration_minutes)} />
+              <DetailMeta label={t("journey.labels.baggage")} value={item.flight?.baggage_info || null} />
+              <DetailMeta label={t("journey.labels.seat")} value={seatNumber || null} />
             </div>
 
             <div className="flex flex-col gap-3">
@@ -567,7 +569,7 @@ function JourneyDetailPanel({
                     rel="noreferrer"
                     onClick={() => onOpenSeatMap(item)}
                   >
-                    Xem sơ đồ ghế
+                    {t("journey.actions.viewSeatMap")}
                   </a>
                 </Button>
               )}
@@ -578,19 +580,19 @@ function JourneyDetailPanel({
         {item.type === "transfer" && (
           <div className="grid grid-cols-2 gap-3">
             <DetailMeta
-              label="Phương tiện"
+              label={t("journey.labels.vehicle")}
               value={(typeof item.metadata.vehicle_type === "string" && item.metadata.vehicle_type) || getTransportModeLabel(item.transportMode) || null}
             />
             <DetailMeta
-              label="Điểm đón"
+              label={t("journey.labels.pickupPoint")}
               value={(typeof item.metadata.pickup_point === "string" && item.metadata.pickup_point) || getLocalizedLocationName(item.fromLocation) || null}
             />
             <DetailMeta
-              label="Điểm trả"
+              label={t("journey.labels.dropoffPoint")}
               value={(typeof item.metadata.dropoff_point === "string" && item.metadata.dropoff_point) || getLocalizedLocationName(item.toLocation) || getLocalizedLocationName(item.primaryLocation) || null}
             />
             <DetailMeta
-              label="Giờ đến dự kiến"
+              label={t("journey.labels.estimatedArrival")}
               value={(typeof item.metadata.estimated_arrival === "string" && item.metadata.estimated_arrival) || formatDateTime(item.endsAt)}
             />
           </div>
@@ -598,18 +600,18 @@ function JourneyDetailPanel({
 
         {item.type === "activity" && (
           <div className="grid gap-3">
-            <DetailMeta label="Điểm đến" value={getLocalizedLocationName(item.primaryLocation) || item.scheduleSource?.location || null} />
-            <DetailMeta label="Khung giờ" value={(typeof item.metadata.time_range === "string" && item.metadata.time_range) || item.subtitle} />
+            <DetailMeta label={t("journey.labels.destination")} value={getLocalizedLocationName(item.primaryLocation) || item.scheduleSource?.location || null} />
+            <DetailMeta label={t("journey.labels.timeRange")} value={(typeof item.metadata.time_range === "string" && item.metadata.time_range) || item.subtitle} />
           </div>
         )}
 
         {item.type === "stay" && (
           <div className="grid grid-cols-2 gap-3">
-            <DetailMeta label="Khách sạn" value={getLocalizedLocationName(item.primaryLocation) || item.title} />
-            <DetailMeta label="Địa chỉ" value={item.primaryLocation?.address || (typeof item.metadata.address === "string" ? item.metadata.address : null)} />
-            <DetailMeta label="Phòng / tòa" value={typeof item.metadata.room === "string" ? item.metadata.room : null} />
+            <DetailMeta label={t("journey.labels.hotel")} value={getLocalizedLocationName(item.primaryLocation) || item.title} />
+            <DetailMeta label={t("journey.labels.address")} value={item.primaryLocation?.address || (typeof item.metadata.address === "string" ? item.metadata.address : null)} />
+            <DetailMeta label={t("journey.labels.roomBuilding")} value={typeof item.metadata.room === "string" ? item.metadata.room : null} />
             <DetailMeta
-              label="Ghi chú nhận phòng"
+              label={t("journey.labels.checkInNote")}
               value={
                 (typeof item.metadata.check_in_note === "string" && item.metadata.check_in_note) ||
                 (typeof item.metadata.check_out_note === "string" && item.metadata.check_out_note) ||
@@ -628,14 +630,14 @@ function JourneyDetailPanel({
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-white">{item.contact.name}</p>
-                  <p className="text-xs text-slate-400">{item.contact.role || "Liên hệ hỗ trợ hành trình"} • {item.contact.phone}</p>
+                  <p className="text-xs text-slate-400">{item.contact.role || t("journey.detail.contactFallback")} • {item.contact.phone}</p>
                 </div>
               </div>
               {contactPhoneHref && (
                 <Button asChild variant="outline" className="h-10 rounded-full border-white/12 bg-transparent px-4 text-xs text-white hover:bg-white/[0.06]">
                   <a href={contactPhoneHref} onClick={() => onHotlineClick(item)}>
                     <Phone className="mr-2 h-3.5 w-3.5" />
-                    Gọi
+                    {t("journey.actions.call")}
                   </a>
                 </Button>
               )}
@@ -645,7 +647,7 @@ function JourneyDetailPanel({
 
         {description && (
           <div className="rounded-[1.35rem] border border-white/8 bg-white/[0.03] p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Ghi chú</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t("journey.detail.notes")}</p>
             <p className="mt-3 text-sm leading-6 text-slate-300">{description}</p>
           </div>
         )}
@@ -654,8 +656,8 @@ function JourneyDetailPanel({
           <div className="rounded-[1.35rem] border border-white/8 bg-white/[0.03] p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Thư viện ảnh</p>
-                <p className="mt-1 text-sm text-slate-300">Ảnh gợi ý cho điểm đến và bối cảnh hành trình.</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t("journey.detail.imageLibrary")}</p>
+                <p className="mt-1 text-sm text-slate-300">{t("journey.detail.imageLibraryDescription")}</p>
               </div>
               <Button
                 variant="ghost"
@@ -669,7 +671,7 @@ function JourneyDetailPanel({
                 }}
               >
                 <Images className="mr-2 h-4 w-4" />
-                Mở ảnh lớn
+                {t("journey.detail.openLargeImage")}
               </Button>
             </div>
           </div>
@@ -710,6 +712,7 @@ export function JourneyExperience({
   onSeatMapOpen,
   onHotlineClick,
 }: JourneyExperienceProps) {
+  const { t, i18n } = useTranslation("schedule");
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<JourneyFilter>("all");
   const [scope, setScope] = useState<JourneyScope>("full-trip");
@@ -734,6 +737,28 @@ export function JourneyExperience({
     selectedItem?.imageUrls.length ? null : selectedItem?.imageLocationLabel || null,
     Boolean(selectedItem && selectedItem.imageUrls.length === 0),
   );
+  const filters = useMemo<Array<{ key: JourneyFilter; label: string }>>(
+    () => [
+      { key: "all", label: t("journey.filters.all") },
+      { key: "flight", label: t("journey.filters.flight") },
+      { key: "transfer", label: t("journey.filters.transfer") },
+      { key: "activity", label: t("journey.filters.activity") },
+      { key: "stay", label: t("journey.filters.stay") },
+    ],
+    [i18n.language, t],
+  );
+  const scopes = useMemo<Array<{ key: JourneyScope; label: string }>>(
+    () => [
+      { key: "today", label: getJourneyScopeLabel("today") },
+      { key: "full-trip", label: getJourneyScopeLabel("full-trip") },
+    ],
+    [i18n.language],
+  );
+  const summaryItems = visibleItems.length > 0 ? visibleItems : payload?.items || [];
+  const routeSummary = useMemo(() => resolveSummary({ items: summaryItems }).routeSummary, [summaryItems, i18n.language]);
+  const summaryTripDays = new Set(summaryItems.map((item) => item.tripDay).filter((value): value is number => typeof value === "number")).size;
+  const summaryLegs = summaryItems.filter((item) => item.type === "flight" || item.type === "transfer" || getItemRoutePoints(item).length > 1).length;
+  const selectedTypeLabel = selectedItem ? getTypeMeta(selectedItem.type).label : t("journey.summary.noneSelected");
 
   useEffect(() => {
     if (selectedItemId !== undefined) {
@@ -785,7 +810,7 @@ export function JourneyExperience({
       observer.disconnect();
       window.removeEventListener("resize", updateOffset);
     };
-  }, [payload?.items.length, payload?.summary.routeSummary, selectedItem?.id, filter, scope]);
+  }, [payload?.items.length, routeSummary, selectedItem?.id, filter, scope]);
 
   if (isLoading) {
     return <JourneyLoadingState mode={mode} />;
@@ -804,10 +829,10 @@ export function JourneyExperience({
         </div>
         <div className="absolute inset-0 flex items-center justify-center p-6">
           <div className="max-w-lg rounded-[1.75rem] border border-white/10 bg-[rgba(8,8,8,0.74)] p-8 text-center backdrop-blur-xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Hành trình</p>
-            <h2 className="mt-3 text-4xl font-semibold text-white">Chưa có dữ liệu hành trình</h2>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">{t("journey.title")}</p>
+            <h2 className="mt-3 text-4xl font-semibold text-white">{t("journey.empty.title")}</h2>
             <p className="mt-3 text-sm leading-6 text-slate-400">
-              Bản đồ đã sẵn sàng, nhưng bản hành trình đã xuất bản vẫn chưa có mục nào. Hãy thêm dữ liệu trong Journey Composer hoặc khởi tạo từ Flights và Schedule.
+              {t("journey.empty.description")}
             </p>
           </div>
         </div>
@@ -834,12 +859,6 @@ export function JourneyExperience({
     setSelected(item.id);
   };
 
-  const summaryItems = visibleItems.length > 0 ? visibleItems : payload.items;
-  const selectedTypeLabel = selectedItem ? TYPE_META[selectedItem.type].label : "Chưa chọn";
-  const summaryTripDays = new Set(summaryItems.map((item) => item.tripDay).filter((value): value is number => typeof value === "number")).size;
-  const summaryLegs = summaryItems.filter((item) => item.type === "flight" || item.type === "transfer" || getItemRoutePoints(item).length > 1).length;
-  const routeSummary = payload.summary.routeSummary;
-
   return (
     <div
       className={cn(
@@ -860,7 +879,7 @@ export function JourneyExperience({
           className="h-10 rounded-full border border-white/10 bg-[rgba(8,8,8,0.76)] px-4 text-xs font-semibold text-white shadow-[0_18px_40px_rgba(0,0,0,0.28)] backdrop-blur-xl hover:bg-[rgba(15,23,42,0.92)]"
         >
           <MapPinned className="mr-2 h-4 w-4" />
-          {isMapFocusMode ? "Hiện bảng" : "Toàn cảnh"}
+          {isMapFocusMode ? t("journey.actions.showPanels") : t("journey.actions.fullMap")}
         </Button>
       </div>
 
@@ -873,8 +892,8 @@ export function JourneyExperience({
         <div ref={summaryPanelRef} className="rounded-[1.6rem] border border-white/10 bg-[rgba(8,8,8,0.76)] p-5 backdrop-blur-xl">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-500">Hành trình</p>
-              <h1 className="mt-2 text-[1.7rem] font-semibold leading-tight text-white 2xl:text-3xl">Hành trình</h1>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-500">{t("journey.title")}</p>
+              <h1 className="mt-2 text-[1.7rem] font-semibold leading-tight text-white 2xl:text-3xl">{t("journey.title")}</h1>
               <p className="mt-1 text-sm text-slate-400">{routeSummary}</p>
             </div>
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white">
@@ -883,7 +902,7 @@ export function JourneyExperience({
           </div>
 
           <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
-            {FILTERS.map((entry) => (
+            {filters.map((entry) => (
               <button
                 key={entry.key}
                 type="button"
@@ -902,7 +921,7 @@ export function JourneyExperience({
           </div>
 
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-            {SCOPES.map((entry) => (
+            {scopes.map((entry) => (
               <button
                 key={entry.key}
                 type="button"
@@ -924,19 +943,19 @@ export function JourneyExperience({
 
           <div className="mt-5 grid grid-cols-2 gap-2 text-left">
             <div className="rounded-2xl border border-white/8 bg-black/20 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Số ngày</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t("journey.labels.tripDays")}</p>
               <p className="mt-2 text-sm font-semibold text-white">{summaryTripDays || payload.summary.tripDays}</p>
             </div>
             <div className="rounded-2xl border border-white/8 bg-black/20 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Tổng chặng</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t("journey.labels.totalLegs")}</p>
               <p className="mt-2 text-sm font-semibold text-white">{summaryLegs || payload.summary.totalLegs}</p>
             </div>
             <div className="rounded-2xl border border-white/8 bg-black/20 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Đang chọn</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t("journey.labels.selected")}</p>
               <p className="mt-2 text-sm font-semibold text-white">{selectedTypeLabel}</p>
             </div>
             <div className="rounded-2xl border border-white/8 bg-black/20 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Trạng thái</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t("journey.labels.status")}</p>
               <p className="mt-2 text-sm font-semibold text-white">{getJourneyStatusLabel(selectedItem?.status || null)}</p>
             </div>
           </div>
@@ -953,8 +972,8 @@ export function JourneyExperience({
         <div className="flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-white/10 bg-[rgba(8,8,8,0.76)] backdrop-blur-xl">
           <div className="flex items-center justify-between border-b border-white/6 px-5 py-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">Dòng thời gian</p>
-              <p className="mt-1 text-sm text-slate-300">{visibleItems.length} mục đang hiển thị</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">{t("journey.timeline.title")}</p>
+              <p className="mt-1 text-sm text-slate-300">{t("journey.timeline.itemsVisible", { count: visibleItems.length })}</p>
             </div>
             <MapPinned className="h-4 w-4 text-slate-400" />
           </div>
@@ -1001,7 +1020,7 @@ export function JourneyExperience({
             type="button"
             onClick={() => setMobileExpanded((current) => !current)}
             className="mx-auto mt-3 flex h-8 w-12 items-center justify-center rounded-full bg-white/[0.08] text-slate-300"
-            aria-label={mobileExpanded ? "Thu gọn bảng hành trình" : "Mở rộng bảng hành trình"}
+            aria-label={mobileExpanded ? t("journey.mobile.collapse") : t("journey.mobile.expand")}
           >
             <ChevronUp className={cn("h-4 w-4 transition-transform", mobileExpanded && "rotate-180")} />
           </button>
@@ -1011,7 +1030,7 @@ export function JourneyExperience({
               <div className="mb-4 rounded-[1.35rem] border border-white/8 bg-white/[0.03] p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{TYPE_META[selectedItem.type].label}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{getTypeMeta(selectedItem.type).label}</p>
                     <p className="mt-2 text-lg font-semibold text-white">{selectedItem.title}</p>
                     <p className="mt-1 text-sm text-slate-400">{getItemHeadlineRoute(selectedItem)}</p>
                   </div>
@@ -1053,11 +1072,11 @@ export function JourneyExperience({
             type="button"
             onClick={() => setLightboxImage(null)}
             className="absolute right-5 top-5 rounded-full border border-white/15 bg-black/35 p-2 text-white"
-            aria-label="Đóng ảnh xem trước"
+            aria-label={t("journey.lightbox.close")}
           >
             <X className="h-4 w-4" />
           </button>
-          <img src={lightboxImage} alt="Thư viện ảnh hành trình" className="max-h-full max-w-full rounded-[1.5rem] object-contain shadow-2xl" />
+          <img src={lightboxImage} alt={t("journey.lightbox.alt")} className="max-h-full max-w-full rounded-[1.5rem] object-contain shadow-2xl" />
         </div>
       )}
 

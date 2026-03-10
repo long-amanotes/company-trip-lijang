@@ -25,7 +25,7 @@ const LOCATION_NAME_ALIASES_VI: Record<string, string> = {
   "Shuhe Ancient Town": "Phố cổ Thúc Hà",
 };
 
-const AIRPORT_CODE_ALIASES: Record<string, string> = {
+const AIRPORT_CODE_ALIASES_VI: Record<string, string> = {
   SGN: "Sân bay Tân Sơn Nhất",
   HPH: "Sân bay Cát Bi",
   LJG: "Sân bay Lệ Giang Tam Nghĩa",
@@ -62,8 +62,8 @@ export function getJourneyStatusLabel(status: JourneyItemStatus): string {
 export function getLocalizedLocationName(location: Pick<JourneyLocation, "name" | "airport_code"> | null | undefined): string | null {
   if (!location) return null;
   const isVi = getLocale() === "vi";
-  if (location.airport_code && AIRPORT_CODE_ALIASES[location.airport_code]) {
-    return AIRPORT_CODE_ALIASES[location.airport_code];
+  if (isVi && location.airport_code && AIRPORT_CODE_ALIASES_VI[location.airport_code]) {
+    return AIRPORT_CODE_ALIASES_VI[location.airport_code];
   }
   if (isVi && LOCATION_NAME_ALIASES_VI[location.name]) {
     return LOCATION_NAME_ALIASES_VI[location.name];
