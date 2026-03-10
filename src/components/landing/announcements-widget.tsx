@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { getSemanticStatusColors } from "@/lib/status-colors";
 import { supabaseClient } from "@/utility/supabase-client";
 import type { Database } from "@/types/database";
+import { replaceEmojiShortcodes } from "@/modules/posts/lib/announcement-utils";
 
 type Announcement = Database["public"]["Tables"]["announcements"]["Row"];
 type AnnouncementSeverity = Announcement["severity"];
@@ -15,6 +16,11 @@ type AnnouncementsWidgetProps = {
 };
 
 const MAX_PUBLIC_NOTICES = 5;
+
+function getPublicAnnouncementTitle(announcement: Announcement) {
+  const rawTitle = (announcement.title ?? "").replace(/\s+/g, " ").trim() || "Announcement";
+  return replaceEmojiShortcodes(rawTitle);
+}
 
 const severityConfigKeys: Record<
   Exclude<AnnouncementSeverity, null>,
@@ -55,7 +61,6 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
         .from("announcements")
         .select("*")
         .eq("is_public", true)
-        .eq("is_pinned", true)
         .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
         .order("published_at", { ascending: false });
 
@@ -114,7 +119,7 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
               <div className="flex-grow">
                 <div className="flex items-start gap-2 mb-1">
                   <p className="text-[15px] font-bold text-white group-hover:text-primary transition-colors flex-grow">
-                    {announcement.title}
+                    {getPublicAnnouncementTitle(announcement)}
                   </p>
                   <Badge
                     variant="outline"
