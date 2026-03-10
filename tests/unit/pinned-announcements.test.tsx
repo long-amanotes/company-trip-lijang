@@ -48,4 +48,23 @@ describe("PinnedAnnouncements", () => {
     expect(screen.getByText("[Pinned update title]")).toBeInTheDocument();
     expect(screen.queryByText("Long body content that should never appear inside the pinned teaser card.")).not.toBeInTheDocument();
   });
+
+  it("renders emoji shortcodes in pinned titles as icons on a single line", () => {
+    render(
+      <MemoryRouter>
+        <PinnedAnnouncements
+          posts={[
+            createAnnouncement({
+              title: "[Lijiang Trip 2026: Passport & Profile Photo Session Details]\n:camera_with_flash::airplane:"
+            })
+          ]}
+        />
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.getByText("[Lijiang Trip 2026: Passport & Profile Photo Session Details] 📸✈️")
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/:camera_with_flash:|:airplane:/)).not.toBeInTheDocument();
+  });
 });

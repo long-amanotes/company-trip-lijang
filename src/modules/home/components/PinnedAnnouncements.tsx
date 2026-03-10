@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { trackAnnouncementOpened } from "@/analytics/analytics-service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPostPath } from "@/lib/post-paths";
+import { replaceEmojiShortcodes } from "@/modules/posts/lib/announcement-utils";
 import type { FeedPost } from "@/modules/posts/types/post.types";
 
 interface PinnedAnnouncementsProps {
@@ -28,7 +29,8 @@ function formatAnnouncementDate(value: string | null, fallbackValue: string) {
 }
 
 function getPinnedAnnouncementTitle(post: FeedPost) {
-  return post.title?.trim() || "Announcement";
+  const rawTitle = post.title?.replace(/\s+/g, " ").trim() || "Announcement";
+  return replaceEmojiShortcodes(rawTitle);
 }
 
 function AnnouncementLink({ post, mobile = false }: { post: FeedPost; mobile?: boolean }) {
