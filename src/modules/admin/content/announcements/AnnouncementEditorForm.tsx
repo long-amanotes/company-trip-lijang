@@ -1,9 +1,11 @@
 import { Loader2, Trash2 } from "lucide-react";
+import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { AdminContentEditorToolbar } from "@/modules/admin/shared/AdminContentEditorToolbar";
 import { useAnnouncementMentions } from "@/modules/posts/hooks/usePosts";
 import { extractAnnouncementMentions } from "@/modules/posts/lib/announcement-utils";
 import type { PostFormValues } from "@/modules/posts/types/post.types";
@@ -29,6 +31,7 @@ export function AnnouncementEditorForm({
   onSubmit,
   value
 }: AnnouncementEditorFormProps) {
+  const contentTextareaRef = useRef<HTMLTextAreaElement>(null);
   const mentionDirectoryQuery = useAnnouncementMentions();
   const mentionDirectory = mentionDirectoryQuery.data ?? [];
   const mentions = extractAnnouncementMentions(`${value.title}\n${value.content}`, mentionDirectory);
@@ -56,15 +59,25 @@ export function AnnouncementEditorForm({
           <Input value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} placeholder="[Announcement title]" />
         </label>
 
-        <label className="grid gap-2 text-sm">
-          <span className="font-medium text-slate-700">Raw Slack mrkdwn</span>
+        <div className="grid gap-2 text-sm">
+          <label htmlFor="announcement-content" className="font-medium text-slate-700">
+            Raw Slack mrkdwn
+          </label>
+          <AdminContentEditorToolbar
+            mode="mrkdwn"
+            textareaRef={contentTextareaRef}
+            value={value.content}
+            onChange={(nextContent) => onChange({ ...value, content: nextContent })}
+          />
           <Textarea
+            id="announcement-content"
+            ref={contentTextareaRef}
             rows={14}
             value={value.content}
             onChange={(event) => onChange({ ...value, content: event.target.value })}
             placeholder="Paste or edit the announcement body in Slack-style mrkdwn"
           />
-        </label>
+        </div>
 
         <div className="rounded-[1.25rem] border border-white/10 bg-white/[0.04] px-4 py-3">
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Available mention aliases</p>

@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { AdminContentEditorToolbar } from "@/modules/admin/shared/AdminContentEditorToolbar";
 import { AdminDrawer } from "@/modules/admin/shared/AdminDrawer";
 import type { Database } from "@/types/database";
 
@@ -28,6 +29,7 @@ export function ContentBlockFormDrawer({
   onCreate,
   onUpdate,
 }: ContentBlockFormDrawerProps) {
+  const contentTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [category, setCategory] = useState(defaultCategory);
@@ -161,11 +163,20 @@ export function ContentBlockFormDrawer({
 
         <div>
           <label className={labelCls}>Content (Markdown)</label>
+          <div className="mt-2">
+            <AdminContentEditorToolbar
+              mode="markdown"
+              textareaRef={contentTextareaRef}
+              value={contentMarkdown}
+              onChange={setContentMarkdown}
+            />
+          </div>
           <textarea
+            ref={contentTextareaRef}
             value={contentMarkdown}
             onChange={(e) => setContentMarkdown(e.target.value)}
             rows={12}
-            className="min-h-[200px] w-full resize-y rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-white/15"
+            className="mt-2 min-h-[200px] w-full resize-y rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-white/15"
             placeholder="## Heading&#10;Body text..."
           />
         </div>
