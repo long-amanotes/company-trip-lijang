@@ -281,59 +281,64 @@ export function getStoredAttribution() {
 }
 
 export function inferRouteContext(pathname: string) {
-  if (pathname.startsWith("/admin/analytics/feature-interest")) {
+  const normalizedPath = pathname.split(/[?#]/, 1)[0] || pathname;
+
+  if (normalizedPath.startsWith("/admin/analytics/feature-interest")) {
     return { moduleName: "admin_analytics", pageName: "feature_interest", screenName: "feature_interest" };
   }
-  if (pathname.startsWith("/admin/analytics/paths")) {
+  if (normalizedPath.startsWith("/admin/analytics/paths")) {
     return { moduleName: "admin_analytics", pageName: "path_explorer", screenName: "path_explorer" };
   }
-  if (pathname.startsWith("/admin/analytics/funnels")) {
+  if (normalizedPath.startsWith("/admin/analytics/funnels")) {
     return { moduleName: "admin_analytics", pageName: "funnels", screenName: "funnels" };
   }
-  if (pathname.startsWith("/admin/analytics/content-interest")) {
+  if (normalizedPath.startsWith("/admin/analytics/content-interest")) {
     return { moduleName: "admin_analytics", pageName: "content_interest", screenName: "content_interest" };
   }
-  if (pathname.startsWith("/admin/analytics/qna-behavior")) {
+  if (normalizedPath.startsWith("/admin/analytics/qna-behavior")) {
     return { moduleName: "admin_analytics", pageName: "qna_behavior", screenName: "qna_behavior" };
   }
-  if (pathname.startsWith("/admin/analytics/sessions")) {
+  if (normalizedPath.startsWith("/admin/analytics/sessions-v2")) {
+    return { moduleName: "admin_analytics", pageName: "session_explorer_v2", screenName: "session_explorer_v2" };
+  }
+  if (normalizedPath.startsWith("/admin/analytics/sessions")) {
     return { moduleName: "admin_analytics", pageName: "session_explorer", screenName: "session_explorer" };
   }
-  if (pathname.startsWith("/admin/analytics/tracking-health")) {
+  if (normalizedPath.startsWith("/admin/analytics/tracking-health")) {
     return { moduleName: "admin_analytics", pageName: "tracking_health", screenName: "tracking_health" };
   }
-  if (pathname.startsWith("/admin/analytics")) {
+  if (normalizedPath.startsWith("/admin/analytics")) {
     return { moduleName: "admin_analytics", pageName: "analytics_overview", screenName: "analytics_overview" };
   }
-  if (pathname.startsWith("/admin/")) {
-    return { moduleName: "admin", pageName: pathname.replace(/^\/admin\//, "").replaceAll("/", "_"), screenName: "admin" };
+  if (normalizedPath.startsWith("/admin/")) {
+    return { moduleName: "admin", pageName: normalizedPath.replace(/^\/admin\//, "").replaceAll("/", "_"), screenName: "admin" };
   }
-  if (pathname.startsWith("/dashboard")) {
+  if (normalizedPath.startsWith("/dashboard")) {
     return { moduleName: "home", pageName: "dashboard", screenName: "dashboard" };
   }
-  if (pathname.startsWith("/journey")) {
+  if (normalizedPath.startsWith("/journey")) {
     return { moduleName: "journey", pageName: "journey", screenName: "journey" };
   }
-  if (pathname.startsWith("/info")) {
+  if (normalizedPath.startsWith("/info")) {
     return { moduleName: "info", pageName: "info", screenName: "info" };
   }
-  if (pathname.startsWith("/qna")) {
+  if (normalizedPath.startsWith("/qna")) {
     return { moduleName: "qna", pageName: "qna", screenName: "qna" };
   }
-  if (pathname.startsWith("/announcements")) {
+  if (normalizedPath.startsWith("/announcements")) {
     return { moduleName: "announcements", pageName: "announcements", screenName: "announcements" };
   }
-  if (pathname.startsWith("/profile")) {
+  if (normalizedPath.startsWith("/profile")) {
     return { moduleName: "profile", pageName: "profile", screenName: "profile" };
   }
-  if (pathname === "/") {
+  if (normalizedPath === "/") {
     return { moduleName: "landing", pageName: "public_home", screenName: "public_home" };
   }
 
   return {
-    moduleName: pathname.split("/").filter(Boolean)[0] || "unknown",
-    pageName: pathname.replace(/^\//, "").replaceAll("/", "_") || "unknown",
-    screenName: pathname.replace(/^\//, "").replaceAll("/", "_") || "unknown",
+    moduleName: normalizedPath.split("/").filter(Boolean)[0] || "unknown",
+    pageName: normalizedPath.replace(/^\//, "").replaceAll("/", "_") || "unknown",
+    screenName: normalizedPath.replace(/^\//, "").replaceAll("/", "_") || "unknown",
   };
 }
 
@@ -421,12 +426,13 @@ export function buildBaseAnalyticsProps(
   eventName: AnalyticsEventName,
   role: AnalyticsRole,
   userId: string | null,
-  pathname: string,
+  pagePath: string,
 ): AnalyticsBaseProps {
   const win = getWindow();
   const { browser, deviceType, os } = parseUserAgent();
   const attribution = getStoredAttribution();
-  const routeContext = inferRouteContext(pathname);
+  const resolvedPagePath = pagePath || `${win?.location.pathname ?? "/"}${win?.location.search ?? ""}`;
+  const routeContext = inferRouteContext(resolvedPagePath);
   const session = ensureAnalyticsSession().session;
 
   return {
@@ -440,6 +446,7 @@ export function buildBaseAnalyticsProps(
     locale: win?.navigator.language || document.documentElement.lang || "vi",
     module_name: routeContext.moduleName,
     os,
+    page_path: resolvedPagePath,
     page_name: routeContext.pageName,
     platform: "web",
     referrer_url: document.referrer || null,
@@ -457,4 +464,3 @@ export function buildBaseAnalyticsProps(
     utm_source: attribution.utm_source,
   };
 }
-

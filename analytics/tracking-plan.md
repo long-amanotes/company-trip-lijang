@@ -42,6 +42,7 @@
 - Base properties are appended by `analytics-service.ts`, not by UI components.
 - UI code must only call typed helpers from `src/analytics/analytics-service.ts`.
 - Route tracking is centralized in `AnalyticsRouteTracker.tsx`.
+- Deep content movement is tracked through curated `scroll_depth_reached` and `page_section_viewed` events, not cursor-level playback.
 - Admin analytics pages must not call PostHog directly from the browser.
 
 ## Change process

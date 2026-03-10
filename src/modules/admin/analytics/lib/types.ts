@@ -6,6 +6,7 @@ export type AnalyticsReportName =
   | "content_interest"
   | "qna_behavior"
   | "sessions"
+  | "sessions_v2"
   | "tracking_health";
 
 export type AnalyticsDateRangeKey = "24h" | "7d" | "30d";
@@ -120,6 +121,63 @@ export type AnalyticsSessionRow = {
   userLabel: string;
 };
 
+export type AnalyticsSessionUser = {
+  avatarUrl: string | null;
+  currentPageLabel: string | null;
+  currentPagePath: string | null;
+  displayName: string | null;
+  email: string | null;
+  isGuest: boolean;
+  isLive: boolean;
+  label: string;
+  lastSeenAt: string | null;
+  userId: string | null;
+};
+
+export type AnalyticsSessionStep = {
+  clickTarget: string | null;
+  contentId: string | null;
+  contentKind: string | null;
+  ctaName: string | null;
+  detail: string | null;
+  durationMs: number | null;
+  eventName: string;
+  id: string;
+  pagePath: string;
+  scrollBucket: number | null;
+  sectionKey: string | null;
+  severity: "normal" | "warning" | "critical";
+  timestamp: string;
+};
+
+export type AnalyticsSessionV2Row = {
+  durationMs: number;
+  entryPath: string;
+  eventCount: number;
+  friction: boolean;
+  frictionTags: string[];
+  hasReplay: boolean;
+  healthScore: number;
+  id: string;
+  lastPath: string;
+  replayUrl: string | null;
+  summary: string;
+  user: AnalyticsSessionUser;
+};
+
+export type AnalyticsSessionDetail = AnalyticsSessionV2Row & {
+  steps: AnalyticsSessionStep[];
+};
+
+export type AnalyticsSessionsV2Report = {
+  funnels: AnalyticsFunnelRow[];
+  page: number;
+  pageSize: number;
+  selectedSession: AnalyticsSessionDetail | null;
+  sessions: AnalyticsSessionV2Row[];
+  totalCount: number;
+};
+
 export type AnalyticsHealthIssue = {
   count: number;
   id: string;
@@ -178,6 +236,7 @@ export type AnalyticsReportPayloadMap = {
   paths: AnalyticsPathExplorerReport;
   qna_behavior: AnalyticsQnaReport;
   sessions: AnalyticsSessionsReport;
+  sessions_v2: AnalyticsSessionsV2Report;
   tracking_health: AnalyticsTrackingHealthReport;
 };
 
@@ -233,4 +292,3 @@ export function formatDurationMs(durationMs: number) {
 export function formatPercent(value: number) {
   return `${Math.round(value * 100)}%`;
 }
-

@@ -1,6 +1,7 @@
 import { Archive, Pin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { useAnalyticsScrollBuckets, useAnalyticsSectionVisibility } from "@/analytics/analytics-content-tracking";
 import { PageContainer } from "@/components/layout/page-container";
 import { PostCard } from "@/modules/posts/components/PostCard";
 import { useAnnouncementArchive } from "@/modules/posts/hooks/usePosts";
@@ -8,6 +9,16 @@ import { useAnnouncementArchive } from "@/modules/posts/hooks/usePosts";
 export function AnnouncementsPage() {
   const { t } = useTranslation("announcements");
   const archiveQuery = useAnnouncementArchive();
+  const listRef = useAnalyticsSectionVisibility({
+    contentId: "announcement_archive",
+    contentKind: "announcement",
+    sectionKey: "announcement_archive_list",
+  });
+
+  useAnalyticsScrollBuckets({
+    contentId: "announcement_archive",
+    contentKind: "announcement",
+  });
 
   return (
     <PageContainer className="space-y-6 pb-16">
@@ -25,7 +36,7 @@ export function AnnouncementsPage() {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03]">
+      <section ref={listRef} className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03]">
         {archiveQuery.isLoading &&
           Array.from({ length: 3 }).map((_, index) => (
             <div key={index} className="border-b border-white/8 px-6 py-6 last:border-b-0">

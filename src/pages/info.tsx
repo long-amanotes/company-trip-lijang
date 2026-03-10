@@ -7,6 +7,7 @@ import {
   trackGuideSectionExpanded,
   trackInfoViewed,
 } from "@/analytics/analytics-service";
+import { useAnalyticsScrollBuckets, useAnalyticsSectionVisibility } from "@/analytics/analytics-content-tracking";
 import { PageContainer } from "@/components/layout/page-container";
 import {
   Accordion,
@@ -37,6 +38,11 @@ const guides = [
 export function InfoPage() {
   const { t } = useTranslation("info");
 
+  useAnalyticsScrollBuckets({
+    contentId: "info_guides",
+    contentKind: "guide",
+  });
+
   useEffect(() => {
     void trackInfoViewed();
   }, []);
@@ -62,38 +68,50 @@ export function InfoPage() {
             }}
           >
             {guides.map((guide) => (
-              <AccordionItem key={guide.slug} value={guide.slug}>
-                <AccordionTrigger>{guide.title}</AccordionTrigger>
-                <AccordionContent>
-                  <article className="prose prose-slate max-w-none text-sm">
-                    <ReactMarkdown
-                      components={{
-                        a: ({ href, children, ...props }) => (
-                          <a
-                            {...props}
-                            href={href}
-                            onClick={() => {
-                              if (!href) {
-                                return;
-                              }
-
-                              void trackExternalLinkClicked(href, guide.slug);
-                            }}
-                          >
-                            {children}
-                          </a>
-                        ),
-                      }}
-                    >
-                      {guide.markdown}
-                    </ReactMarkdown>
-                  </article>
-                </AccordionContent>
-              </AccordionItem>
+              <GuideSection key={guide.slug} guide={guide} />
             ))}
           </Accordion>
         </CardContent>
       </Card>
     </PageContainer>
+  );
+}
+
+function GuideSection({ guide }: { guide: typeof guides[number] }) {
+  const sectionRef = useAnalyticsSectionVisibility({
+    contentId: guide.slug,
+    contentKind: "guide",
+    sectionKey: guide.slug,
+  });
+
+  return (
+    <AccordionItem value={guide.slug}>
+      <AccordionTrigger>{guide.title}</AccordionTrigger>
+      <AccordionContent>
+        <article ref={sectionRef} className="prose prose-slate max-w-none text-sm">
+          <ReactMarkdown
+            components={{
+              a: ({ href, children, ...props }) => (
+                <a
+                  {...props}
+                  href={href}
+                  onClick={() => {
+                    if (!href) {
+                      return;
+                    }
+
+                    void trackExternalLinkClicked(href, guide.slug);
+                  }}
+                >
+                  {children}
+                </a>
+              ),
+            }}
+          >
+            {guide.markdown}
+          </ReactMarkdown>
+        </article>
+      </AccordionContent>
+    </AccordionItem>
   );
 }

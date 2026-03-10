@@ -58,6 +58,12 @@
 - Friction session: any `error_occurred` or rage-click heuristic from repeated `ui_click`.
 - Health score: starts at `100` and subtracts for low quality, friction, and very low meaningful interaction.
 
+## Session Explorer V2
+- Source: `posthog-query` `sessions_v2` report, plus `profiles` and `user_active_views` enrichment.
+- Session list: paginated server-side summaries filtered by query, friction, replay, and live presence.
+- Selected session: ordered event timeline with `page_path`, content context, scroll milestones, section visibility, and replay availability.
+- Live badge: user has a `user_active_views` record within the active presence TTL.
+
 ## Tracking Health
 - Total events: raw analytics row count in range.
 - Missing events: live phase 1 events with zero observations.

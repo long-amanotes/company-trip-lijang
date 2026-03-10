@@ -78,5 +78,11 @@ describe("analytics utils", () => {
       pageName: "session_explorer",
       screenName: "session_explorer",
     });
+
+    expect(inferRouteContext("/admin/analytics/sessions-v2?range=24h")).toEqual({
+      moduleName: "admin_analytics",
+      pageName: "session_explorer_v2",
+      screenName: "session_explorer_v2",
+    });
   });
 });

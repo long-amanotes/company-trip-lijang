@@ -43,8 +43,8 @@ export function AnalyticsSessionExplorerPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Session Explorer"
-        description="Session quality, event timeline previews, and replay deep links."
+        title="Session Explorer V1"
+        description="Legacy session quality view with timeline previews and replay deep links."
         actions={
           <AnalyticsFilterToolbar
             compare={compare}

@@ -27,6 +27,7 @@ const sharedRequiredProperties = [
   "event_name",
   "locale",
   "os",
+  "page_path",
   "page_name",
   "platform",
   "role",
@@ -117,9 +118,10 @@ export const trackingSchema: Record<AnalyticsEventName, AnalyticsSchemaEntry> = 
   funnel_selected: entry("Admin funnel selected.", "Admin switches or opens a funnel definition.", "Product", "Admin Analytics", "client", ["click_target"], [], ["Funnels"]),
   replay_opened: entry("Admin opened an external replay deep-link.", "Admin clicks replay deep link from sessions page.", "Product", "Admin Analytics", "client", ["click_target"], ["cta_name"], ["Session Explorer"]),
   tracking_health_viewed: entry("Admin opened tracking health.", "Tracking health page becomes active.", "Product", "Admin Analytics", "client", [], [], ["Tracking Health"]),
+  scroll_depth_reached: entry("User hit a tracked scroll milestone.", "Scroll progress crosses a curated bucket on a content-heavy page.", "Product", "Core", "client", ["scroll_bucket"], ["content_id", "content_kind"], ["Session Explorer"]),
+  page_section_viewed: entry("A tracked content section entered the viewport.", "A monitored content section becomes visible in the viewport.", "Product", "Core", "client", ["section_key"], ["content_id", "content_kind"], ["Session Explorer"]),
 };
 
 export function getSchemaEntry(eventName: AnalyticsEventName) {
   return trackingSchema[eventName];
 }
-

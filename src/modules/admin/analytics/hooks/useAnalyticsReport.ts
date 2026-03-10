@@ -7,8 +7,12 @@ import {
 } from "@/modules/admin/analytics/lib/types";
 import { fetchAnalyticsReport } from "@/modules/admin/analytics/lib/adminAnalyticsApi";
 
-export function useAnalyticsReport<T extends AnalyticsReportName>(report: T) {
-  const [rangeKey, setRangeKey] = useState<AnalyticsDateRangeKey>("7d");
+type UseAnalyticsReportOptions = {
+  defaultRangeKey?: AnalyticsDateRangeKey;
+};
+
+export function useAnalyticsReport<T extends AnalyticsReportName>(report: T, options: UseAnalyticsReportOptions = {}) {
+  const [rangeKey, setRangeKey] = useState<AnalyticsDateRangeKey>(options.defaultRangeKey ?? "7d");
   const [compare, setCompare] = useState(false);
   const [filters, setFilters] = useState<Record<string, string | number | boolean | null>>({});
 

@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { toast } from "sonner";
 
-import { trackAnnouncementOpened } from "@/analytics/analytics-service";
+import { trackAnnouncementOpened, trackContentOpen } from "@/analytics/analytics-service";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Button } from "@/components/ui/button";
 import { getPostPath } from "@/lib/post-paths";
@@ -556,6 +556,15 @@ export function PostCard({
   const handleAnnouncementOpen = () => {
     if (post.postType === "announcement") {
       void trackAnnouncementOpened(post.id, detailMode ? "announcement_detail" : "announcement_card");
+    }
+
+    if (!detailMode) {
+      void trackContentOpen({
+        clickTarget: post.postType === "announcement" ? "announcement_thread_open" : "post_thread_open",
+        contentId: post.id,
+        contentKind: post.postType === "announcement" ? "announcement" : "post",
+        ctaName: detailMode ? "detail_view" : "feed_thread_open",
+      });
     }
   };
   const contentBlock = (

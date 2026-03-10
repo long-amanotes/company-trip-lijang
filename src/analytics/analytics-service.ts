@@ -1,6 +1,7 @@
 import type { AppIdentity } from "@/types/app";
 import { supabaseClient } from "@/utility/supabase-client";
 import type {
+  AnalyticsContentKind,
   AnalyticsConsentState,
   AnalyticsEventName,
   AnalyticsEventPayloadMap,
@@ -67,7 +68,9 @@ function canCaptureEvent(eventName: AnalyticsEventName, consentState = readConse
 }
 
 function mirrorLegacyPageView(properties: Record<string, unknown>) {
-  const pagePath = typeof properties.page_name === "string" ? properties.page_name : window.location.pathname;
+  const pagePath = typeof properties.page_path === "string"
+    ? properties.page_path
+    : `${window.location.pathname}${window.location.search}`;
   const metadata = {
     anonymous_id: typeof properties.anonymous_id === "string" ? properties.anonymous_id : null,
     event: typeof properties.event_name === "string" ? properties.event_name : "page_view",
@@ -87,8 +90,8 @@ function buildProperties<T extends AnalyticsEventName>(
   eventName: T,
   payload: AnalyticsEventPayloadMap[T],
 ) {
-  const pathname = window.location.pathname;
-  const base = buildBaseAnalyticsProps(eventName, currentIdentity.role, currentIdentity.userId, pathname);
+  const pagePath = `${window.location.pathname}${window.location.search}`;
+  const base = buildBaseAnalyticsProps(eventName, currentIdentity.role, currentIdentity.userId, pagePath);
   return sanitizeAnalyticsProperties({
     ...base,
     ...payload,
@@ -409,6 +412,46 @@ export function trackReplayOpened(sessionId: string) {
 
 export function trackTrackingHealthViewed() {
   return captureAnalyticsEvent("tracking_health_viewed", {});
+}
+
+export function trackContentOpen(payload: {
+  clickTarget: string;
+  contentId: string;
+  contentKind: AnalyticsContentKind;
+  ctaName?: string | null;
+}) {
+  return captureAnalyticsEvent("ui_click", {
+    click_target: payload.clickTarget,
+    content_id: payload.contentId,
+    content_kind: payload.contentKind,
+    cta_name: payload.ctaName ?? "open_content",
+    feature_name: "content_navigation",
+    interaction_type: "open_content",
+  });
+}
+
+export function trackScrollDepthReached(payload: {
+  contentId?: string | null;
+  contentKind?: AnalyticsContentKind | null;
+  scrollBucket: number;
+}) {
+  return captureAnalyticsEvent("scroll_depth_reached", {
+    content_id: payload.contentId ?? null,
+    content_kind: payload.contentKind ?? null,
+    scroll_bucket: payload.scrollBucket,
+  });
+}
+
+export function trackPageSectionViewed(payload: {
+  sectionKey: string;
+  contentId?: string | null;
+  contentKind?: AnalyticsContentKind | null;
+}) {
+  return captureAnalyticsEvent("page_section_viewed", {
+    content_id: payload.contentId ?? null,
+    content_kind: payload.contentKind ?? null,
+    section_key: payload.sectionKey,
+  });
 }
 
 export function trackLegacyJourneyAdminInteraction(action: string, metadata: Record<string, unknown> = {}) {

@@ -10,6 +10,7 @@
 - `platform`: current platform, `web` in v1.
 - `app_version`: frontend app version.
 - `build_env`: `development`, `production`, or preview-like env value.
+- `page_path`: exact pathname plus search for the current browser location.
 - `page_name`: normalized route/page label.
 - `screen_name`: normalized screen label.
 - `module_name`: high-level route module.
@@ -29,11 +30,14 @@
 
 ## Contextual properties
 - `feature_name`: curated feature or interaction context, not raw UI copy.
+- `content_id`: safe opaque identifier for tracked content detail surfaces.
+- `content_kind`: normalized content kind such as `announcement`, `post`, or `guide`.
 - `content_block_id`: guide/content block identifier.
 - `content_block_title`: safe display title for a guide/content block.
 - `activity_id`: journey activity-like item identifier.
 - `flight_id`: canonical flight identifier.
 - `route_id`: route or map path identifier.
+- `section_key`: stable section identifier for tracked in-page sections.
 - `question_id`: Q&A question identifier.
 - `poll_id`: poll identifier.
 - `announcement_id`: announcement identifier.
@@ -43,6 +47,7 @@
 - `error_type`: error class or name.
 - `error_code`: structured error code where available.
 - `duration_ms`: dwell/transition/session duration in milliseconds.
+- `scroll_bucket`: curated scroll milestone percentage such as `25`, `50`, `75`, or `100`.
 - `consent_state`: `pending`, `granted`, or `denied`.
 
 ## Privacy classes

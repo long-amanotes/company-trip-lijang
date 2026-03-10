@@ -23,11 +23,22 @@ describe("analytics taxonomy", () => {
   it("contains a versioned machine-readable registry", () => {
     expect(taxonomy.schema_version).toBe(1);
     expect(taxonomy.properties).toContain("anonymous_id");
+    expect(taxonomy.properties).toContain("page_path");
+    expect(taxonomy.properties).toContain("content_id");
+    expect(taxonomy.properties).toContain("scroll_bucket");
     expect(taxonomy.properties).toContain("session_id");
   });
 
   it("defines required metadata for key live events", () => {
-    const keyEvents = ["page_view", "flights_viewed", "schedule_viewed", "question_created", "analytics_dashboard_viewed"];
+    const keyEvents = [
+      "page_view",
+      "flights_viewed",
+      "schedule_viewed",
+      "question_created",
+      "analytics_dashboard_viewed",
+      "scroll_depth_reached",
+      "page_section_viewed",
+    ];
 
     for (const eventName of keyEvents) {
       const entry = taxonomy.events.find((event) => event.name === eventName);

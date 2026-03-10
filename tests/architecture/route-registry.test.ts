@@ -46,6 +46,7 @@ describe("route registry", () => {
       'path="analytics/content-interest"',
       'path="analytics/qna-behavior"',
       'path="analytics/sessions"',
+      'path="analytics/sessions-v2"',
       'path="analytics/tracking-health"',
     ];
 

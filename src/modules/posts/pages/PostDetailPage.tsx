@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
+import { useAnalyticsScrollBuckets, useAnalyticsSectionVisibility } from "@/analytics/analytics-content-tracking";
 import { PresenceWidget } from "@/components/common/presence-widget";
 import { PostCard } from "@/modules/posts/components/PostCard";
 import { usePostDetail } from "@/modules/posts/hooks/usePosts";
@@ -47,6 +48,20 @@ export function PostDetailPage() {
   const { t } = useTranslation("errors");
   const { postId = "" } = useParams();
   const postQuery = usePostDetail(postId);
+  const contentKind = postQuery.data?.postType === "announcement" ? "announcement" : "post";
+  const trackingEnabled = Boolean(postId) && !postQuery.isLoading && Boolean(postQuery.data);
+  const detailSectionRef = useAnalyticsSectionVisibility({
+    contentId: postId || null,
+    contentKind,
+    enabled: trackingEnabled,
+    sectionKey: "post_detail",
+  });
+
+  useAnalyticsScrollBuckets({
+    contentId: postId || null,
+    contentKind,
+    enabled: trackingEnabled,
+  });
 
   if (!postId) {
     return <DetailEmptyState label={t("postNotFound")} />;
@@ -78,7 +93,12 @@ export function PostDetailPage() {
 
         <PresenceWidget postId={postId} className="mb-2" />
 
-        <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 }}>
+        <motion.section
+          ref={detailSectionRef}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.04 }}
+        >
           <PostCard post={postQuery.data} detailMode />
         </motion.section>
       </div>

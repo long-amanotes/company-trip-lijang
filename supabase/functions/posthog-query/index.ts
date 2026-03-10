@@ -17,6 +17,7 @@ const BASE_REQUIRED_PROPERTIES = [
   "event_name",
   "locale",
   "os",
+  "page_path",
   "page_name",
   "platform",
   "role",
@@ -66,6 +67,8 @@ const LIVE_EVENT_REQUIREMENTS: Record<string, string[]> = {
   funnel_selected: ["click_target"],
   replay_opened: ["click_target"],
   tracking_health_viewed: [],
+  scroll_depth_reached: ["scroll_bucket"],
+  page_section_viewed: ["section_key"],
 };
 
 const LIVE_EVENT_MODULES: Record<string, string> = {
@@ -108,6 +111,8 @@ const LIVE_EVENT_MODULES: Record<string, string> = {
   funnel_selected: "Admin Analytics",
   replay_opened: "Admin Analytics",
   tracking_health_viewed: "Admin Analytics",
+  scroll_depth_reached: "Core",
+  page_section_viewed: "Core",
 };
 
 const FEATURE_ORDER = ["Home", "Announcements", "Flights", "Schedule", "Q&A", "Info", "Profile"];
@@ -182,6 +187,7 @@ type AnalyticsReportName =
   | "content_interest"
   | "qna_behavior"
   | "sessions"
+  | "sessions_v2"
   | "tracking_health";
 
 type AnalyticsRequest = {
@@ -218,12 +224,15 @@ type EventRow = {
   locale: string | null;
   moduleName: string | null;
   os: string | null;
+  pagePath: string | null;
   pageName: string | null;
   pollId: string | null;
   questionId: string | null;
   role: string | null;
   routeId: string | null;
   screenName: string | null;
+  scrollBucket: number | null;
+  sectionKey: string | null;
   sessionId: string | null;
   sourceTab: string | null;
   timestamp: string;
@@ -233,12 +242,27 @@ type EventRow = {
   utmCampaign: string | null;
   utmMedium: string | null;
   utmSource: string | null;
+  contentId: string | null;
+  contentKind: string | null;
 };
 
 type SessionRecordingRow = {
   id: string;
   replayUrl: string | null;
 };
+
+type SessionUserEnrichment = {
+  avatarUrl: string | null;
+  currentPageLabel: string | null;
+  currentPagePath: string | null;
+  displayName: string | null;
+  email: string | null;
+  lastSeenAt: string | null;
+  userId: string;
+};
+
+const SESSION_V2_PAGE_SIZE = 10;
+const ACTIVE_VIEW_TTL_MS = 90 * 1000;
 
 function jsonResponse(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -344,6 +368,8 @@ function emptyReportData(report: AnalyticsReportName) {
       };
     case "sessions":
       return { sessions: [] };
+    case "sessions_v2":
+      return { funnels: [], page: 1, pageSize: SESSION_V2_PAGE_SIZE, selectedSession: null, sessions: [], totalCount: 0 };
     case "tracking_health":
       return { summary: { duplicateRate: 0, eventVolume: 0, healthScore: 100, issues: [], missingEvents: 0, schemaMismatches: 0 } };
   }
@@ -457,6 +483,7 @@ function getPostHogConfig() {
   const apiKey = Deno.env.get("POSTHOG_PERSONAL_API_KEY");
   const host = (Deno.env.get("POSTHOG_HOST") || "https://us.posthog.com").replace(/\/$/, "");
   const projectId = Deno.env.get("POSTHOG_PROJECT_ID");
+  const tripId = normalizeString(Deno.env.get("POSTHOG_TRIP_ID")) || normalizeString(Deno.env.get("VITE_TRIP_ID"));
   const replayTemplate =
     Deno.env.get("POSTHOG_REPLAY_URL_TEMPLATE") ||
     (Deno.env.get("POSTHOG_UI_HOST") || Deno.env.get("VITE_POSTHOG_UI_HOST") || "")
@@ -472,6 +499,7 @@ function getPostHogConfig() {
     host,
     projectId,
     replayTemplate: replayTemplate || null,
+    tripId,
   };
 }
 
@@ -523,12 +551,15 @@ async function runHogQL(config: NonNullable<ReturnType<typeof getPostHogConfig>>
   return mapQueryResults(payload as { columns?: string[]; results?: Array<Record<string, unknown> | unknown[]> });
 }
 
-function buildEventRowsQuery(dateRange: AnalyticsDateRange) {
+function buildEventRowsQuery(dateRange: AnalyticsDateRange, tripId: string | null) {
   const from = escapeSqlString(toIsoString(dateRange.from));
   const to = escapeSqlString(toIsoString(dateRange.to));
   const eventList = Object.keys(LIVE_EVENT_REQUIREMENTS)
     .map((eventName) => `'${escapeSqlString(eventName)}'`)
     .join(", ");
+  const tripFilter = tripId
+    ? `AND toString(coalesce(properties.trip_id, '')) = '${escapeSqlString(tripId)}'`
+    : "";
 
   return `
     SELECT
@@ -541,12 +572,14 @@ function buildEventRowsQuery(dateRange: AnalyticsDateRange) {
       toString(coalesce(properties.build_env, '')) AS build_env,
       toString(coalesce(properties.click_target, '')) AS click_target,
       toString(coalesce(properties.consent_state, '')) AS consent_state,
+      toString(coalesce(properties.content_id, '')) AS content_id,
+      toString(coalesce(properties.content_kind, '')) AS content_kind,
       toString(coalesce(properties.content_block_id, '')) AS content_block_id,
       toString(coalesce(properties.content_block_title, '')) AS content_block_title,
       toString(coalesce(properties.cta_name, '')) AS cta_name,
       toString(coalesce(properties.destination_tab, '')) AS destination_tab,
       toString(coalesce(properties.device_type, '')) AS device_type,
-      '' AS duration_ms,
+      toString(coalesce(properties.duration_ms, '')) AS duration_ms,
       toString(coalesce(properties.error_code, '')) AS error_code,
       toString(coalesce(properties.error_type, '')) AS error_type,
       toString(coalesce(properties.feature_name, '')) AS feature_name,
@@ -555,12 +588,15 @@ function buildEventRowsQuery(dateRange: AnalyticsDateRange) {
       toString(coalesce(properties.locale, '')) AS locale,
       toString(coalesce(properties.module_name, '')) AS module_name,
       toString(coalesce(properties.os, '')) AS os,
+      toString(coalesce(properties.page_path, '')) AS page_path,
       toString(coalesce(properties.page_name, '')) AS page_name,
       toString(coalesce(properties.poll_id, '')) AS poll_id,
       toString(coalesce(properties.question_id, '')) AS question_id,
       toString(coalesce(properties.role, '')) AS role,
       toString(coalesce(properties.route_id, '')) AS route_id,
       toString(coalesce(properties.screen_name, '')) AS screen_name,
+      toString(coalesce(properties.scroll_bucket, '')) AS scroll_bucket,
+      toString(coalesce(properties.section_key, '')) AS section_key,
       toString(coalesce(properties.session_id, '')) AS session_id,
       toString(coalesce(properties.source_tab, '')) AS source_tab,
       toString(coalesce(properties.timezone, '')) AS timezone,
@@ -575,8 +611,9 @@ function buildEventRowsQuery(dateRange: AnalyticsDateRange) {
     WHERE event IN (${eventList})
       AND timestamp >= parseDateTimeBestEffort('${from}')
       AND timestamp <= parseDateTimeBestEffort('${to}')
+      ${tripFilter}
     ORDER BY timestamp ASC
-    LIMIT 50000
+    LIMIT 10000
   `;
 }
 
@@ -595,6 +632,8 @@ function normalizeEventRow(row: Record<string, unknown>): EventRow {
     buildEnv: normalizeString(row.build_env),
     clickTarget: normalizeString(row.click_target),
     consentState: normalizeString(row.consent_state),
+    contentId: normalizeString(row.content_id),
+    contentKind: normalizeString(row.content_kind),
     contentBlockId: normalizeString(row.content_block_id),
     contentBlockTitle: normalizeString(row.content_block_title),
     ctaName: normalizeString(row.cta_name),
@@ -611,12 +650,15 @@ function normalizeEventRow(row: Record<string, unknown>): EventRow {
     locale: normalizeString(row.locale),
     moduleName: normalizeString(row.module_name),
     os: normalizeString(row.os),
+    pagePath: normalizeString(row.page_path),
     pageName: normalizeString(row.page_name),
     pollId: normalizeString(row.poll_id),
     questionId: normalizeString(row.question_id),
     role: normalizeString(row.role),
     routeId: normalizeString(row.route_id),
     screenName: normalizeString(row.screen_name),
+    scrollBucket: normalizeNumber(row.scroll_bucket),
+    sectionKey: normalizeString(row.section_key),
     sessionId: normalizeString(row.session_id),
     sourceTab: normalizeString(row.source_tab),
     timestamp: normalizeString(row.event_timestamp) || new Date().toISOString(),
@@ -630,7 +672,7 @@ function normalizeEventRow(row: Record<string, unknown>): EventRow {
 }
 
 async function loadEventRows(config: NonNullable<ReturnType<typeof getPostHogConfig>>, dateRange: AnalyticsDateRange) {
-  const rows = await runHogQL(config, buildEventRowsQuery(dateRange));
+  const rows = await runHogQL(config, buildEventRowsQuery(dateRange, config.tripId));
   return rows.map(normalizeEventRow);
 }
 
@@ -1361,6 +1403,324 @@ async function loadSessionRecordings(config: NonNullable<ReturnType<typeof getPo
   }
 }
 
+function formatEventName(eventName: string) {
+  return eventName
+    .split("_")
+    .map((part) => part.slice(0, 1).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function resolveEventPath(row: EventRow) {
+  return row.pagePath ?? (row.pageName ? `/${row.pageName}` : "/unknown");
+}
+
+function buildStepLabel(row: EventRow) {
+  if (row.eventName === "page_view") {
+    return `Page View • ${resolveEventPath(row)}`;
+  }
+
+  if (row.eventName === "path_step_recorded") {
+    return `Move • ${row.sourceTab ?? "unknown"} to ${row.destinationTab ?? "unknown"}`;
+  }
+
+  if (row.eventName === "scroll_depth_reached" && row.scrollBucket) {
+    return `Scroll Depth • ${row.scrollBucket}%`;
+  }
+
+  if (row.eventName === "page_section_viewed" && row.sectionKey) {
+    return `Section Viewed • ${row.sectionKey}`;
+  }
+
+  if (row.eventName === "ui_click" && row.clickTarget) {
+    return `Click • ${row.clickTarget}`;
+  }
+
+  if (row.eventName === "error_occurred") {
+    return `Error • ${row.errorType ?? "Unknown Error"}`;
+  }
+
+  return formatEventName(row.eventName);
+}
+
+function buildStepDetail(row: EventRow) {
+  if (row.contentKind && row.contentId) {
+    return `${row.contentKind} ${row.contentId}`;
+  }
+
+  if (row.pagePath) {
+    return row.pagePath;
+  }
+
+  if (row.clickTarget) {
+    return row.clickTarget;
+  }
+
+  return row.pageName ?? null;
+}
+
+function buildSessionHealth(sortedRows: EventRow[], durationMs: number) {
+  const meaningfulEventCount = sortedRows
+    .filter((row) => !["page_view", "path_step_recorded", "module_viewed", "session_start"].includes(row.eventName))
+    .length;
+  const hasError = sortedRows.some((row) => row.eventName === "error_occurred");
+  const hasRageClick = detectRageClick(sortedRows);
+  const lowQuality = durationMs < 30_000 && meaningfulEventCount < 3;
+  const frictionTags = [
+    hasError ? "error" : null,
+    hasRageClick ? "rage_click" : null,
+    lowQuality ? "low_quality" : null,
+  ].filter((value): value is string => Boolean(value));
+
+  let healthScore = 100;
+  if (lowQuality) {
+    healthScore -= 35;
+  }
+  if (hasError || hasRageClick) {
+    healthScore -= 30;
+  }
+  if (meaningfulEventCount < 5) {
+    healthScore -= 10;
+  }
+
+  return {
+    friction: hasError || hasRageClick,
+    frictionTags,
+    healthScore: clampNumber(healthScore, 0, 100),
+    meaningfulEventCount,
+  };
+}
+
+async function loadSessionUserEnrichment(admin: ReturnType<typeof createClient>, rows: EventRow[]) {
+  const userIds = Array.from(new Set(rows.map((row) => row.userId).filter((value): value is string => Boolean(value))));
+  if (userIds.length === 0) {
+    return new Map<string, SessionUserEnrichment>();
+  }
+
+  const cutoff = new Date(Date.now() - ACTIVE_VIEW_TTL_MS).toISOString();
+  const [profilesQuery, activeViewsQuery] = await Promise.all([
+    admin
+      .from("profiles")
+      .select("id, display_name, email, avatar_url")
+      .in("id", userIds),
+    admin
+      .from("user_active_views")
+      .select("user_id, page_path, page_label, last_seen_at")
+      .in("user_id", userIds)
+      .gte("last_seen_at", cutoff),
+  ]);
+
+  const activeViewMap = new Map(
+    (activeViewsQuery.data ?? []).map((row) => [
+      row.user_id,
+      {
+        currentPageLabel: normalizeString(row.page_label),
+        currentPagePath: normalizeString(row.page_path),
+        lastSeenAt: normalizeString(row.last_seen_at),
+      },
+    ]),
+  );
+
+  return new Map(
+    (profilesQuery.data ?? []).map((profile) => [
+      profile.id,
+      {
+        avatarUrl: normalizeString(profile.avatar_url),
+        currentPageLabel: activeViewMap.get(profile.id)?.currentPageLabel ?? null,
+        currentPagePath: activeViewMap.get(profile.id)?.currentPagePath ?? null,
+        displayName: normalizeString(profile.display_name),
+        email: normalizeString(profile.email),
+        lastSeenAt: activeViewMap.get(profile.id)?.lastSeenAt ?? null,
+        userId: profile.id,
+      },
+    ]),
+  );
+}
+
+function buildSessionUser(firstRow: EventRow, enrichment: SessionUserEnrichment | null) {
+  if (!firstRow.userId) {
+    return {
+      avatarUrl: null,
+      currentPageLabel: null,
+      currentPagePath: null,
+      displayName: null,
+      email: null,
+      isGuest: true,
+      isLive: false,
+      label: `Guest ${firstRow.actorId.slice(0, 8)}`,
+      lastSeenAt: null,
+      userId: null,
+    };
+  }
+
+  const fallbackLabel = `User ${firstRow.userId.slice(0, 8)}`;
+  return {
+    avatarUrl: enrichment?.avatarUrl ?? null,
+    currentPageLabel: enrichment?.currentPageLabel ?? null,
+    currentPagePath: enrichment?.currentPagePath ?? null,
+    displayName: enrichment?.displayName ?? null,
+    email: enrichment?.email ?? null,
+    isGuest: false,
+    isLive: Boolean(enrichment?.lastSeenAt),
+    label: enrichment?.displayName ?? enrichment?.email ?? fallbackLabel,
+    lastSeenAt: enrichment?.lastSeenAt ?? null,
+    userId: firstRow.userId,
+  };
+}
+
+function matchesSessionQuery(session: {
+  entryPath: string;
+  id: string;
+  lastPath: string;
+  summary: string;
+  user: {
+    currentPagePath: string | null;
+    displayName: string | null;
+    email: string | null;
+    label: string;
+  };
+}, query: string | null) {
+  if (!query) {
+    return true;
+  }
+
+  const haystack = [
+    session.id,
+    session.entryPath,
+    session.lastPath,
+    session.summary,
+    session.user.currentPagePath,
+    session.user.displayName,
+    session.user.email,
+    session.user.label,
+  ]
+    .filter((value): value is string => Boolean(value))
+    .join(" ")
+    .toLowerCase();
+
+  return haystack.includes(query.toLowerCase());
+}
+
+function parseSessionsV2Filters(filters: Record<string, string | number | boolean | null> | undefined) {
+  const readBoolean = (key: string) => filters?.[key] === true || filters?.[key] === "true";
+  const parsedPage = Number(filters?.page ?? 1);
+
+  return {
+    frictionOnly: readBoolean("frictionOnly"),
+    liveOnly: readBoolean("liveOnly"),
+    page: Number.isFinite(parsedPage) && parsedPage > 0 ? Math.floor(parsedPage) : 1,
+    query: normalizeString(typeof filters?.query === "string" ? filters.query : null),
+    replayOnly: readBoolean("replayOnly"),
+    selectedSessionId: normalizeString(typeof filters?.sessionId === "string" ? filters.sessionId : null),
+  };
+}
+
+async function buildSessionsV2(
+  admin: ReturnType<typeof createClient>,
+  config: NonNullable<ReturnType<typeof getPostHogConfig>>,
+  rows: EventRow[],
+  filters: Record<string, string | number | boolean | null> | undefined,
+) {
+  const parsedFilters = parseSessionsV2Filters(filters);
+  const [funnels, recordings, userMap] = await Promise.all([
+    buildFunnels(admin, rows),
+    loadSessionRecordings(config),
+    loadSessionUserEnrichment(admin, rows),
+  ]);
+  const recordingMap = new Map(recordings.map((recording) => [recording.id, recording.replayUrl]));
+  const rowsBySession = new Map<string, EventRow[]>();
+
+  for (const row of rows) {
+    if (!row.sessionId) {
+      continue;
+    }
+
+    if (!rowsBySession.has(row.sessionId)) {
+      rowsBySession.set(row.sessionId, []);
+    }
+
+    rowsBySession.get(row.sessionId)?.push(row);
+  }
+
+  const sessions = Array.from(rowsBySession.entries()).map(([sessionId, sessionRows]) => {
+    const sortedRows = [...sessionRows].sort((left, right) => left.timestamp.localeCompare(right.timestamp));
+    const firstRow = sortedRows[0];
+    const lastRow = sortedRows[sortedRows.length - 1];
+    const durationFromTime = new Date(lastRow.timestamp).getTime() - new Date(firstRow.timestamp).getTime();
+    const durationMs = Math.max(
+      durationFromTime,
+      sortedRows.reduce((sum, row) => sum + (row.durationMs || 0), 0),
+      0,
+    );
+    const moduleCount = new Set(
+      sortedRows.map((row) => row.moduleName).filter((value): value is string => Boolean(value)),
+    ).size;
+    const health = buildSessionHealth(sortedRows, durationMs);
+    const user = buildSessionUser(firstRow, firstRow.userId ? userMap.get(firstRow.userId) ?? null : null);
+    const entryPath = resolveEventPath(firstRow);
+    const lastPath = resolveEventPath(lastRow);
+    const hasReplay = recordingMap.has(sessionId);
+    const replayUrl = recordingMap.get(sessionId) ?? null;
+    const steps = sortedRows.map((row, index) => ({
+      clickTarget: row.clickTarget,
+      contentId: row.contentId,
+      contentKind: row.contentKind,
+      ctaName: row.ctaName,
+      detail: buildStepDetail(row),
+      durationMs: row.durationMs,
+      eventName: row.eventName,
+      id: `${sessionId}:${index}`,
+      pagePath: resolveEventPath(row),
+      scrollBucket: row.scrollBucket,
+      sectionKey: row.sectionKey,
+      severity: row.eventName === "error_occurred"
+        ? "critical"
+        : health.friction && row.eventName === "ui_click"
+          ? "warning"
+          : "normal",
+      timestamp: row.timestamp,
+    }));
+
+    return {
+      durationMs,
+      entryPath,
+      eventCount: sortedRows.length,
+      friction: health.friction,
+      frictionTags: health.frictionTags,
+      hasReplay,
+      healthScore: health.healthScore,
+      id: sessionId,
+      lastPath,
+      replayUrl,
+      steps,
+      summary: `${sortedRows.length} events across ${Math.max(moduleCount, 1)} tracked surfaces`,
+      user,
+    };
+  });
+
+  const filteredSessions = sessions
+    .filter((session) => matchesSessionQuery(session, parsedFilters.query))
+    .filter((session) => !parsedFilters.frictionOnly || session.friction)
+    .filter((session) => !parsedFilters.replayOnly || session.hasReplay)
+    .filter((session) => !parsedFilters.liveOnly || session.user.isLive)
+    .sort((left, right) => right.id.localeCompare(left.id));
+
+  const totalCount = filteredSessions.length;
+  const pageStart = (parsedFilters.page - 1) * SESSION_V2_PAGE_SIZE;
+  const paginatedSessions = filteredSessions.slice(pageStart, pageStart + SESSION_V2_PAGE_SIZE);
+  const selectedSession = filteredSessions.find((session) => session.id === parsedFilters.selectedSessionId)
+    ?? paginatedSessions[0]
+    ?? null;
+
+  return {
+    funnels: funnels.slice(0, 2),
+    page: parsedFilters.page,
+    pageSize: SESSION_V2_PAGE_SIZE,
+    selectedSession,
+    sessions: paginatedSessions.map(({ steps, ...session }) => session),
+    totalCount,
+  };
+}
+
 async function buildSessions(config: NonNullable<ReturnType<typeof getPostHogConfig>>, rows: EventRow[]) {
   const recordings = await loadSessionRecordings(config);
   const recordingMap = new Map(recordings.map((recording) => [recording.id, recording.replayUrl]));
@@ -1389,16 +1749,12 @@ async function buildSessions(config: NonNullable<ReturnType<typeof getPostHogCon
       sortedRows.reduce((sum, row) => sum + (row.durationMs || 0), 0),
       0,
     );
-    const meaningfulEventCount = sortedRows.filter((row) => !["page_view", "path_step_recorded", "module_viewed", "session_start"].includes(row.eventName)).length;
-    const hasError = sortedRows.some((row) => row.eventName === "error_occurred");
-    const hasRageClick = detectRageClick(sortedRows);
-    const lowQuality = durationMs < 30000 && meaningfulEventCount < 3;
-    const friction = hasError || hasRageClick;
+    const health = buildSessionHealth(sortedRows, durationMs);
     const moduleSet = new Set(sortedRows.map((row) => row.moduleName).filter((value): value is string => Boolean(value)));
     const timeline = sortedRows.slice(0, 8).map((row, index) => ({
       id: `${sessionId}:${index}`,
-      label: row.eventName.replaceAll("_", " "),
-      severity: row.eventName === "error_occurred" ? "critical" : friction && row.eventName === "ui_click" ? "warning" : "normal",
+      label: buildStepLabel(row),
+      severity: row.eventName === "error_occurred" ? "critical" : health.friction && row.eventName === "ui_click" ? "warning" : "normal",
       timestamp: new Intl.DateTimeFormat("en-US", {
         hour: "numeric",
         minute: "2-digit",
@@ -1406,24 +1762,13 @@ async function buildSessions(config: NonNullable<ReturnType<typeof getPostHogCon
       }).format(new Date(row.timestamp)),
     }));
 
-    let healthScore = 100;
-    if (lowQuality) {
-      healthScore -= 35;
-    }
-    if (friction) {
-      healthScore -= 30;
-    }
-    if (meaningfulEventCount < 5) {
-      healthScore -= 10;
-    }
-
     return {
       durationMs,
-      entryPage: firstRow.pageName ? `/${firstRow.pageName}` : "/unknown",
+      entryPage: resolveEventPath(firstRow),
       eventCount: sortedRows.length,
-      friction,
+      friction: health.friction,
       hasReplay: recordingMap.has(sessionId),
-      healthScore: clampNumber(healthScore, 0, 100),
+      healthScore: health.healthScore,
       id: sessionId,
       replayUrl: recordingMap.get(sessionId) ?? null,
       summary: `${sortedRows.length} events across ${Math.max(moduleSet.size, 1)} tracked surfaces`,
@@ -1608,6 +1953,17 @@ serve(async (req) => {
         configuredResponse(requestBody.report, requestBody.dateRange, compare, {
           sessions: await buildSessions(config, currentRows),
         }),
+      );
+    }
+
+    if (requestBody.report === "sessions_v2") {
+      return jsonResponse(
+        configuredResponse(
+          requestBody.report,
+          requestBody.dateRange,
+          compare,
+          await buildSessionsV2(access.db, config, currentRows, requestBody.filters),
+        ),
       );
     }
 

@@ -52,6 +52,8 @@ export const analyticsEventNames = [
   "funnel_selected",
   "replay_opened",
   "tracking_health_viewed",
+  "scroll_depth_reached",
+  "page_section_viewed",
 ] as const;
 
 export type AnalyticsEventName = (typeof analyticsEventNames)[number];
@@ -59,6 +61,7 @@ export type AnalyticsEventName = (typeof analyticsEventNames)[number];
 export type AnalyticsRole = "guest" | "user" | "admin";
 export type AnalyticsConsentState = "pending" | "granted" | "denied";
 export type AnalyticsSource = "client" | "server";
+export type AnalyticsContentKind = "announcement" | "guide" | "page" | "post";
 export type AnalyticsRolloutStatus =
   | "live_phase_1"
   | "planned_phase_2"
@@ -73,6 +76,7 @@ export type AnalyticsBaseProps = {
   device_type: string;
   event_name: AnalyticsEventName;
   locale: string;
+  page_path: string;
   module_name: string | null;
   os: string;
   page_name: string | null;
@@ -97,6 +101,8 @@ type SharedEventProps = {
   announcement_id?: string | null;
   click_target?: string | null;
   consent_state?: AnalyticsConsentState;
+  content_id?: string | null;
+  content_kind?: AnalyticsContentKind | null;
   content_block_id?: string | null;
   content_block_title?: string | null;
   cta_name?: string | null;
@@ -113,6 +119,8 @@ type SharedEventProps = {
   question_id?: string | null;
   route_id?: string | null;
   screen_name?: string | null;
+  scroll_bucket?: number | null;
+  section_key?: string | null;
   source_tab?: string | null;
 };
 
@@ -218,4 +226,10 @@ export type AnalyticsEventPayloadMap = {
   funnel_selected: SharedEventProps;
   replay_opened: SharedEventProps;
   tracking_health_viewed: SharedEventProps;
+  scroll_depth_reached: SharedEventProps & {
+    scroll_bucket: number;
+  };
+  page_section_viewed: SharedEventProps & {
+    section_key: string;
+  };
 };

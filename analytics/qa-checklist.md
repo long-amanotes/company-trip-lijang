@@ -17,6 +17,7 @@
 - Open `/dashboard` and verify `home_viewed`.
 - Open a pinned announcement teaser and verify `announcement_opened` with `announcement_id`.
 - Open the archive CTA and verify `announcement_opened` with a curated `click_target`.
+- Open a post thread from the dashboard and verify `ui_click` includes safe `content_id` and `content_kind`.
 
 ## Journey
 - Open `/journey` and verify `schedule_viewed`.
@@ -32,6 +33,8 @@
 ## Info
 - Open `/info` and verify `info_viewed`.
 - Expand each accordion section once and verify `guide_section_expanded` with safe `content_block_id` and `content_block_title`.
+- Scroll through `/info` and verify `scroll_depth_reached` at the curated buckets only once per bucket.
+- Expand and view a guide section and verify `page_section_viewed` with `section_key`.
 - Click an external info link and verify `external_link_clicked`.
 - Confirm no markdown/body text appears in the payload.
 
@@ -55,6 +58,7 @@
 - Select a funnel and verify `funnel_selected`.
 - Open a replay link and verify `replay_opened`.
 - Open tracking health and verify `tracking_health_viewed`.
+- Open `/admin/analytics/sessions-v2` and verify the timeline shows exact `page_path`, content context, and live location for authenticated users.
 
 ## Safety checks
 - Spot-check PostHog live events to confirm no passport, government ID, phone, email, admin note, markdown, or document body fields.

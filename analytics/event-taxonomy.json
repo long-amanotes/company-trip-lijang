@@ -10,6 +10,7 @@
     "platform",
     "app_version",
     "build_env",
+    "page_path",
     "page_name",
     "screen_name",
     "module_name",
@@ -27,6 +28,8 @@
     "timezone",
     "trip_id",
     "feature_name",
+    "content_id",
+    "content_kind",
     "content_block_id",
     "content_block_title",
     "activity_id",
@@ -35,12 +38,14 @@
     "question_id",
     "poll_id",
     "announcement_id",
+    "section_key",
     "click_target",
     "cta_name",
     "interaction_type",
     "error_type",
     "error_code",
     "duration_ms",
+    "scroll_bucket",
     "consent_state"
   ],
   "events": [
@@ -96,6 +101,8 @@
     { "name": "path_node_selected", "description": "Admin path node selected.", "trigger": "Admin selects a node in path explorer.", "required_properties": ["click_target"], "optional_properties": [], "owner": "Product", "module_owner": "Admin Analytics", "source": "client", "dashboard_usage": ["Path Explorer"], "privacy_notes": "Admin-only access.", "rollout_status": "live_phase_1" },
     { "name": "funnel_selected", "description": "Admin funnel selected.", "trigger": "Admin changes active funnel.", "required_properties": ["click_target"], "optional_properties": [], "owner": "Product", "module_owner": "Admin Analytics", "source": "client", "dashboard_usage": ["Funnels"], "privacy_notes": "Admin-only access.", "rollout_status": "live_phase_1" },
     { "name": "replay_opened", "description": "Admin replay deep-link opened.", "trigger": "Admin clicks replay link from session explorer.", "required_properties": ["click_target"], "optional_properties": ["cta_name"], "owner": "Product", "module_owner": "Admin Analytics", "source": "client", "dashboard_usage": ["Session Explorer"], "privacy_notes": "Admin-only access. Replay stays masked by default.", "rollout_status": "live_phase_1" },
-    { "name": "tracking_health_viewed", "description": "Tracking health opened.", "trigger": "Admin opens tracking health page.", "required_properties": [], "optional_properties": [], "owner": "Product", "module_owner": "Admin Analytics", "source": "client", "dashboard_usage": ["Tracking Health"], "privacy_notes": "Admin-only access.", "rollout_status": "live_phase_1" }
+    { "name": "tracking_health_viewed", "description": "Tracking health opened.", "trigger": "Admin opens tracking health page.", "required_properties": [], "optional_properties": [], "owner": "Product", "module_owner": "Admin Analytics", "source": "client", "dashboard_usage": ["Tracking Health"], "privacy_notes": "Admin-only access.", "rollout_status": "live_phase_1" },
+    { "name": "scroll_depth_reached", "description": "User hit a tracked scroll milestone.", "trigger": "Scroll progress crosses a curated bucket on a content-heavy page.", "required_properties": ["scroll_bucket"], "optional_properties": ["content_id", "content_kind"], "owner": "Product", "module_owner": "Core", "source": "client", "dashboard_usage": ["Session Explorer"], "privacy_notes": "Use safe IDs only. Never send raw content bodies.", "rollout_status": "live_phase_1" },
+    { "name": "page_section_viewed", "description": "A tracked content section entered the viewport.", "trigger": "A monitored content section becomes visible in the viewport.", "required_properties": ["section_key"], "optional_properties": ["content_id", "content_kind"], "owner": "Product", "module_owner": "Core", "source": "client", "dashboard_usage": ["Session Explorer"], "privacy_notes": "Use stable section keys and safe content IDs only.", "rollout_status": "live_phase_1" }
   ]
 }

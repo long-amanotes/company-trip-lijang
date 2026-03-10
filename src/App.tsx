@@ -21,6 +21,7 @@ import { AnalyticsOverviewPage } from "@/modules/admin/analytics/AnalyticsOvervi
 import { AnalyticsPathExplorerPage } from "@/modules/admin/analytics/AnalyticsPathExplorerPage";
 import { AnalyticsQnaBehaviorPage } from "@/modules/admin/analytics/AnalyticsQnaBehaviorPage";
 import { AnalyticsSessionExplorerPage } from "@/modules/admin/analytics/AnalyticsSessionExplorerPage";
+import { AnalyticsSessionExplorerV2Page } from "@/modules/admin/analytics/AnalyticsSessionExplorerV2Page";
 import { AnalyticsTrackingHealthPage } from "@/modules/admin/analytics/AnalyticsTrackingHealthPage";
 import { accessControlProvider } from "@/providers/access-control-provider";
 import authProvider from "@/providers/auth-provider";
@@ -151,6 +152,11 @@ function App() {
           {
             name: "admin-analytics-sessions",
             list: "/admin/analytics/sessions",
+            meta: { hide: true }
+          },
+          {
+            name: "admin-analytics-sessions-v2",
+            list: "/admin/analytics/sessions-v2",
             meta: { hide: true }
           },
           {
@@ -303,6 +309,7 @@ function App() {
               <Route path="analytics/content-interest" element={<AnalyticsContentInterestPage />} />
               <Route path="analytics/qna-behavior" element={<AnalyticsQnaBehaviorPage />} />
               <Route path="analytics/sessions" element={<AnalyticsSessionExplorerPage />} />
+              <Route path="analytics/sessions-v2" element={<AnalyticsSessionExplorerV2Page />} />
               <Route path="analytics/tracking-health" element={<AnalyticsTrackingHealthPage />} />
               <Route path="operations/tracker" element={<UserTrackerPage />} />
               <Route path="operations/allocations" element={<AllocationsPage />} />
