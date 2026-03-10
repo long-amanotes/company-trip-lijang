@@ -41,14 +41,20 @@ export function useOverviewStats() {
         supabaseClient.from("profiles").select("id"),
         supabaseClient
           .from("page_views")
-          .select("user_id, page_path, viewed_at, profiles!page_views_user_id_fkey(display_name, avatar_url)"),
+          .select("user_id, page_path, viewed_at, metadata, profiles!page_views_user_id_fkey(display_name, avatar_url)"),
         supabaseClient.from("user_submissions").select("user_id, passport_status, visa_status, required_documents_status"),
         supabaseClient.from("user_allocations").select("user_id, outbound_flight_id, return_flight_id, bus_number, hotel_room_number"),
         supabaseClient.from("qa_questions").select("id, is_pinned"),
       ]);
 
+      const filteredPageViews = (pageViews || []).filter((pageView) => {
+        const metadata = typeof pageView.metadata === "object" && pageView.metadata !== null
+          ? pageView.metadata as { source?: string | null }
+          : null;
+        return (metadata?.source ?? "posthog_mirror") === "posthog_mirror";
+      });
       const totalEmployees = profiles?.length || 0;
-      const usersLoggedIn = new Set(pageViews?.map(p => p.user_id).filter(Boolean)).size;
+      const usersLoggedIn = new Set(filteredPageViews.map(p => p.user_id).filter(Boolean)).size;
 
       // Submissions
       const subMap = new Map(submissions?.map(s => [s.user_id, s]) || []);
@@ -99,7 +105,7 @@ export function useOverviewStats() {
       ]);
 
       // Recent activity
-      const sorted = (pageViews || []).sort((a, b) => new Date(b.viewed_at).getTime() - new Date(a.viewed_at).getTime());
+      const sorted = filteredPageViews.sort((a, b) => new Date(b.viewed_at).getTime() - new Date(a.viewed_at).getTime());
       setRecentActivity(
         sorted.slice(0, 10).map(p => {
           const prof = p.profiles as { display_name: string | null; avatar_url: string | null } | null;

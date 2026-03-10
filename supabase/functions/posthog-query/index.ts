@@ -483,7 +483,7 @@ function getPostHogConfig() {
   const apiKey = Deno.env.get("POSTHOG_PERSONAL_API_KEY");
   const host = (Deno.env.get("POSTHOG_HOST") || "https://us.posthog.com").replace(/\/$/, "");
   const projectId = Deno.env.get("POSTHOG_PROJECT_ID");
-  const tripId = normalizeString(Deno.env.get("POSTHOG_TRIP_ID")) || normalizeString(Deno.env.get("VITE_TRIP_ID"));
+  const tripId = getAnalyticsTripId();
   const replayTemplate =
     Deno.env.get("POSTHOG_REPLAY_URL_TEMPLATE") ||
     (Deno.env.get("POSTHOG_UI_HOST") || Deno.env.get("VITE_POSTHOG_UI_HOST") || "")
@@ -501,6 +501,10 @@ function getPostHogConfig() {
     replayTemplate: replayTemplate || null,
     tripId,
   };
+}
+
+function getAnalyticsTripId() {
+  return normalizeString(Deno.env.get("POSTHOG_TRIP_ID")) || normalizeString(Deno.env.get("VITE_TRIP_ID"));
 }
 
 async function posthogFetch(config: NonNullable<ReturnType<typeof getPostHogConfig>>, path: string, init: RequestInit = {}) {
@@ -579,7 +583,7 @@ function buildEventRowsQuery(dateRange: AnalyticsDateRange, tripId: string | nul
       toString(coalesce(properties.cta_name, '')) AS cta_name,
       toString(coalesce(properties.destination_tab, '')) AS destination_tab,
       toString(coalesce(properties.device_type, '')) AS device_type,
-      toString(coalesce(properties.duration_ms, '')) AS duration_ms,
+      if(has(properties, 'duration_ms'), toString(properties.duration_ms), '') AS duration_ms,
       toString(coalesce(properties.error_code, '')) AS error_code,
       toString(coalesce(properties.error_type, '')) AS error_type,
       toString(coalesce(properties.feature_name, '')) AS feature_name,
@@ -595,7 +599,7 @@ function buildEventRowsQuery(dateRange: AnalyticsDateRange, tripId: string | nul
       toString(coalesce(properties.role, '')) AS role,
       toString(coalesce(properties.route_id, '')) AS route_id,
       toString(coalesce(properties.screen_name, '')) AS screen_name,
-      toString(coalesce(properties.scroll_bucket, '')) AS scroll_bucket,
+      if(has(properties, 'scroll_bucket'), toString(properties.scroll_bucket), '') AS scroll_bucket,
       toString(coalesce(properties.section_key, '')) AS section_key,
       toString(coalesce(properties.session_id, '')) AS session_id,
       toString(coalesce(properties.source_tab, '')) AS source_tab,
@@ -674,6 +678,106 @@ function normalizeEventRow(row: Record<string, unknown>): EventRow {
 async function loadEventRows(config: NonNullable<ReturnType<typeof getPostHogConfig>>, dateRange: AnalyticsDateRange) {
   const rows = await runHogQL(config, buildEventRowsQuery(dateRange, config.tripId));
   return rows.map(normalizeEventRow);
+}
+
+function normalizeSupabaseEventRow(row: Record<string, unknown>): EventRow {
+  const metadata = typeof row.metadata === "object" && row.metadata !== null
+    ? row.metadata as Record<string, unknown>
+    : {};
+  const userId = normalizeString(row.user_id);
+  const anonymousId = normalizeString(metadata.anonymous_id);
+  const sessionId = normalizeString(metadata.session_id);
+  const actorId = userId || anonymousId || sessionId || `anonymous:${crypto.randomUUID()}`;
+
+  return {
+    activityId: normalizeString(metadata.activity_id),
+    actorId,
+    announcementId: normalizeString(metadata.announcement_id),
+    anonymousId,
+    appVersion: normalizeString(metadata.app_version),
+    browser: normalizeString(metadata.browser),
+    buildEnv: normalizeString(metadata.build_env),
+    clickTarget: normalizeString(metadata.click_target),
+    consentState: null,
+    contentBlockId: normalizeString(metadata.content_block_id),
+    contentBlockTitle: normalizeString(metadata.content_block_title),
+    contentId: normalizeString(metadata.content_id),
+    contentKind: normalizeString(metadata.content_kind),
+    ctaName: normalizeString(metadata.cta_name),
+    destinationTab: normalizeString(metadata.destination_tab),
+    deviceType: normalizeString(metadata.device_type),
+    distinctId: anonymousId || userId || sessionId || actorId,
+    durationMs: normalizeNumber(metadata.duration_ms),
+    errorCode: normalizeString(metadata.error_code),
+    errorType: normalizeString(metadata.error_type),
+    eventName: normalizeString(metadata.event_name) || "unknown",
+    featureName: normalizeString(metadata.feature_name),
+    flightId: normalizeString(metadata.flight_id),
+    interactionType: normalizeString(metadata.interaction_type),
+    locale: normalizeString(metadata.locale),
+    moduleName: normalizeString(metadata.module_name),
+    os: normalizeString(metadata.os),
+    pagePath: normalizeString(row.page_path) || normalizeString(metadata.page_path),
+    pageName: normalizeString(metadata.page_name),
+    pollId: normalizeString(metadata.poll_id),
+    questionId: normalizeString(metadata.question_id),
+    role: normalizeString(metadata.role),
+    routeId: normalizeString(metadata.route_id),
+    screenName: normalizeString(metadata.screen_name),
+    scrollBucket: normalizeNumber(metadata.scroll_bucket),
+    sectionKey: normalizeString(metadata.section_key),
+    sessionId,
+    sourceTab: normalizeString(metadata.source_tab),
+    timestamp: normalizeString(row.viewed_at) || normalizeString(metadata.timestamp) || new Date().toISOString(),
+    timezone: normalizeString(metadata.timezone),
+    tripId: normalizeString(metadata.trip_id),
+    userId,
+    utmCampaign: null,
+    utmMedium: null,
+    utmSource: null,
+  };
+}
+
+async function loadSupabaseSessionEventRows(
+  admin: ReturnType<typeof createClient>,
+  dateRange: AnalyticsDateRange,
+  tripId: string | null,
+) {
+  let query = admin
+    .from("page_views")
+    .select(`
+      page_path,
+      metadata,
+      user_id,
+      viewed_at
+    `)
+    .gte("viewed_at", dateRange.from)
+    .lte("viewed_at", dateRange.to)
+    .order("viewed_at", { ascending: true })
+    .limit(20000);
+
+  const result = await query;
+  if (result.error) {
+    throw new Error(`Failed to load Supabase session events: ${result.error.message}`);
+  }
+
+  return (result.data ?? [])
+    .filter((row) => {
+      const metadata = typeof row.metadata === "object" && row.metadata !== null
+        ? row.metadata as Record<string, unknown>
+        : {};
+      const source = normalizeString(metadata.source);
+      if (source !== "session_explorer_v2") {
+        return false;
+      }
+
+      if (!tripId) {
+        return true;
+      }
+
+      return normalizeString(metadata.trip_id) === tripId;
+    })
+    .map((row) => normalizeSupabaseEventRow(row as Record<string, unknown>));
 }
 
 function getFeatureForRow(row: EventRow) {
@@ -1374,7 +1478,11 @@ function detectRageClick(events: EventRow[]) {
   return false;
 }
 
-async function loadSessionRecordings(config: NonNullable<ReturnType<typeof getPostHogConfig>>) {
+async function loadSessionRecordings(config: ReturnType<typeof getPostHogConfig>) {
+  if (!config) {
+    return [];
+  }
+
   try {
     const payload = await posthogFetch(config, `/api/projects/${config.projectId}/session_recordings/?limit=100`);
     const results = Array.isArray((payload as { results?: unknown[] }).results)
@@ -1616,7 +1724,7 @@ function parseSessionsV2Filters(filters: Record<string, string | number | boolea
 
 async function buildSessionsV2(
   admin: ReturnType<typeof createClient>,
-  config: NonNullable<ReturnType<typeof getPostHogConfig>>,
+  config: ReturnType<typeof getPostHogConfig>,
   rows: EventRow[],
   filters: Record<string, string | number | boolean | null> | undefined,
 ) {
@@ -1690,6 +1798,7 @@ async function buildSessionsV2(
       healthScore: health.healthScore,
       id: sessionId,
       lastPath,
+      lastTimestamp: lastRow.timestamp,
       replayUrl,
       steps,
       summary: `${sortedRows.length} events across ${Math.max(moduleCount, 1)} tracked surfaces`,
@@ -1702,7 +1811,7 @@ async function buildSessionsV2(
     .filter((session) => !parsedFilters.frictionOnly || session.friction)
     .filter((session) => !parsedFilters.replayOnly || session.hasReplay)
     .filter((session) => !parsedFilters.liveOnly || session.user.isLive)
-    .sort((left, right) => right.id.localeCompare(left.id));
+    .sort((left, right) => new Date(right.lastTimestamp).getTime() - new Date(left.lastTimestamp).getTime());
 
   const totalCount = filteredSessions.length;
   const pageStart = (parsedFilters.page - 1) * SESSION_V2_PAGE_SIZE;
@@ -1715,8 +1824,10 @@ async function buildSessionsV2(
     funnels: funnels.slice(0, 2),
     page: parsedFilters.page,
     pageSize: SESSION_V2_PAGE_SIZE,
-    selectedSession,
-    sessions: paginatedSessions.map(({ steps, ...session }) => session),
+    selectedSession: selectedSession
+      ? (({ lastTimestamp: _lastTimestamp, ...session }) => session)(selectedSession)
+      : null,
+    sessions: paginatedSessions.map(({ steps, lastTimestamp: _lastTimestamp, ...session }) => session),
     totalCount,
   };
 }
@@ -1865,6 +1976,25 @@ serve(async (req) => {
     // Temporary circuit breaker: compare doubles the HogQL workload and is currently the main trigger for 503s.
     compare = false;
 
+    if (requestBody.report === "sessions_v2") {
+      const [currentRows, config] = await Promise.all([
+        loadSupabaseSessionEventRows(access.db, requestBody.dateRange, getAnalyticsTripId()),
+        Promise.resolve(getPostHogConfig()),
+      ]);
+
+      return jsonResponse(
+        configuredResponse(
+          requestBody.report,
+          requestBody.dateRange,
+          compare,
+          await buildSessionsV2(access.db, config, currentRows, requestBody.filters),
+          currentRows.length === 0
+            ? "Session Explorer V2 is reading from Supabase. No mirrored session events were found for the selected range."
+            : null,
+        ),
+      );
+    }
+
     const config = getPostHogConfig();
     if (!config) {
       return jsonResponse(
@@ -1953,17 +2083,6 @@ serve(async (req) => {
         configuredResponse(requestBody.report, requestBody.dateRange, compare, {
           sessions: await buildSessions(config, currentRows),
         }),
-      );
-    }
-
-    if (requestBody.report === "sessions_v2") {
-      return jsonResponse(
-        configuredResponse(
-          requestBody.report,
-          requestBody.dateRange,
-          compare,
-          await buildSessionsV2(access.db, config, currentRows, requestBody.filters),
-        ),
       );
     }
 

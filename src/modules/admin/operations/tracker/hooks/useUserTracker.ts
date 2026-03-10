@@ -40,7 +40,7 @@ export function useUserTracker() {
           supabaseClient.from("profiles").select("id, email, display_name, avatar_url"),
           supabaseClient.from("user_roles").select("user_id, role"),
           supabaseClient.from("user_submissions").select("user_id, passport_status, visa_status, required_documents_status"),
-          supabaseClient.from("page_views").select("user_id, viewed_at"),
+          supabaseClient.from("page_views").select("user_id, viewed_at, metadata"),
         ]);
 
         if (!profiles) return;
@@ -50,7 +50,14 @@ export function useUserTracker() {
 
         // Aggregate page views per user
         const pvByUser = new Map<string, { count: number; lastActive: string | null }>();
-        for (const pv of pageViews || []) {
+        const filteredPageViews = (pageViews || []).filter((pageView) => {
+          const metadata = typeof pageView.metadata === "object" && pageView.metadata !== null
+            ? pageView.metadata as { source?: string | null }
+            : null;
+          return (metadata?.source ?? "posthog_mirror") === "posthog_mirror";
+        });
+
+        for (const pv of filteredPageViews) {
           if (!pv.user_id) continue;
           const existing = pvByUser.get(pv.user_id);
           if (existing) {
@@ -63,7 +70,7 @@ export function useUserTracker() {
 
         // Count distinct sessions (unique dates per user)
         const sessionsByUser = new Map<string, Set<string>>();
-        for (const pv of pageViews || []) {
+        for (const pv of filteredPageViews) {
           if (!pv.user_id) continue;
           const date = pv.viewed_at.split("T")[0];
           if (!sessionsByUser.has(pv.user_id)) sessionsByUser.set(pv.user_id, new Set());

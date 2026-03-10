@@ -12,7 +12,7 @@ const sectionTabConfig: Record<string, { labelKey: string; path: string }[]> = {
     { labelKey: "funnels", path: "/admin/analytics/funnels" },
     { labelKey: "contentInterest", path: "/admin/analytics/content-interest" },
     { labelKey: "qnaBehavior", path: "/admin/analytics/qna-behavior" },
-    { labelKey: "sessionsV1", path: "/admin/analytics/sessions" },
+    { labelKey: "sessions", path: "/admin/analytics/sessions" },
     { labelKey: "sessionsV2", path: "/admin/analytics/sessions-v2" },
     { labelKey: "trackingHealth", path: "/admin/analytics/tracking-health" },
   ],

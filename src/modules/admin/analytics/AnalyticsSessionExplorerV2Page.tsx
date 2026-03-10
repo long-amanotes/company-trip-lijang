@@ -224,7 +224,7 @@ export function AnalyticsSessionExplorerV2Page() {
       <div className="space-y-6">
         <AdminPageHeader
           title="Session Explorer V2"
-          description="Historical sessions with funnel context, content movement, and current live location for authenticated users."
+          description="Supabase-backed session explorer with funnel context, content movement, and current live location."
         >
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
             <div className="relative w-full max-w-md">
@@ -292,7 +292,7 @@ export function AnalyticsSessionExplorerV2Page() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-white">Conversion Funnels</CardTitle>
-                <CardDescription>Top default funnels from the PostHog proxy.</CardDescription>
+                <CardDescription>Default funnels computed from the mirrored Supabase session stream.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {report?.funnels.map((funnel) => (

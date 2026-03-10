@@ -1,4 +1,5 @@
 import type { AppIdentity } from "@/types/app";
+import type { TablesInsert } from "@/types/database";
 import { supabaseClient } from "@/utility/supabase-client";
 import type {
   AnalyticsContentKind,
@@ -43,8 +44,143 @@ let currentIdentity: AnalyticsIdentity = {
   userId: null,
 };
 
+const sessionExplorerV2EventNames = new Set<AnalyticsEventName>([
+  "session_start",
+  "session_end",
+  "login_started",
+  "login_succeeded",
+  "logout_clicked",
+  "page_view",
+  "ui_click",
+  "error_occurred",
+  "home_viewed",
+  "module_viewed",
+  "path_step_recorded",
+  "announcement_opened",
+  "flights_viewed",
+  "flight_detail_opened",
+  "seat_map_opened",
+  "route_map_interacted",
+  "schedule_viewed",
+  "activity_card_opened",
+  "activity_detail_opened",
+  "location_image_opened",
+  "hotline_clicked_from_schedule",
+  "qna_viewed",
+  "question_created",
+  "info_viewed",
+  "guide_section_expanded",
+  "external_link_clicked",
+  "profile_viewed",
+  "profile_assignment_viewed",
+  "flight_assignment_viewed",
+  "hotel_assignment_viewed",
+  "passport_status_viewed",
+  "scroll_depth_reached",
+  "page_section_viewed",
+]);
+
 function isAnalyticsCaptureEnabled() {
   return import.meta.env.VITE_ANALYTICS_ENABLED !== "false";
+}
+
+function readAnalyticsString(properties: Record<string, unknown>, key: string) {
+  const value = properties[key];
+  if (typeof value !== "string") {
+    return null;
+  }
+
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function readAnalyticsNumber(properties: Record<string, unknown>, key: string) {
+  const value = properties[key];
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+
+  if (typeof value === "string" && value.trim().length > 0) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  return null;
+}
+
+function buildSessionExplorerV2Insert(
+  eventName: AnalyticsEventName,
+  properties: Record<string, unknown>,
+): TablesInsert<"page_views"> | null {
+  if (!sessionExplorerV2EventNames.has(eventName) || !currentIdentity.userId) {
+    return null;
+  }
+
+  const sessionId = readAnalyticsString(properties, "session_id");
+  const pagePath = readAnalyticsString(properties, "page_path") || `${window.location.pathname}${window.location.search}`;
+  const viewedAt = readAnalyticsString(properties, "timestamp") || new Date().toISOString();
+  if (!sessionId || !pagePath) {
+    return null;
+  }
+
+  return {
+    metadata: {
+      activity_id: readAnalyticsString(properties, "activity_id"),
+      announcement_id: readAnalyticsString(properties, "announcement_id"),
+      anonymous_id: readAnalyticsString(properties, "anonymous_id"),
+      app_version: readAnalyticsString(properties, "app_version"),
+      browser: readAnalyticsString(properties, "browser"),
+      build_env: readAnalyticsString(properties, "build_env"),
+      click_target: readAnalyticsString(properties, "click_target"),
+      content_block_id: readAnalyticsString(properties, "content_block_id"),
+      content_block_title: readAnalyticsString(properties, "content_block_title"),
+      content_id: readAnalyticsString(properties, "content_id"),
+      content_kind: readAnalyticsString(properties, "content_kind") as AnalyticsContentKind | null,
+      cta_name: readAnalyticsString(properties, "cta_name"),
+      destination_tab: readAnalyticsString(properties, "destination_tab"),
+      device_type: readAnalyticsString(properties, "device_type"),
+      duration_ms: readAnalyticsNumber(properties, "duration_ms"),
+      error_code: readAnalyticsString(properties, "error_code"),
+      error_type: readAnalyticsString(properties, "error_type"),
+      event_name: eventName,
+      feature_name: readAnalyticsString(properties, "feature_name"),
+      flight_id: readAnalyticsString(properties, "flight_id"),
+      interaction_type: readAnalyticsString(properties, "interaction_type"),
+      locale: readAnalyticsString(properties, "locale"),
+      module_name: readAnalyticsString(properties, "module_name"),
+      os: readAnalyticsString(properties, "os"),
+      page_name: readAnalyticsString(properties, "page_name"),
+      page_path: pagePath,
+      poll_id: readAnalyticsString(properties, "poll_id"),
+      question_id: readAnalyticsString(properties, "question_id"),
+      role: readAnalyticsString(properties, "role"),
+      route_id: readAnalyticsString(properties, "route_id"),
+      screen_name: readAnalyticsString(properties, "screen_name"),
+      scroll_bucket: readAnalyticsNumber(properties, "scroll_bucket"),
+      section_key: readAnalyticsString(properties, "section_key"),
+      session_id: sessionId,
+      source: "session_explorer_v2",
+      source_tab: readAnalyticsString(properties, "source_tab"),
+      timestamp: viewedAt,
+      timezone: readAnalyticsString(properties, "timezone"),
+      trip_id: readAnalyticsString(properties, "trip_id"),
+    },
+    page_path: pagePath,
+    user_id: currentIdentity.userId,
+    viewed_at: viewedAt,
+  };
+}
+
+async function mirrorSessionExplorerV2Event(eventName: AnalyticsEventName, properties: Record<string, unknown>) {
+  const payload = buildSessionExplorerV2Insert(eventName, properties);
+  if (!payload) {
+    return;
+  }
+
+  const { error } = await supabaseClient.from("page_views").insert(payload);
+  if (error && import.meta.env.DEV) {
+    console.warn("[analytics] failed to mirror session event", eventName, error.message);
+  }
 }
 
 function canCaptureEvent(eventName: AnalyticsEventName, consentState = readConsentState(), allowWhenDenied = false) {
@@ -210,6 +346,7 @@ export async function captureAnalyticsEvent<T extends AnalyticsEventName>(
   }
 
   getPostHogClient().capture(eventName, properties);
+  void mirrorSessionExplorerV2Event(eventName, properties);
 
   if (eventName === "page_view") {
     mirrorLegacyPageView(properties);
