@@ -4,17 +4,17 @@ export function getHeaderShellClasses(scrolled: boolean) {
   return cn(
     "fixed inset-x-0 z-40 mx-auto transition-all duration-500 ease-out",
     scrolled
-      ? "top-3 w-[calc(100%-1.5rem)] max-w-7xl px-3"
+      ? "top-2 w-[calc(100%-1rem)] max-w-7xl px-2 sm:top-3 sm:w-[calc(100%-1.5rem)] sm:px-3"
       : "top-0 w-full px-0"
   );
 }
 
 export function getHeaderInnerClasses(scrolled: boolean) {
   return cn(
-    "trip-glass-nav mx-auto flex h-16 items-center justify-between gap-3 px-4 transition-all duration-500 md:px-6",
+    "trip-glass-nav mx-auto flex h-14 items-center justify-between gap-2 px-3 transition-all duration-500 sm:h-16 sm:gap-3 sm:px-4 md:px-6",
     scrolled
-      ? "max-w-7xl rounded-full border border-white/10 px-5 shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
-      : "max-w-full rounded-none border-x-0 border-b border-t-0 px-4 md:px-8"
+      ? "max-w-7xl rounded-[1.25rem] border border-white/10 px-3 shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:rounded-full sm:px-5"
+      : "max-w-full rounded-none border-x-0 border-b border-t-0 px-3 sm:px-4 md:px-8"
   );
 }
 

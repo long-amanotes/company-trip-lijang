@@ -51,31 +51,41 @@ export function AppLayout() {
     <div className="trip-shell min-h-screen text-slate-100">
       <header className={getHeaderShellClasses(scrolled)}>
         <div className={getHeaderInnerClasses(scrolled)}>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Button
               variant="ghost"
               size="sm"
-              className="lg:hidden text-slate-300 hover:bg-white/5 hover:text-white"
+              className="shrink-0 text-slate-300 hover:bg-white/5 hover:text-white lg:hidden"
               aria-label={mobileMenuOpen ? t("common:aria.closeNav") : t("common:aria.openNav")}
               onClick={() => setMobileMenuOpen((current) => !current)}
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </Button>
 
-            <Link to="/dashboard" className="flex items-center gap-3">
-              <div className={cn("flex items-center justify-center rounded-lg bg-primary text-white transition-all duration-300", scrolled ? "h-9 w-9" : "h-10 w-10")}>
+            <Link to="/dashboard" className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <div
+                className={cn(
+                  "flex shrink-0 items-center justify-center rounded-lg bg-primary text-white transition-all duration-300",
+                  scrolled ? "h-8 w-8 sm:h-9 sm:w-9" : "h-9 w-9 sm:h-10 sm:w-10"
+                )}
+              >
                 <img
                   src="/logo-main.png"
                   alt="Amanotes logo"
-                  className={cn("rounded-lg object-cover transition-all duration-300", scrolled ? "h-8 w-8" : "h-9 w-9")}
+                  className={cn(
+                    "shrink-0 rounded-lg object-cover transition-all duration-300",
+                    scrolled ? "h-7 w-7 sm:h-8 sm:w-8" : "h-8 w-8 sm:h-9 sm:w-9"
+                  )}
                 />
               </div>
-              <div>
-                <p className={cn("font-display font-bold tracking-tight text-white transition-all duration-300", scrolled ? "text-base" : "text-lg")}>
+              <div className="min-w-0">
+                <p
+                  className={cn(
+                    "truncate whitespace-nowrap font-display font-bold tracking-tight text-white transition-all duration-300",
+                    scrolled ? "text-sm sm:text-base" : "text-[15px] sm:text-lg"
+                  )}
+                >
                   {t("common:app.title")}
-                </p>
-                <p className={cn("font-ui text-slate-500 transition-all duration-300", scrolled ? "hidden" : "text-[10px] uppercase tracking-[0.2em]")}>
-                  {t("common:app.subtitle")}
                 </p>
               </div>
             </Link>
@@ -105,7 +115,7 @@ export function AppLayout() {
             ))}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {isAdmin && (
               <Link
                 to="/admin/overview"
@@ -134,12 +144,12 @@ export function AppLayout() {
 
             {identity && (
               <>
-                <Link to={getProfilePath(identity.id, identity.id)} className="flex items-center gap-3 transition-opacity hover:opacity-90">
+                <Link to={getProfilePath(identity.id, identity.id)} className="flex shrink-0 items-center gap-2 transition-opacity hover:opacity-90 sm:gap-3">
                   <UserAvatar
                     avatarUrl={identity.avatarUrl}
                     name={displayName}
                     fallbackSeed={identity.id}
-                    className="h-9 w-9 text-xs ring-white/15"
+                    className="h-9 w-9 rounded-full text-xs ring-white/15"
                     fallbackClassName="border border-white/15 bg-white/[0.04]"
                   />
                   <div className={cn("hidden transition-all duration-300", scrolled ? "xl:hidden" : "lg:block")}>
