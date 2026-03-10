@@ -44,6 +44,9 @@ export interface AnnouncementMentionDirectoryEntry {
   entityType: AnnouncementMentionEntityType;
   teamId: string | null;
   profileId: string | null;
+  slackUserId: string | null;
+  slackSubteamId: string | null;
+  slackChannelId: string | null;
   title: string | null;
   summary: string | null;
   canonicalEmail: string | null;
@@ -63,6 +66,9 @@ export interface AnnouncementMentionFormValues {
   entityType: AnnouncementMentionEntityType;
   teamId: string;
   profileEmail: string;
+  slackUserId: string;
+  slackSubteamId: string;
+  slackChannelId: string;
   title: string;
   summary: string;
   canonicalEmail: string;

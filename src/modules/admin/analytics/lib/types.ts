@@ -9,6 +9,8 @@ export type AnalyticsReportName =
   | "sessions_v2"
   | "tracking_health";
 
+export type AnalyticsAdminActionName = "clear_tracking_data";
+
 export type AnalyticsDateRangeKey = "24h" | "7d" | "30d";
 
 export type AnalyticsDateRange = {
@@ -248,6 +250,10 @@ export type AnalyticsReportRequest = {
   report: AnalyticsReportName;
 };
 
+export type AnalyticsAdminActionRequest = {
+  action: AnalyticsAdminActionName;
+};
+
 export type AnalyticsReportResponse<T> = {
   configured: boolean;
   data: T;
@@ -257,6 +263,15 @@ export type AnalyticsReportResponse<T> = {
     message?: string | null;
     range: AnalyticsDateRange;
   };
+};
+
+export type AnalyticsClearTrackingResponse = {
+  cleared: {
+    activeViews: number;
+    pageViews: number;
+  };
+  message: string;
+  ok: true;
 };
 
 export function createAnalyticsDateRange(rangeKey: AnalyticsDateRangeKey): AnalyticsDateRange {

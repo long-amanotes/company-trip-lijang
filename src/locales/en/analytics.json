@@ -14,5 +14,20 @@
   "loading": "Loading analytics...",
   "error": "Analytics request failed.",
   "notConfigured": "PostHog is not configured for this environment.",
-  "empty": "No analytics data available for the current filters."
+  "empty": "No analytics data available for the current filters.",
+  "clearTracking": {
+    "button": "Clear Tracking DB",
+    "pending": "Clearing...",
+    "noticeTitle": "Clear tracking database?",
+    "noticeDescription": "This will delete all mirrored event tracking rows and live presence records stored in Supabase. Historical data in PostHog will not be deleted here.",
+    "noticeConfirm": "Continue",
+    "confirmTitle": "Confirm database cleanup",
+    "confirmDescription": "All rows in page_views and user_active_views will be removed for every user. Analytics screens backed by Supabase will reset immediately after this action.",
+    "confirmLabel": "Delete tracking rows",
+    "finalTitle": "Final confirmation",
+    "finalDescription": "This action cannot be undone. Are you absolutely sure you want to clear all tracking data from the database?",
+    "finalConfirm": "Yes, clear everything",
+    "success": "Cleared {{pageViews}} tracking rows and {{activeViews}} live presence rows.",
+    "error": "Unable to clear tracking data."
+  }
 }

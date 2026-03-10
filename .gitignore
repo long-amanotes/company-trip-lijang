@@ -29,4 +29,7 @@ coverage
 *.njsproj
 *.sln
 *.sw?
+.tmp/
 supabase/.branches/
+supabase/.temp/
+.cursor/hooks/

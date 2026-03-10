@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router";
+import { AnalyticsClearDataButton } from "@/modules/admin/analytics/components/AnalyticsClearDataButton";
 import { AdminFloatingNav } from "./AdminFloatingNav";
 import { AdminTopBar } from "./AdminTopBar";
 import { AdminSectionHeader } from "./AdminSectionHeader";
@@ -54,7 +55,7 @@ export function AdminLayout() {
   return (
     <div className="trip-shell flex min-h-screen flex-col text-slate-100">
       <AdminTopBar />
-      <AdminSectionHeader tabs={tabs} />
+      <AdminSectionHeader actions={section === "analytics" ? <AnalyticsClearDataButton /> : undefined} tabs={tabs} />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 lg:px-6">
         <Outlet />
       </main>

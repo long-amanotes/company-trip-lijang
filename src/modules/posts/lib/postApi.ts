@@ -96,10 +96,11 @@ type SchemaCompatibilityError = {
 
 type PostSchemaMode = "legacy" | "modern";
 type SchemaSupportState = "supported" | "unsupported";
+type AnnouncementMentionSchemaMode = "legacy" | "modern" | "unsupported";
 
 const POST_SCHEMA_MODE_CACHE_KEY = "lijiang:posts-schema-mode";
 const ANNOUNCEMENT_TEAMS_SUPPORT_CACHE_KEY = "lijiang:announcement-teams-support";
-const ANNOUNCEMENT_MENTIONS_SUPPORT_CACHE_KEY = "lijiang:announcement-mentions-support";
+const ANNOUNCEMENT_MENTION_SCHEMA_MODE_CACHE_KEY = "lijiang:announcement-mentions-schema-mode";
 
 function readSessionCache(key: string) {
   if (typeof window === "undefined") {
@@ -151,7 +152,10 @@ function setSchemaSupportCache(key: string, value: SchemaSupportState) {
 
 let cachedPostSchemaMode: PostSchemaMode | null = readPostSchemaModeCache();
 let cachedAnnouncementTeamsSupport: SchemaSupportState | null = readSchemaSupportCache(ANNOUNCEMENT_TEAMS_SUPPORT_CACHE_KEY);
-let cachedAnnouncementMentionsSupport: SchemaSupportState | null = readSchemaSupportCache(ANNOUNCEMENT_MENTIONS_SUPPORT_CACHE_KEY);
+let cachedAnnouncementMentionSchemaMode: AnnouncementMentionSchemaMode | null = (() => {
+  const value = readSessionCache(ANNOUNCEMENT_MENTION_SCHEMA_MODE_CACHE_KEY);
+  return value === "legacy" || value === "modern" || value === "unsupported" ? value : null;
+})();
 
 async function getRequiredUserId() {
   const { data: userData, error: userError } = await supabaseClient.auth.getUser();
@@ -169,6 +173,16 @@ function isLegacyPostsSchemaError(error: SchemaCompatibilityError | null | undef
     (message.includes("posts.content_format") ||
       message.includes("posts.announcement_severity") ||
       message.includes("posts.public_preview_enabled"))
+  );
+}
+
+function isLegacyAnnouncementMentionsSchemaError(error: SchemaCompatibilityError | null | undefined) {
+  const message = error?.message?.toLowerCase() ?? "";
+  return (
+    error?.code === "42703" &&
+    (message.includes("announcement_mentions.slack_user_id") ||
+      message.includes("announcement_mentions.slack_subteam_id") ||
+      message.includes("announcement_mentions.slack_channel_id"))
   );
 }
 
@@ -191,6 +205,11 @@ function stripUnsupportedPostFields<T extends Record<string, unknown>>(payload: 
   delete legacyPayload.announcement_severity;
   delete legacyPayload.public_preview_enabled;
   return legacyPayload;
+}
+
+function setCachedAnnouncementMentionSchemaMode(mode: AnnouncementMentionSchemaMode) {
+  cachedAnnouncementMentionSchemaMode = mode;
+  writeSessionCache(ANNOUNCEMENT_MENTION_SCHEMA_MODE_CACHE_KEY, mode);
 }
 
 function getPostSelect(mode: PostSchemaMode) {
@@ -363,6 +382,9 @@ type RawAnnouncementMentionRecord = {
   entity_type: "person" | "team";
   team_id: string | null;
   profile_id: string | null;
+  slack_user_id?: string | null;
+  slack_subteam_id?: string | null;
+  slack_channel_id?: string | null;
   title?: string | null;
   summary?: string | null;
   canonical_email?: string | null;
@@ -419,6 +441,9 @@ function mapAnnouncementMentionRecord(record: RawAnnouncementMentionRecord): Ann
     entityType: record.entity_type,
     teamId: record.team_id,
     profileId: record.profile_id,
+    slackUserId: record.slack_user_id ?? null,
+    slackSubteamId: record.slack_subteam_id ?? null,
+    slackChannelId: record.slack_channel_id ?? null,
     title: record.title ?? null,
     summary: record.summary ?? null,
     canonicalEmail: record.canonical_email ?? null,
@@ -439,59 +464,139 @@ function mapAnnouncementMentionRecord(record: RawAnnouncementMentionRecord): Ann
   };
 }
 
-async function fetchActiveAnnouncementMentionDirectory() {
-  if (cachedAnnouncementMentionsSupport === "unsupported") {
+const MODERN_ANNOUNCEMENT_MENTION_SELECT = `
+  id,
+  handle,
+  label,
+  entity_type,
+  team_id,
+  profile_id,
+  slack_user_id,
+  slack_subteam_id,
+  slack_channel_id,
+  title,
+  summary,
+  canonical_email,
+  org_chart_url,
+  sort_order,
+  is_active,
+  created_at,
+  updated_at,
+  profiles:profiles!announcement_mentions_profile_id_fkey (
+    id,
+    display_name,
+    avatar_url,
+    email
+  ),
+  teams:teams!announcement_mentions_team_id_fkey (
+    id,
+    slug,
+    handle,
+    name,
+    kind,
+    org_chart_name,
+    canonical_email,
+    slack_alias,
+    summary,
+    org_chart_url,
+    is_active,
+    created_at,
+    updated_at
+  )
+`;
+
+const LEGACY_ANNOUNCEMENT_MENTION_SELECT = `
+  id,
+  handle,
+  label,
+  entity_type,
+  team_id,
+  profile_id,
+  title,
+  summary,
+  canonical_email,
+  org_chart_url,
+  sort_order,
+  is_active,
+  created_at,
+  updated_at,
+  profiles:profiles!announcement_mentions_profile_id_fkey (
+    id,
+    display_name,
+    avatar_url,
+    email
+  ),
+  teams:teams!announcement_mentions_team_id_fkey (
+    id,
+    slug,
+    handle,
+    name,
+    kind,
+    org_chart_name,
+    canonical_email,
+    slack_alias,
+    summary,
+    org_chart_url,
+    is_active,
+    created_at,
+    updated_at
+  )
+`;
+
+const MODERN_ANNOUNCEMENT_MENTION_UNIQUENESS_SELECT = "id, handle, slack_user_id, slack_subteam_id, slack_channel_id";
+const LEGACY_ANNOUNCEMENT_MENTION_UNIQUENESS_SELECT = "id, handle";
+
+function getAnnouncementMentionSelect(mode: Exclude<AnnouncementMentionSchemaMode, "unsupported">) {
+  return mode === "modern" ? MODERN_ANNOUNCEMENT_MENTION_SELECT : LEGACY_ANNOUNCEMENT_MENTION_SELECT;
+}
+
+function getAnnouncementMentionUniquenessSelect(mode: Exclude<AnnouncementMentionSchemaMode, "unsupported">) {
+  return mode === "modern" ? MODERN_ANNOUNCEMENT_MENTION_UNIQUENESS_SELECT : LEGACY_ANNOUNCEMENT_MENTION_UNIQUENESS_SELECT;
+}
+
+function stripUnsupportedAnnouncementMentionFields<T extends Record<string, unknown>>(payload: T) {
+  const legacyPayload = { ...payload } as Record<string, unknown>;
+  delete legacyPayload.slack_user_id;
+  delete legacyPayload.slack_subteam_id;
+  delete legacyPayload.slack_channel_id;
+  return legacyPayload;
+}
+
+async function runAnnouncementMentionQuery(
+  executor: (selectClause: string) => Promise<{
+    data: unknown;
+    error: SchemaCompatibilityError | null;
+  }>
+) {
+  if (cachedAnnouncementMentionSchemaMode === "unsupported") {
     return [];
   }
 
-  // Supabase typing in this repo does not know about the hand-maintained mention directory.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const mentionsTable = (supabaseClient as any).from("announcement_mentions");
-  const { data, error } = await mentionsTable
-    .select(`
-      id,
-      handle,
-      label,
-      entity_type,
-      team_id,
-      profile_id,
-      title,
-      summary,
-      canonical_email,
-      org_chart_url,
-      sort_order,
-      is_active,
-      created_at,
-      updated_at,
-      profiles:profiles!announcement_mentions_profile_id_fkey (
-        id,
-        display_name,
-        avatar_url,
-        email
-      ),
-      teams:teams!announcement_mentions_team_id_fkey (
-        id,
-        slug,
-        handle,
-        name,
-        kind,
-        org_chart_name,
-        canonical_email,
-        slack_alias,
-        summary,
-        org_chart_url,
-        is_active,
-        created_at,
-        updated_at
-      )
-    `)
-    .eq("is_active", true)
-    .order("sort_order", { ascending: true })
-    .order("label", { ascending: true });
+  const modes: Array<Exclude<AnnouncementMentionSchemaMode, "unsupported">> =
+    cachedAnnouncementMentionSchemaMode === "legacy"
+      ? ["legacy"]
+      : cachedAnnouncementMentionSchemaMode === "modern"
+        ? ["modern"]
+        : ["modern", "legacy"];
 
-  if (error) {
+  let lastError: SchemaCompatibilityError | null = null;
+
+  for (const mode of modes) {
+    const result = await executor(getAnnouncementMentionSelect(mode));
+
+    if (!result.error) {
+      setCachedAnnouncementMentionSchemaMode(mode);
+      return result.data;
+    }
+
+    if (mode === "modern" && isLegacyAnnouncementMentionsSchemaError(result.error)) {
+      setCachedAnnouncementMentionSchemaMode("legacy");
+      lastError = result.error;
+      continue;
+    }
+
     if (
-      isMissingSchemaObjectError(error, [
+      isMissingSchemaObjectError(result.error, [
         "announcement_mentions",
         "teams",
         "profiles",
@@ -504,15 +609,137 @@ async function fetchActiveAnnouncementMentionDirectory() {
         "is_active"
       ])
     ) {
-      cachedAnnouncementMentionsSupport = "unsupported";
-      setSchemaSupportCache(ANNOUNCEMENT_MENTIONS_SUPPORT_CACHE_KEY, "unsupported");
+      setCachedAnnouncementMentionSchemaMode("unsupported");
+      return [];
     }
 
-    return [];
+    throw result.error;
   }
 
-  cachedAnnouncementMentionsSupport = "supported";
-  setSchemaSupportCache(ANNOUNCEMENT_MENTIONS_SUPPORT_CACHE_KEY, "supported");
+  throw lastError ?? new Error("Unable to load mention aliases.");
+}
+
+async function runAnnouncementMentionMutation<T>(
+  modernPayload: Record<string, unknown>,
+  executor: (
+    payload: Record<string, unknown>,
+    selectClause: string
+  ) => Promise<{
+    data: T | null;
+    error: SchemaCompatibilityError | null;
+  }>
+) {
+  const modes: Array<Exclude<AnnouncementMentionSchemaMode, "unsupported">> =
+    cachedAnnouncementMentionSchemaMode === "legacy"
+      ? ["legacy"]
+      : cachedAnnouncementMentionSchemaMode === "modern"
+        ? ["modern"]
+        : ["modern", "legacy"];
+
+  let lastError: SchemaCompatibilityError | null = null;
+
+  for (const mode of modes) {
+    const payload = mode === "modern" ? modernPayload : stripUnsupportedAnnouncementMentionFields(modernPayload);
+    const result = await executor(payload, getAnnouncementMentionSelect(mode));
+
+    if (!result.error) {
+      setCachedAnnouncementMentionSchemaMode(mode);
+      return result.data;
+    }
+
+    if (mode === "modern" && isLegacyAnnouncementMentionsSchemaError(result.error)) {
+      setCachedAnnouncementMentionSchemaMode("legacy");
+      lastError = result.error;
+      continue;
+    }
+
+    throw result.error;
+  }
+
+  throw lastError ?? new Error("Unable to save mention alias.");
+}
+
+function normalizeSlackIdentifier(value: string | null | undefined) {
+  return value?.trim().toUpperCase() || null;
+}
+
+function normalizeSlackUserId(value: string | null | undefined) {
+  const normalized = value?.trim() ?? "";
+  const tokenMatch = normalized.match(/^<@([A-Z0-9]+)(?:\|[^>]+)?>$/i);
+  return normalizeSlackIdentifier(tokenMatch?.[1] ?? normalized);
+}
+
+function normalizeSlackSubteamId(value: string | null | undefined) {
+  const normalized = value?.trim() ?? "";
+  const tokenMatch = normalized.match(/^<!subteam\^([A-Z0-9]+)(?:\|[^>]+)?>$/i);
+  return normalizeSlackIdentifier(tokenMatch?.[1] ?? normalized);
+}
+
+function normalizeSlackChannelId(value: string | null | undefined) {
+  const normalized = value?.trim() ?? "";
+  const tokenMatch = normalized.match(/^<#([A-Z0-9]+)(?:\|[^>]+)?>$/i);
+  return normalizeSlackIdentifier(tokenMatch?.[1] ?? normalized);
+}
+
+type AnnouncementMentionUniquenessRow = {
+  handle: string | null;
+  id: string;
+  slack_channel_id?: string | null;
+  slack_subteam_id?: string | null;
+  slack_user_id?: string | null;
+};
+
+async function fetchAnnouncementMentionUniquenessRows() {
+  if (cachedAnnouncementMentionSchemaMode === "unsupported") {
+    return [] as AnnouncementMentionUniquenessRow[];
+  }
+
+  // Supabase typing in this repo does not know about the hand-maintained mention directory.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const mentionsTable = (supabaseClient as any).from("announcement_mentions");
+  const modes: Array<Exclude<AnnouncementMentionSchemaMode, "unsupported">> =
+    cachedAnnouncementMentionSchemaMode === "legacy"
+      ? ["legacy"]
+      : cachedAnnouncementMentionSchemaMode === "modern"
+        ? ["modern"]
+        : ["modern", "legacy"];
+
+  for (const mode of modes) {
+    const { data, error } = await mentionsTable.select(getAnnouncementMentionUniquenessSelect(mode));
+
+    if (!error) {
+      setCachedAnnouncementMentionSchemaMode(mode);
+      return (data ?? []) as AnnouncementMentionUniquenessRow[];
+    }
+
+    if (mode === "modern" && isLegacyAnnouncementMentionsSchemaError(error)) {
+      setCachedAnnouncementMentionSchemaMode("legacy");
+      continue;
+    }
+
+    if (isMissingSchemaObjectError(error, ["announcement_mentions"])) {
+      setCachedAnnouncementMentionSchemaMode("unsupported");
+      return [];
+    }
+
+    throw error;
+  }
+
+  return [];
+}
+
+async function fetchActiveAnnouncementMentionDirectory() {
+  // Supabase typing in this repo does not know about the hand-maintained mention directory.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const mentionsTable = (supabaseClient as any).from("announcement_mentions");
+  const data = (await runAnnouncementMentionQuery(async (selectClause) =>
+    await mentionsTable
+      .select(selectClause)
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("label", { ascending: true })
+  )) as RawAnnouncementMentionRecord[] | null;
+
   return ((data ?? []) as RawAnnouncementMentionRecord[]).map(mapAnnouncementMentionRecord);
 }
 
@@ -1060,6 +1287,9 @@ export async function saveAnnouncementMention(values: {
   entityType: "person" | "team";
   teamId?: string | null;
   profileEmail?: string | null;
+  slackUserId?: string | null;
+  slackSubteamId?: string | null;
+  slackChannelId?: string | null;
   title?: string | null;
   summary?: string | null;
   canonicalEmail?: string | null;
@@ -1076,19 +1306,45 @@ export async function saveAnnouncementMention(values: {
   // Supabase typing in this repo does not know about the hand-maintained mention directory.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const mentionsTable = (supabaseClient as any).from("announcement_mentions");
-  const { data: existingMentions, error: existingMentionsError } = await mentionsTable.select("id, handle");
-
-  if (existingMentionsError) {
-    throw existingMentionsError;
-  }
+  const existingMentions = await fetchAnnouncementMentionUniquenessRows();
 
   const normalizedHandle = normalizeMentionHandle(handle);
-  const hasConflictingHandle = ((existingMentions ?? []) as Array<{ id: string; handle: string | null }>)
+  const normalizedSlackUserId = normalizeSlackUserId(values.slackUserId);
+  const normalizedSlackSubteamId = normalizeSlackSubteamId(values.slackSubteamId);
+  const normalizedSlackChannelId = normalizeSlackChannelId(values.slackChannelId);
+  const hasConflictingHandle = existingMentions
     .filter((entry) => entry.id !== values.id)
     .some((entry) => normalizeMentionHandle(entry.handle ?? "") === normalizedHandle);
 
   if (hasConflictingHandle) {
     throw new Error(`Mention handle "${handle}" already exists.`);
+  }
+
+  if (
+    normalizedSlackUserId &&
+    existingMentions
+      .filter((entry) => entry.id !== values.id)
+      .some((entry) => normalizeSlackIdentifier(entry.slack_user_id) === normalizedSlackUserId)
+  ) {
+    throw new Error(`Slack user ID "${normalizedSlackUserId}" is already mapped.`);
+  }
+
+  if (
+    normalizedSlackSubteamId &&
+    existingMentions
+      .filter((entry) => entry.id !== values.id)
+      .some((entry) => normalizeSlackIdentifier(entry.slack_subteam_id) === normalizedSlackSubteamId)
+  ) {
+    throw new Error(`Slack subteam ID "${normalizedSlackSubteamId}" is already mapped.`);
+  }
+
+  if (
+    normalizedSlackChannelId &&
+    existingMentions
+      .filter((entry) => entry.id !== values.id)
+      .some((entry) => normalizeSlackIdentifier(entry.slack_channel_id) === normalizedSlackChannelId)
+  ) {
+    throw new Error(`Slack channel ID "${normalizedSlackChannelId}" is already mapped.`);
   }
 
   let profileId: string | null = null;
@@ -1124,6 +1380,9 @@ export async function saveAnnouncementMention(values: {
     entity_type: values.entityType,
     team_id: values.teamId ?? null,
     profile_id: profileId,
+    slack_user_id: values.entityType === "person" ? normalizedSlackUserId : null,
+    slack_subteam_id: values.entityType === "team" ? normalizedSlackSubteamId : null,
+    slack_channel_id: values.entityType === "team" ? normalizedSlackChannelId : null,
     title: values.title?.trim() || null,
     summary: values.summary?.trim() || null,
     canonical_email: values.canonicalEmail?.trim() || null,
@@ -1132,85 +1391,11 @@ export async function saveAnnouncementMention(values: {
     is_active: values.isActive ?? true
   };
 
-  const { data, error } = values.id
-    ? await mentionsTable.update(payload).eq("id", values.id).select(`
-        id,
-        handle,
-        label,
-        entity_type,
-        team_id,
-        profile_id,
-        title,
-        summary,
-        canonical_email,
-        org_chart_url,
-        sort_order,
-        is_active,
-        created_at,
-        updated_at,
-        profiles:profiles!announcement_mentions_profile_id_fkey (
-          id,
-          display_name,
-          avatar_url,
-          email
-        ),
-        teams:teams!announcement_mentions_team_id_fkey (
-          id,
-          slug,
-          handle,
-          name,
-          kind,
-          org_chart_name,
-          canonical_email,
-          slack_alias,
-          summary,
-          org_chart_url,
-          is_active,
-          created_at,
-          updated_at
-        )
-      `).single()
-    : await mentionsTable.insert(payload).select(`
-        id,
-        handle,
-        label,
-        entity_type,
-        team_id,
-        profile_id,
-        title,
-        summary,
-        canonical_email,
-        org_chart_url,
-        sort_order,
-        is_active,
-        created_at,
-        updated_at,
-        profiles:profiles!announcement_mentions_profile_id_fkey (
-          id,
-          display_name,
-          avatar_url,
-          email
-        ),
-        teams:teams!announcement_mentions_team_id_fkey (
-          id,
-          slug,
-          handle,
-          name,
-          kind,
-          org_chart_name,
-          canonical_email,
-          slack_alias,
-          summary,
-          org_chart_url,
-          is_active,
-          created_at,
-          updated_at
-        )
-      `).single();
-
-  if (error) {
-    throw error;
-  }
+  const data = await runAnnouncementMentionMutation(payload, async (mutationPayload, selectClause) =>
+    values.id
+      ? await mentionsTable.update(mutationPayload).eq("id", values.id).select(selectClause).single()
+      : await mentionsTable.insert(mutationPayload).select(selectClause).single()
+  );
 
   return mapAnnouncementMentionRecord(data as RawAnnouncementMentionRecord);
 }

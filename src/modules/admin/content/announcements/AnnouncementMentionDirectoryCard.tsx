@@ -55,6 +55,19 @@ export function AnnouncementMentionDirectoryCard({
                       ? entry.profile?.email ?? entry.canonicalEmail ?? "No linked profile"
                       : entry.team?.name ?? "No linked team"}
                   </p>
+                  {(entry.slackUserId || entry.slackSubteamId || entry.slackChannelId) && (
+                    <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-400">
+                      {entry.slackUserId && (
+                        <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1">Slack user: {entry.slackUserId}</span>
+                      )}
+                      {entry.slackSubteamId && (
+                        <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1">Slack subteam: {entry.slackSubteamId}</span>
+                      )}
+                      {entry.slackChannelId && (
+                        <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1">Slack channel: {entry.slackChannelId}</span>
+                      )}
+                    </div>
+                  )}
                   {(entry.title || entry.summary) && (
                     <p className="mt-1 text-xs leading-5 text-slate-500">{entry.title ?? entry.summary}</p>
                   )}

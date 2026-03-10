@@ -20,6 +20,9 @@ describe("announcement utils", () => {
       entityType: "person",
       teamId: "team-pc",
       profileId: "profile-michelle",
+      slackUserId: "U011Q5212R3",
+      slackSubteamId: null,
+      slackChannelId: null,
       title: "Communication and Culture Lead",
       summary: null,
       canonicalEmail: "ha.nguyen@amanotes.com",
@@ -43,6 +46,9 @@ describe("announcement utils", () => {
       entityType: "person",
       teamId: "team-pc",
       profileId: "profile-hanh",
+      slackUserId: "U073J7TDMQ8",
+      slackSubteamId: null,
+      slackChannelId: null,
       title: "Office Operations Specialist",
       summary: null,
       canonicalEmail: "hanh.lm@amanotes.com",
@@ -128,6 +134,69 @@ describe("announcement utils", () => {
       "person:profile-hanh",
       "person:profile-michelle"
     ]);
+  });
+
+  it("normalizes raw Slack user and subteam mentions into CTA links", () => {
+    const normalized = normalizeAnnouncementText(
+      "Ping <@U011Q5212R3|Michelle> and <!subteam^S08UHTLJUCX|@pc_comm>",
+      "mrkdwn",
+      [
+        ...mentionDirectory,
+        {
+          id: "team-pc-comm",
+          handle: "pc_comm",
+          label: "@pc_comm",
+          entityType: "team",
+          teamId: "team-pc",
+          profileId: null,
+          slackUserId: null,
+          slackSubteamId: "S08UHTLJUCX",
+          slackChannelId: null,
+          title: null,
+          summary: null,
+          canonicalEmail: "pc@amanotes.com",
+          orgChartUrl: null,
+          sortOrder: 2,
+          isActive: true,
+          createdAt: "2026-03-10T00:00:00.000Z",
+          updatedAt: "2026-03-10T00:00:00.000Z",
+          profile: null,
+          team: null
+        }
+      ]
+    );
+
+    expect(normalized).toContain("[@Michelle](mention://entry/person-michelle)");
+    expect(normalized).toContain("[@pc_comm](mention://entry/team-pc-comm)");
+  });
+
+  it("extracts mentions from raw Slack tokens", () => {
+    const mentions = extractAnnouncementMentions("Ping <@U011Q5212R3|Michelle> and <!subteam^S08UHTLJUCX|@pc_comm>", [
+      ...mentionDirectory,
+      {
+        id: "team-pc-comm",
+        handle: "pc_comm",
+        label: "@pc_comm",
+        entityType: "team",
+        teamId: "team-pc",
+        profileId: null,
+        slackUserId: null,
+        slackSubteamId: "S08UHTLJUCX",
+        slackChannelId: null,
+        title: null,
+        summary: null,
+        canonicalEmail: "pc@amanotes.com",
+        orgChartUrl: null,
+        sortOrder: 2,
+        isActive: true,
+        createdAt: "2026-03-10T00:00:00.000Z",
+        updatedAt: "2026-03-10T00:00:00.000Z",
+        profile: null,
+        team: null
+      }
+    ]);
+
+    expect(mentions).toEqual(["person:profile-michelle", "team:pc_comm"]);
   });
 
   it("extracts the first previewable URL from markdown or bare URLs", () => {

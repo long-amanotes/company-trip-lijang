@@ -14,5 +14,20 @@
   "loading": "Đang tải analytics...",
   "error": "Yêu cầu analytics bị lỗi.",
   "notConfigured": "PostHog chưa được cấu hình cho môi trường này.",
-  "empty": "Chưa có dữ liệu analytics cho bộ lọc hiện tại."
+  "empty": "Chưa có dữ liệu analytics cho bộ lọc hiện tại.",
+  "clearTracking": {
+    "button": "Dọn tracking DB",
+    "pending": "Đang dọn...",
+    "noticeTitle": "Dọn database tracking?",
+    "noticeDescription": "Thao tác này sẽ xóa toàn bộ event tracking mirror và dữ liệu live presence đang lưu trong Supabase. Dữ liệu lịch sử trong PostHog sẽ không bị xóa ở đây.",
+    "noticeConfirm": "Tiếp tục",
+    "confirmTitle": "Xác nhận dọn database",
+    "confirmDescription": "Toàn bộ dòng dữ liệu trong page_views và user_active_views sẽ bị xóa cho tất cả user. Các màn analytics đang đọc từ Supabase sẽ reset ngay sau thao tác này.",
+    "confirmLabel": "Xóa dữ liệu tracking",
+    "finalTitle": "Xác nhận lần cuối",
+    "finalDescription": "Thao tác này không thể hoàn tác. Bạn có chắc chắn muốn xóa toàn bộ dữ liệu tracking trong database không?",
+    "finalConfirm": "Có, xóa toàn bộ",
+    "success": "Đã xóa {{pageViews}} dòng tracking và {{activeViews}} dòng live presence.",
+    "error": "Không thể xóa dữ liệu tracking."
+  }
 }

@@ -70,14 +70,45 @@ export function AnnouncementMentionFormDrawer({
         </div>
 
         {value.entityType === "person" && (
-          <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-300">Profile email</span>
-            <Input
-              value={value.profileEmail}
-              onChange={(event) => onChange({ ...value, profileEmail: event.target.value })}
-              placeholder="ha.nguyen@amanotes.com"
-            />
-          </label>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="grid gap-2 text-sm">
+              <span className="font-medium text-slate-300">Profile email</span>
+              <Input
+                value={value.profileEmail}
+                onChange={(event) => onChange({ ...value, profileEmail: event.target.value })}
+                placeholder="ha.nguyen@amanotes.com"
+              />
+            </label>
+            <label className="grid gap-2 text-sm">
+              <span className="font-medium text-slate-300">Slack user ID</span>
+              <Input
+                value={value.slackUserId}
+                onChange={(event) => onChange({ ...value, slackUserId: event.target.value })}
+                placeholder="U011Q5212R3 or <@U011Q5212R3|Michelle>"
+              />
+            </label>
+          </div>
+        )}
+
+        {value.entityType === "team" && (
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="grid gap-2 text-sm">
+              <span className="font-medium text-slate-300">Slack subteam ID</span>
+              <Input
+                value={value.slackSubteamId}
+                onChange={(event) => onChange({ ...value, slackSubteamId: event.target.value })}
+                placeholder="S08UHTLJUCX or <!subteam^S08UHTLJUCX|@pc_comm>"
+              />
+            </label>
+            <label className="grid gap-2 text-sm">
+              <span className="font-medium text-slate-300">Slack channel ID</span>
+              <Input
+                value={value.slackChannelId}
+                onChange={(event) => onChange({ ...value, slackChannelId: event.target.value })}
+                placeholder="C0123456789 or <#C0123456789|pc_comm>"
+              />
+            </label>
+          </div>
         )}
 
         <div className="grid gap-4 md:grid-cols-2">

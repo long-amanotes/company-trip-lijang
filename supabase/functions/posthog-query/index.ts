@@ -190,13 +190,21 @@ type AnalyticsReportName =
   | "sessions_v2"
   | "tracking_health";
 
-type AnalyticsRequest = {
+type AnalyticsAdminActionName = "clear_tracking_data";
+
+type AnalyticsReportRequest = {
   compare?: boolean;
   cursor?: string | null;
   dateRange: AnalyticsDateRange;
   filters?: Record<string, string | number | boolean | null>;
   report: AnalyticsReportName;
 };
+
+type AnalyticsAdminActionRequest = {
+  action: AnalyticsAdminActionName;
+};
+
+type AnalyticsRequest = AnalyticsReportRequest | AnalyticsAdminActionRequest;
 
 type EventRow = {
   activityId: string | null;
@@ -269,6 +277,10 @@ function jsonResponse(payload: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, "Cache-Control": "no-store", "Content-Type": "application/json" },
   });
+}
+
+function isAnalyticsAdminActionRequest(value: AnalyticsRequest | null): value is AnalyticsAdminActionRequest {
+  return normalizeString((value as { action?: string } | null)?.action) === "clear_tracking_data";
 }
 
 function normalizeString(value: unknown) {
@@ -477,6 +489,49 @@ async function requireAdmin(req: Request) {
   }
 
   return { db: clients.db, userId };
+}
+
+async function clearTrackingData(db: ReturnType<typeof createClient>) {
+  const [
+    { count: pageViewsCount, error: pageViewsCountError },
+    { count: activeViewsCount, error: activeViewsCountError },
+  ] = await Promise.all([
+    db.from("page_views").select("id", { count: "exact", head: true }),
+    db.from("user_active_views").select("user_id", { count: "exact", head: true }),
+  ]);
+
+  if (pageViewsCountError) {
+    throw new Error(`Failed to count page views: ${pageViewsCountError.message}`);
+  }
+
+  if (activeViewsCountError) {
+    throw new Error(`Failed to count live presence rows: ${activeViewsCountError.message}`);
+  }
+
+  const [
+    { error: pageViewsDeleteError },
+    { error: activeViewsDeleteError },
+  ] = await Promise.all([
+    db.from("page_views").delete().gte("viewed_at", "1970-01-01T00:00:00Z"),
+    db.from("user_active_views").delete().gte("last_seen_at", "1970-01-01T00:00:00Z"),
+  ]);
+
+  if (pageViewsDeleteError) {
+    throw new Error(`Failed to clear page views: ${pageViewsDeleteError.message}`);
+  }
+
+  if (activeViewsDeleteError) {
+    throw new Error(`Failed to clear live presence rows: ${activeViewsDeleteError.message}`);
+  }
+
+  return {
+    cleared: {
+      activeViews: activeViewsCount ?? 0,
+      pageViews: pageViewsCount ?? 0,
+    },
+    message: "Cleared Supabase tracking data.",
+    ok: true as const,
+  };
 }
 
 function getPostHogConfig() {
@@ -765,7 +820,7 @@ async function loadSupabaseSessionEventRows(
   dateRange: AnalyticsDateRange,
   tripId: string | null,
 ) {
-  let query = admin
+  const query = admin
     .from("page_views")
     .select(`
       page_path,
@@ -1847,9 +1902,19 @@ async function buildSessionsV2(
     page: parsedFilters.page,
     pageSize: SESSION_V2_PAGE_SIZE,
     selectedSession: selectedSession
-      ? (({ lastTimestamp: _lastTimestamp, ...session }) => session)(selectedSession)
+      ? (() => {
+          const { lastTimestamp, steps, ...session } = selectedSession;
+          void lastTimestamp;
+          void steps;
+          return session;
+        })()
       : null,
-    sessions: paginatedSessions.map(({ steps, lastTimestamp: _lastTimestamp, ...session }) => session),
+    sessions: paginatedSessions.map((session) => {
+      const { lastTimestamp, steps, ...rest } = session;
+      void lastTimestamp;
+      void steps;
+      return rest;
+    }),
     totalCount,
   };
 }
@@ -1991,6 +2056,11 @@ serve(async (req) => {
     }
 
     requestBody = (await req.json()) as AnalyticsRequest;
+
+    if (isAnalyticsAdminActionRequest(requestBody)) {
+      return jsonResponse(await clearTrackingData(access.db));
+    }
+
     if (!requestBody?.report || !requestBody?.dateRange?.from || !requestBody?.dateRange?.to) {
       return jsonResponse({ error: "Invalid analytics request payload." }, 400);
     }
@@ -2119,7 +2189,7 @@ serve(async (req) => {
     return jsonResponse({ error: "Unsupported report requested." }, 400);
   } catch (error) {
     if (error instanceof PostHogRequestError && (error.status === 429 || error.status === 503)) {
-      if (requestBody?.report && requestBody?.dateRange?.from && requestBody?.dateRange?.to) {
+      if (!isAnalyticsAdminActionRequest(requestBody) && requestBody?.report && requestBody?.dateRange?.from && requestBody?.dateRange?.to) {
         return jsonResponse(
           notConfiguredResponse(
             requestBody.report,

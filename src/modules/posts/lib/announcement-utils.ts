@@ -30,6 +30,10 @@ const BRACKETED_ALIAS_PATTERN = /\[([^\]\n]+)\](?!\()/g;
 const PROTECTED_LINK_SEGMENT_PATTERN = /\[[^\]\n]+\]\([^)]+\)|<((?:https?:\/\/|mailto:)[^>]+)>|https?:\/\/[^\s<)]+/gi;
 const SLACK_HEADER_LINE_PATTERN = /^\s*.+\[[0-9]{1,2}:\d{2}\s?(?:AM|PM)\]\s*-\s*.+$/i;
 const STRIKETHROUGH_PATTERN = /~([^~\n]+)~/g;
+const SLACK_BROADCAST_PATTERN = /<!(channel|everyone|here)>/gi;
+const SLACK_SUBTEAM_PATTERN = /<!subteam\^([A-Z0-9]+)(?:\|(@?[^>]+))?>/gi;
+const SLACK_CHANNEL_PATTERN = /<#([A-Z0-9]+)(?:\|([^>]+))?>/gi;
+const SLACK_USER_PATTERN = /<@([A-Z0-9]+)(?:\|([^>]+))?>/gi;
 const URL_PATTERN = /https?:\/\/[^\s<)]+/gi;
 const LIJIANG_SHARED_DOC_URL =
   "https://docs.google.com/spreadsheets/d/1G0afiYeBg9XaSPR4o3YAF2kRZIVJc3PDN6n9qepHUX0/edit?gid=285453353#gid=285453353";
@@ -207,11 +211,47 @@ type ResolvedMention = {
   id: string;
   key: AnnouncementMention;
   label: string;
+  slackChannelId?: string | null;
+  slackSubteamId?: string | null;
+  slackUserId?: string | null;
   token: string;
 };
 
-function buildResolvedMentions(directory: AnnouncementMentionDirectoryEntry[]) {
+type ResolvedMentionRegistry = {
+  bySlackChannelId: Map<string, ResolvedMention>;
+  bySlackSubteamId: Map<string, ResolvedMention>;
+  bySlackUserId: Map<string, ResolvedMention>;
+  byToken: Map<string, ResolvedMention>;
+  mentions: ResolvedMention[];
+};
+
+function normalizeSlackIdentifier(value: string | null | undefined) {
+  return value?.trim().toUpperCase() || null;
+}
+
+function normalizeSlackUserLabel(value: string | null | undefined, fallbackId: string) {
+  const label = value?.trim() ?? "";
+  if (!label) {
+    return `@${fallbackId}`;
+  }
+
+  return label.startsWith("@") ? label : `@${label}`;
+}
+
+function normalizeSlackChannelLabel(value: string | null | undefined, fallbackId: string) {
+  const label = value?.trim() ?? "";
+  if (!label) {
+    return `#${fallbackId.toLowerCase()}`;
+  }
+
+  return label.startsWith("#") ? label : `#${label}`;
+}
+
+function buildResolvedMentions(directory: AnnouncementMentionDirectoryEntry[]): ResolvedMentionRegistry {
   const byToken = new Map<string, ResolvedMention>();
+  const bySlackUserId = new Map<string, ResolvedMention>();
+  const bySlackSubteamId = new Map<string, ResolvedMention>();
+  const bySlackChannelId = new Map<string, ResolvedMention>();
 
   byToken.set("channel", {
     id: "broadcast-channel",
@@ -254,8 +294,33 @@ function buildResolvedMentions(directory: AnnouncementMentionDirectoryEntry[]) {
         token,
         label,
         href: `mention://entry/${entry.id}`,
-        key
+        key,
+        slackChannelId: entry.slackChannelId,
+        slackSubteamId: entry.slackSubteamId,
+        slackUserId: entry.slackUserId
       });
+
+      const resolved = byToken.get(token);
+
+      if (!resolved) {
+        return;
+      }
+
+      const slackUserId = normalizeSlackIdentifier(entry.slackUserId);
+      const slackSubteamId = normalizeSlackIdentifier(entry.slackSubteamId);
+      const slackChannelId = normalizeSlackIdentifier(entry.slackChannelId);
+
+      if (slackUserId) {
+        bySlackUserId.set(slackUserId, resolved);
+      }
+
+      if (slackSubteamId) {
+        bySlackSubteamId.set(slackSubteamId, resolved);
+      }
+
+      if (slackChannelId) {
+        bySlackChannelId.set(slackChannelId, resolved);
+      }
     });
 
   DEFAULT_TEAM_HANDLES.forEach((handle) => {
@@ -272,19 +337,84 @@ function buildResolvedMentions(directory: AnnouncementMentionDirectoryEntry[]) {
     });
   });
 
-  return Array.from(byToken.values()).sort((left, right) => right.token.length - left.token.length);
+  return {
+    mentions: Array.from(byToken.values()).sort((left, right) => right.token.length - left.token.length),
+    byToken,
+    bySlackUserId,
+    bySlackSubteamId,
+    bySlackChannelId
+  };
 }
 
 function createMentionPattern(directory: AnnouncementMentionDirectoryEntry[]) {
-  const mentions = buildResolvedMentions(directory);
-  if (mentions.length === 0) {
+  const registry = buildResolvedMentions(directory);
+  if (registry.mentions.length === 0) {
     return null;
   }
 
   return {
-    mentions,
-    pattern: new RegExp(`(^|[^\\w.])@(${mentions.map((mention) => escapeRegExp(mention.token)).join("|")})(?=$|[^\\w])`, "giu")
+    ...registry,
+    pattern: new RegExp(`(^|[^\\w.])@(${registry.mentions.map((mention) => escapeRegExp(mention.token)).join("|")})(?=$|[^\\w])`, "giu")
   };
+}
+
+function resolveSlackMentionByFallbackToken(
+  mentionPattern: ReturnType<typeof createMentionPattern>,
+  rawToken: string | null | undefined
+) {
+  if (!mentionPattern || !rawToken) {
+    return null;
+  }
+
+  return mentionPattern.byToken.get(normalizeMentionToken(rawToken)) ?? null;
+}
+
+function replaceSlackMentionsToMarkdown(input: string, mentionPattern: ReturnType<typeof createMentionPattern>) {
+  if (!mentionPattern) {
+    return input;
+  }
+
+  return input
+    .replace(SLACK_BROADCAST_PATTERN, (_, broadcast: string) => {
+      const resolved = mentionPattern.byToken.get(normalizeMentionToken(broadcast));
+      return resolved ? `[${resolved.label}](${resolved.href})` : `@${broadcast}`;
+    })
+    .replace(SLACK_SUBTEAM_PATTERN, (_, rawSubteamId: string, rawLabel: string | undefined) => {
+      const subteamId = normalizeSlackIdentifier(rawSubteamId);
+      const resolved =
+        (subteamId ? mentionPattern.bySlackSubteamId.get(subteamId) : null) ??
+        resolveSlackMentionByFallbackToken(mentionPattern, rawLabel);
+
+      if (resolved) {
+        return `[${resolved.label}](${resolved.href})`;
+      }
+
+      return normalizeSlackUserLabel(rawLabel, subteamId ?? rawSubteamId);
+    })
+    .replace(SLACK_CHANNEL_PATTERN, (_, rawChannelId: string, rawLabel: string | undefined) => {
+      const channelId = normalizeSlackIdentifier(rawChannelId);
+      const resolved =
+        (channelId ? mentionPattern.bySlackChannelId.get(channelId) : null) ??
+        resolveSlackMentionByFallbackToken(mentionPattern, rawLabel);
+
+      if (resolved) {
+        return `[${resolved.label}](${resolved.href})`;
+      }
+
+      return normalizeSlackChannelLabel(rawLabel, channelId ?? rawChannelId);
+    })
+    .replace(SLACK_USER_PATTERN, (_, rawUserId: string, rawLabel: string | undefined) => {
+      const userId = normalizeSlackIdentifier(rawUserId);
+      const resolved =
+        (userId ? mentionPattern.bySlackUserId.get(userId) : null) ??
+        resolveSlackMentionByFallbackToken(mentionPattern, rawLabel);
+
+      if (resolved) {
+        return `[${resolved.label}](${resolved.href})`;
+      }
+
+      return normalizeSlackUserLabel(rawLabel, userId ?? rawUserId);
+    });
 }
 
 export function extractAnnouncementMentions(input: string, directory: AnnouncementMentionDirectoryEntry[] = []) {
@@ -294,10 +424,53 @@ export function extractAnnouncementMentions(input: string, directory: Announceme
   }
 
   const mentions = new Set<AnnouncementMention>();
-  const byToken = new Map(mentionPattern.mentions.map((mention) => [mention.token, mention]));
-
   input.replace(mentionPattern.pattern, (_, __: string, rawHandle: string) => {
-    const resolved = byToken.get(normalizeMentionToken(rawHandle));
+    const resolved = mentionPattern.byToken.get(normalizeMentionToken(rawHandle));
+    if (resolved) {
+      mentions.add(resolved.key);
+    }
+
+    return _;
+  });
+
+  input.replace(SLACK_BROADCAST_PATTERN, (_, broadcast: string) => {
+    const resolved = mentionPattern.byToken.get(normalizeMentionToken(broadcast));
+    if (resolved) {
+      mentions.add(resolved.key);
+    }
+
+    return _;
+  });
+
+  input.replace(SLACK_SUBTEAM_PATTERN, (_, rawSubteamId: string, rawLabel: string | undefined) => {
+    const resolved =
+      mentionPattern.bySlackSubteamId.get(normalizeSlackIdentifier(rawSubteamId) ?? "") ??
+      resolveSlackMentionByFallbackToken(mentionPattern, rawLabel);
+
+    if (resolved) {
+      mentions.add(resolved.key);
+    }
+
+    return _;
+  });
+
+  input.replace(SLACK_CHANNEL_PATTERN, (_, rawChannelId: string, rawLabel: string | undefined) => {
+    const resolved =
+      mentionPattern.bySlackChannelId.get(normalizeSlackIdentifier(rawChannelId) ?? "") ??
+      resolveSlackMentionByFallbackToken(mentionPattern, rawLabel);
+
+    if (resolved) {
+      mentions.add(resolved.key);
+    }
+
+    return _;
+  });
+
+  input.replace(SLACK_USER_PATTERN, (_, rawUserId: string, rawLabel: string | undefined) => {
+    const resolved =
+      mentionPattern.bySlackUserId.get(normalizeSlackIdentifier(rawUserId) ?? "") ??
+      resolveSlackMentionByFallbackToken(mentionPattern, rawLabel);
+
     if (resolved) {
       mentions.add(resolved.key);
     }
@@ -314,10 +487,10 @@ function normalizeMentionsToMarkdown(input: string, directory: AnnouncementMenti
     return input;
   }
 
-  const byToken = new Map(mentionPattern.mentions.map((mention) => [mention.token, mention]));
+  const withSlackMentions = replaceSlackMentionsToMarkdown(input, mentionPattern);
 
-  return input.replace(mentionPattern.pattern, (_, prefix: string, rawHandle: string) => {
-    const resolved = byToken.get(normalizeMentionToken(rawHandle));
+  return withSlackMentions.replace(mentionPattern.pattern, (_, prefix: string, rawHandle: string) => {
+    const resolved = mentionPattern.byToken.get(normalizeMentionToken(rawHandle));
     return resolved ? `${prefix}[${resolved.label}](${resolved.href})` : `${prefix}@${rawHandle}`;
   });
 }

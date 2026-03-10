@@ -1,6 +1,7 @@
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabaseClient } from "@/utility/supabase-client";
 import type {
+  AnalyticsClearTrackingResponse,
   AnalyticsReportPayloadMap,
   AnalyticsReportRequest,
   AnalyticsReportResponse,
@@ -35,4 +36,18 @@ export async function fetchAnalyticsReport<T extends keyof AnalyticsReportPayloa
   }
 
   return data as AnalyticsReportResponse<AnalyticsReportPayloadMap[T]>;
+}
+
+export async function clearAnalyticsTrackingData() {
+  const { data, error } = await supabaseClient.functions.invoke("posthog-query", {
+    body: {
+      action: "clear_tracking_data",
+    },
+  });
+
+  if (error) {
+    throw await normalizeFunctionsError(error);
+  }
+
+  return data as AnalyticsClearTrackingResponse;
 }
