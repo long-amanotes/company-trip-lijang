@@ -17,7 +17,7 @@ type AnnouncementsWidgetProps = {
 const MAX_PUBLIC_NOTICES = 5;
 
 const severityConfigKeys: Record<
-  AnnouncementSeverity,
+  Exclude<AnnouncementSeverity, null>,
   {
     icon: typeof AlertCircle;
     labelKey: "urgent" | "important" | "info";
@@ -77,6 +77,7 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
 
   const visibleAnnouncements = announcements.slice(0, MAX_PUBLIC_NOTICES);
   const hiddenAnnouncementsCount = Math.max(announcements.length - MAX_PUBLIC_NOTICES, 0);
+  const fallbackConfig = severityConfigKeys.info;
 
   return (
     <div className="glass-dark-panel p-8 rounded-xl flex flex-col gap-8">
@@ -89,7 +90,10 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
 
       <div className="flex flex-col gap-8">
         {visibleAnnouncements.map((announcement) => {
-          const config = severityConfigKeys[announcement.severity];
+          const config =
+            announcement.severity && announcement.severity in severityConfigKeys
+              ? severityConfigKeys[announcement.severity as Exclude<AnnouncementSeverity, null>]
+              : fallbackConfig;
           const Icon = config.icon;
           const colors = getSemanticStatusColors(config.tone);
 
