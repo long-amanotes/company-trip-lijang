@@ -11,13 +11,64 @@ export type PostVisibility = PostRow["visibility"];
 export type ReactionType = PostReactionRow["reaction_type"];
 export type AnnouncementSeverity = PostRow["announcement_severity"];
 export type AnnouncementContentFormat = PostRow["content_format"];
-export type AnnouncementTeamRow = Database["public"]["Tables"]["teams"]["Row"];
+export type AnnouncementMentionEntityType = "person" | "team";
 
 export interface FeedPostAuthor {
   id: string;
   name: string;
   avatarUrl: string | null;
   email: string | null;
+}
+
+export interface AnnouncementTeamRow {
+  id: string;
+  slug: string;
+  handle: string;
+  name: string;
+  kind: string;
+  orgChartName: string | null;
+  canonicalEmail: string | null;
+  slackAlias: string | null;
+  summary: string | null;
+  orgChartUrl: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  members: FeedPostAuthor[];
+}
+
+export interface AnnouncementMentionDirectoryEntry {
+  id: string;
+  handle: string;
+  label: string;
+  entityType: AnnouncementMentionEntityType;
+  teamId: string | null;
+  profileId: string | null;
+  title: string | null;
+  summary: string | null;
+  canonicalEmail: string | null;
+  orgChartUrl: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  profile: FeedPostAuthor | null;
+  team: AnnouncementTeamRow | null;
+}
+
+export interface AnnouncementMentionFormValues {
+  id?: string;
+  handle: string;
+  label: string;
+  entityType: AnnouncementMentionEntityType;
+  teamId: string;
+  profileEmail: string;
+  title: string;
+  summary: string;
+  canonicalEmail: string;
+  orgChartUrl: string;
+  sortOrder: number;
+  isActive: boolean;
 }
 
 export interface FeedPost {

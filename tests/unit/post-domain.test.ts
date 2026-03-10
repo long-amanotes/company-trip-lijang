@@ -43,8 +43,8 @@ describe("post domain helpers", () => {
     expect(posts.map((post) => post.id)).toEqual(["c", "b", "a"]);
   });
 
-  it("prevents non-announcement posts from being pinned", () => {
-    const payload = sanitizePostInput({
+  it("prevents non-announcement posts from being pinned", async () => {
+    const payload = await sanitizePostInput({
       postType: "photo",
       title: "",
       content: "Photo update",
@@ -64,8 +64,8 @@ describe("post domain helpers", () => {
     expect(payload.pin_priority).toBe(0);
   });
 
-  it("stores normalized mentions on announcement payloads", () => {
-    const payload = sanitizePostInput({
+  it("stores normalized mentions on announcement payloads", async () => {
+    const payload = await sanitizePostInput({
       postType: "announcement",
       title: "[Trip Update]",
       content: "Hi @channel and @pc_comm",

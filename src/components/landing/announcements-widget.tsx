@@ -51,19 +51,13 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
 
   async function fetchAnnouncements() {
     try {
-      const baseQuery = () =>
-        supabaseClient
-          .from("announcements")
-          .select("*")
-          .eq("is_public", true)
-          .eq("is_pinned", true)
-          .or("expires_at.is.null,expires_at.gt." + new Date().toISOString());
-
-      let { data, error } = await baseQuery().not("source_post_id", "is", null).order("published_at", { ascending: false });
-
-      if (error?.code === "42703" && error.message?.includes("source_post_id")) {
-        ({ data, error } = await baseQuery().order("published_at", { ascending: false }));
-      }
+      const { data, error } = await supabaseClient
+        .from("announcements")
+        .select("*")
+        .eq("is_public", true)
+        .eq("is_pinned", true)
+        .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
+        .order("published_at", { ascending: false });
 
       if (error) throw error;
 

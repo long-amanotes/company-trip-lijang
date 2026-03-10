@@ -2,8 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   fetchAnnouncementArchive,
+  fetchAnnouncementMentionDirectory,
   createFeedPost,
   createPostComment,
+  deleteAnnouncementMention,
   deletePost,
   fetchAdminPosts,
   fetchPinnedAnnouncements,
@@ -13,12 +15,13 @@ import {
   fetchPostReactions,
   fetchPostsFeed,
   removePostMedia,
+  saveAnnouncementMention,
   savePost,
   togglePostLike,
   updatePostMediaSortOrder,
   uploadPostMedia
 } from "@/modules/posts/lib/postApi";
-import type { PostFormValues } from "@/modules/posts/types/post.types";
+import type { AnnouncementMentionFormValues, PostFormValues } from "@/modules/posts/types/post.types";
 
 export const postKeys = {
   feed: ["posts", "feed"] as const,
@@ -28,7 +31,8 @@ export const postKeys = {
   comments: (postId: string) => ["posts", postId, "comments"] as const,
   reactions: (postId: string) => ["posts", postId, "reactions"] as const,
   admin: ["posts", "admin"] as const,
-  teams: ["posts", "announcement-teams"] as const
+  teams: ["posts", "announcement-teams"] as const,
+  mentions: ["posts", "announcement-mentions"] as const
 };
 
 export function usePostsFeed() {
@@ -90,6 +94,13 @@ export function useAnnouncementTeams() {
   });
 }
 
+export function useAnnouncementMentions() {
+  return useQuery({
+    queryKey: postKeys.mentions,
+    queryFn: fetchAnnouncementMentionDirectory
+  });
+}
+
 function useInvalidatePostQueries() {
   const queryClient = useQueryClient();
 
@@ -99,7 +110,8 @@ function useInvalidatePostQueries() {
       queryClient.invalidateQueries({ queryKey: postKeys.pinned }),
       queryClient.invalidateQueries({ queryKey: postKeys.archive }),
       queryClient.invalidateQueries({ queryKey: postKeys.admin }),
-      queryClient.invalidateQueries({ queryKey: postKeys.teams })
+      queryClient.invalidateQueries({ queryKey: postKeys.teams }),
+      queryClient.invalidateQueries({ queryKey: postKeys.mentions })
     ]);
   };
 }
@@ -170,11 +182,37 @@ export function useAdminPostMutations() {
     onSuccess: invalidatePosts
   });
 
+  const saveAnnouncementMentionMutation = useMutation({
+    mutationFn: (values: AnnouncementMentionFormValues) =>
+      saveAnnouncementMention({
+        id: values.id,
+        handle: values.handle,
+        label: values.label,
+        entityType: values.entityType,
+        teamId: values.teamId || null,
+        profileEmail: values.profileEmail || null,
+        title: values.title || null,
+        summary: values.summary || null,
+        canonicalEmail: values.canonicalEmail || null,
+        orgChartUrl: values.orgChartUrl || null,
+        sortOrder: values.sortOrder,
+        isActive: values.isActive
+      }),
+    onSuccess: invalidatePosts
+  });
+
+  const deleteAnnouncementMentionMutation = useMutation({
+    mutationFn: (mentionId: string) => deleteAnnouncementMention(mentionId),
+    onSuccess: invalidatePosts
+  });
+
   return {
     savePostMutation,
     deletePostMutation,
     uploadMediaMutation,
     removeMediaMutation,
-    reorderMediaMutation
+    reorderMediaMutation,
+    saveAnnouncementMentionMutation,
+    deleteAnnouncementMentionMutation
   };
 }

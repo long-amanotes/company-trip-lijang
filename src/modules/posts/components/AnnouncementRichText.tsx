@@ -1,27 +1,41 @@
-import { Children } from "react";
+import { Children, useMemo, useState } from "react";
 import type { Components } from "react-markdown";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { cn } from "@/lib/utils";
-import { useAnnouncementTeams } from "@/modules/posts/hooks/usePosts";
-import { buildAnnouncementTeamLookup, normalizeAnnouncementText } from "@/modules/posts/lib/announcement-utils";
-import type { AnnouncementContentFormat } from "@/modules/posts/types/post.types";
+import { AnnouncementMentionDrawer } from "@/modules/posts/components/AnnouncementMentionDrawer";
+import { useAnnouncementMentions, useAnnouncementTeams } from "@/modules/posts/hooks/usePosts";
+import {
+  buildAnnouncementMentionLookup,
+  buildAnnouncementTeamLookup,
+  normalizeAnnouncementText
+} from "@/modules/posts/lib/announcement-utils";
+import type { AnnouncementContentFormat, AnnouncementMentionDirectoryEntry, AnnouncementTeamRow } from "@/modules/posts/types/post.types";
 
 function MentionPill({
   label,
-  title
+  title,
+  onClick
 }: {
   label: string;
   title?: string;
+  onClick?: () => void;
 }) {
-  return (
-    <span
-      className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[0.82em] font-semibold text-primary"
-      title={title ?? label}
-    >
+  const content = (
+    <span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[0.82em] font-semibold text-primary">
       {label}
     </span>
+  );
+
+  if (!onClick) {
+    return <span title={title ?? label}>{content}</span>;
+  }
+
+  return (
+    <button type="button" className="rounded-full transition-transform hover:scale-[1.02]" title={title ?? label} onClick={onClick}>
+      {content}
+    </button>
   );
 }
 
@@ -37,17 +51,39 @@ export function AnnouncementRichText({
   tone?: "title" | "body";
 }) {
   const teamsQuery = useAnnouncementTeams();
-  const teamLookup = buildAnnouncementTeamLookup(teamsQuery.data ?? []);
-  const normalized = normalizeAnnouncementText(content, contentFormat);
+  const mentionsQuery = useAnnouncementMentions();
+  const teams = useMemo(() => teamsQuery.data ?? [], [teamsQuery.data]);
+  const mentionDirectory = useMemo(() => mentionsQuery.data ?? [], [mentionsQuery.data]);
+  const teamLookup = useMemo(() => buildAnnouncementTeamLookup(teams), [teams]);
+  const mentionLookup = useMemo(() => buildAnnouncementMentionLookup(mentionDirectory), [mentionDirectory]);
+  const [activeEntry, setActiveEntry] = useState<AnnouncementMentionDirectoryEntry | null>(null);
+  const [fallbackTeam, setFallbackTeam] = useState<AnnouncementTeamRow | null>(null);
+  const normalized = normalizeAnnouncementText(content, contentFormat, mentionDirectory);
+
   const markdownComponents: Components = {
     a: ({ children, href }) => {
       if (href?.startsWith("mention://")) {
         const mentionTarget = href.replace("mention://", "");
-        const [, mentionValue] = mentionTarget.split("/");
-        const team = mentionTarget.startsWith("team/") ? teamLookup.get(mentionValue ?? "") : null;
         const label = Children.toArray(children).join("");
 
-        return <MentionPill label={label} title={team?.name ?? label} />;
+        if (mentionTarget.startsWith("entry/")) {
+          const entry = mentionLookup.get(mentionTarget.replace("entry/", ""));
+          return (
+            <MentionPill
+              label={label}
+              title={entry?.team?.name ?? entry?.profile?.name ?? label}
+              onClick={entry ? () => setActiveEntry(entry) : undefined}
+            />
+          );
+        }
+
+        if (mentionTarget.startsWith("fallback-team/") || mentionTarget.startsWith("team/")) {
+          const teamHandle = mentionTarget.replace(/^fallback-team\/|^team\//, "");
+          const team = teamLookup.get(teamHandle);
+          return <MentionPill label={label} title={team?.name ?? label} onClick={team ? () => setFallbackTeam(team) : undefined} />;
+        }
+
+        return <MentionPill label={label} title={label} />;
       }
 
       return (
@@ -75,8 +111,6 @@ export function AnnouncementRichText({
   };
 
   if (contentFormat === "plain_text") {
-    const plainText = normalized;
-
     return (
       <div
         className={cn(
@@ -85,22 +119,36 @@ export function AnnouncementRichText({
           dense && tone === "body" && "text-sm leading-6 text-slate-300"
         )}
       >
-        {plainText}
+        {normalized}
       </div>
     );
   }
 
   return (
-    <div
-      className={cn(
-        "space-y-3 [&_blockquote]:my-3 [&_ol]:my-0 [&_p]:my-0 [&_ul]:my-0",
-        tone === "title" && "[&_p]:text-base [&_p]:font-semibold [&_p]:text-white",
-        dense && tone === "body" && "[&_p]:text-sm [&_p]:leading-6 [&_p]:text-slate-300"
-      )}
-    >
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-        {normalized}
-      </ReactMarkdown>
-    </div>
+    <>
+      <div
+        className={cn(
+          "space-y-3 [&_blockquote]:my-3 [&_ol]:my-0 [&_p]:my-0 [&_ul]:my-0",
+          tone === "title" && "[&_p]:text-base [&_p]:font-semibold [&_p]:text-white",
+          dense && tone === "body" && "[&_p]:text-sm [&_p]:leading-6 [&_p]:text-slate-300"
+        )}
+      >
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          components={markdownComponents}
+          urlTransform={(url) => (url.startsWith("mention://") ? url : defaultUrlTransform(url))}
+        >
+          {normalized}
+        </ReactMarkdown>
+      </div>
+      <AnnouncementMentionDrawer
+        activeEntry={activeEntry}
+        fallbackTeam={fallbackTeam}
+        onClose={() => {
+          setActiveEntry(null);
+          setFallbackTeam(null);
+        }}
+      />
+    </>
   );
 }

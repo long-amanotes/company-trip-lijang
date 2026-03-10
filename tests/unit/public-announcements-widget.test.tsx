@@ -6,11 +6,17 @@ import { AnnouncementsWidget } from "@/components/landing/announcements-widget";
 import { supabaseClient } from "@/utility/supabase-client";
 
 describe("public announcements widget", () => {
+  const not = vi.fn();
+
   beforeEach(() => {
+    not.mockReset();
     vi.spyOn(supabaseClient, "from").mockImplementation(() => {
       const chain = {
         select: vi.fn(() => chain),
-        not: vi.fn(() => chain),
+        not: vi.fn(() => {
+          not();
+          return chain;
+        }),
         eq: vi.fn(() => chain),
         or: vi.fn(() => chain),
         order: vi.fn(async () => ({
@@ -51,5 +57,6 @@ describe("public announcements widget", () => {
       expect(screen.getByText("Mar 9")).toBeInTheDocument();
     });
     expect(screen.queryByText("This should stay hidden on the public landing widget.")).not.toBeInTheDocument();
+    expect(not).not.toHaveBeenCalled();
   });
 });

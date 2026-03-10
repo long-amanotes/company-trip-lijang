@@ -4,7 +4,6 @@ import { Link } from "react-router";
 import { trackAnnouncementOpened } from "@/analytics/analytics-service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPostPath } from "@/lib/post-paths";
-import { AnnouncementContentBlock } from "@/modules/posts/components/AnnouncementContentBlock";
 import type { FeedPost } from "@/modules/posts/types/post.types";
 
 interface PinnedAnnouncementsProps {
@@ -28,6 +27,10 @@ function formatAnnouncementDate(value: string | null, fallbackValue: string) {
   }).format(date);
 }
 
+function getPinnedAnnouncementTitle(post: FeedPost) {
+  return post.title?.trim() || "Announcement";
+}
+
 function AnnouncementLink({ post, mobile = false }: { post: FeedPost; mobile?: boolean }) {
   return (
     <div className={`rounded-xl p-4 transition-all hover:bg-white/[0.04] ${mobile ? "min-w-[260px] snap-start border border-white/8 bg-white/[0.03]" : "block"}`}>
@@ -35,9 +38,15 @@ function AnnouncementLink({ post, mobile = false }: { post: FeedPost; mobile?: b
         <Pin className="h-3.5 w-3.5" />
         {formatAnnouncementDate(post.publishedAt, post.createdAt)}
       </div>
-      <div className="mt-3">
-        <AnnouncementContentBlock post={post} dense />
-      </div>
+      <Link
+        to={getPostPath(post.id)}
+        className="mt-3 block text-sm font-semibold leading-6 text-white transition-colors hover:text-primary"
+        onClick={() => {
+          void trackAnnouncementOpened(post.id, mobile ? "pinned_mobile" : "pinned_desktop");
+        }}
+      >
+        <span className="line-clamp-3">{getPinnedAnnouncementTitle(post)}</span>
+      </Link>
       <Link
         to={getPostPath(post.id)}
         className="mt-3 inline-flex text-xs font-semibold text-primary transition-colors hover:text-white"

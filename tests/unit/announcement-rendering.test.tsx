@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
 import { AnnouncementContentBlock } from "@/modules/posts/components/AnnouncementContentBlock";
 import type { FeedPost } from "@/modules/posts/types/post.types";
+
+const LIJIANG_DOC_URL =
+  "https://docs.google.com/spreadsheets/d/1G0afiYeBg9XaSPR4o3YAF2kRZIVJc3PDN6n9qepHUX0/edit?gid=285453353#gid=285453353";
 
 vi.mock("@/modules/posts/hooks/usePosts", () => ({
   useAnnouncementTeams: () => ({
@@ -15,8 +19,64 @@ vi.mock("@/modules/posts/hooks/usePosts", () => ({
         handle: "pc_comm",
         name: "People & Culture Comms",
         kind: "alias",
-        created_at: "2026-03-09T00:00:00.000Z",
-        updated_at: "2026-03-09T00:00:00.000Z"
+        orgChartName: null,
+        canonicalEmail: null,
+        slackAlias: "pc_comm",
+        summary: null,
+        orgChartUrl: null,
+        isActive: true,
+        createdAt: "2026-03-09T00:00:00.000Z",
+        updatedAt: "2026-03-09T00:00:00.000Z",
+        members: []
+      }
+    ]
+  }),
+  useAnnouncementMentions: () => ({
+    data: [
+      {
+        id: "mention-michelle",
+        handle: "Michelle",
+        label: "@Michelle",
+        entityType: "person",
+        teamId: "team-id",
+        profileId: "author-id",
+        title: "Communication and Culture Lead",
+        summary: "Leads Communication and Culture.",
+        canonicalEmail: "ha.nguyen@amanotes.com",
+        orgChartUrl: null,
+        sortOrder: 0,
+        isActive: true,
+        createdAt: "2026-03-09T00:00:00.000Z",
+        updatedAt: "2026-03-09T00:00:00.000Z",
+        profile: {
+          id: "author-id",
+          name: "Michelle",
+          avatarUrl: null,
+          email: "ha.nguyen@amanotes.com"
+        },
+        team: {
+          id: "team-id",
+          slug: "pc-comm",
+          handle: "pc_comm",
+          name: "People & Culture Comms",
+          kind: "alias",
+          orgChartName: "People & Culture - Communication and Culture",
+          canonicalEmail: "pc@amanotes.com",
+          slackAlias: "@pc",
+          summary: "Communication and Culture team.",
+          orgChartUrl: null,
+          isActive: true,
+          createdAt: "2026-03-09T00:00:00.000Z",
+          updatedAt: "2026-03-09T00:00:00.000Z",
+          members: [
+            {
+              id: "author-id",
+              name: "Michelle",
+              avatarUrl: null,
+              email: "ha.nguyen@amanotes.com"
+            }
+          ]
+        }
       }
     ]
   })
@@ -31,7 +91,11 @@ function renderWithQueryClient(ui: ReactNode) {
     }
   });
 
-  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+  return render(
+    <MemoryRouter>
+      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+    </MemoryRouter>
+  );
 }
 
 function createAnnouncement(overrides: Partial<FeedPost> = {}): FeedPost {
@@ -80,6 +144,22 @@ describe("announcement rendering", () => {
     expect(await screen.findByText("Google Sheets")).toBeInTheDocument();
   });
 
+  it("renders bare alias phrases as links when the alias is defined elsewhere in the same body", () => {
+    renderWithQueryClient(
+      <AnnouncementContentBlock
+        post={createAnnouncement({
+          content: `Kiem tra lai PARTICIPANT LIST truoc khi nop ho so.\nPARTICIPANT LIST: ${LIJIANG_DOC_URL}`
+        })}
+      />
+    );
+
+    expect(screen.getByRole("link", { name: "PARTICIPANT LIST" })).toHaveAttribute(
+      "href",
+      LIJIANG_DOC_URL
+    );
+    expect(screen.queryByText(`PARTICIPANT LIST: ${LIJIANG_DOC_URL}`)).not.toBeInTheDocument();
+  });
+
   it("skips the link preview when the announcement already has attached media", () => {
     renderWithQueryClient(
       <AnnouncementContentBlock
@@ -100,5 +180,21 @@ describe("announcement rendering", () => {
     );
 
     expect(screen.queryByText("Google Sheets")).not.toBeInTheDocument();
+  });
+
+  it("opens a CTA drawer for configured person mentions", () => {
+    renderWithQueryClient(
+      <AnnouncementContentBlock
+        post={createAnnouncement({
+          content: "Ping @Michelle for help."
+        })}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "@Michelle" }));
+
+    expect(screen.getByText("Communication and Culture Lead")).toBeInTheDocument();
+    expect(screen.getByText("People & Culture - Communication and Culture")).toBeInTheDocument();
+    expect(screen.getAllByText("ha.nguyen@amanotes.com")).toHaveLength(2);
   });
 });

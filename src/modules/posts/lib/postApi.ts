@@ -1,7 +1,13 @@
 import i18n from "@/i18n";
 import { extractAnnouncementMentions } from "@/modules/posts/lib/announcement-utils";
 import { supabaseClient } from "@/utility/supabase-client";
-import type { FeedPost, PostCommentItem, PostFormValues } from "@/modules/posts/types/post.types";
+import type {
+  AnnouncementMentionDirectoryEntry,
+  AnnouncementTeamRow,
+  FeedPost,
+  PostCommentItem,
+  PostFormValues
+} from "@/modules/posts/types/post.types";
 import { mapPostRecord, sortFeedPosts, sortPinnedAnnouncements } from "@/modules/posts/lib/postMappers";
 import type { AppRole } from "@/types/app";
 
@@ -83,12 +89,69 @@ type ViewerContext = {
 
 type SchemaCompatibilityError = {
   code?: string | null;
+  details?: string | null;
+  hint?: string | null;
   message?: string | null;
 };
 
 type PostSchemaMode = "legacy" | "modern";
+type SchemaSupportState = "supported" | "unsupported";
 
-let cachedPostSchemaMode: PostSchemaMode | null = null;
+const POST_SCHEMA_MODE_CACHE_KEY = "lijiang:posts-schema-mode";
+const ANNOUNCEMENT_TEAMS_SUPPORT_CACHE_KEY = "lijiang:announcement-teams-support";
+const ANNOUNCEMENT_MENTIONS_SUPPORT_CACHE_KEY = "lijiang:announcement-mentions-support";
+
+function readSessionCache(key: string) {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionCache(key: string, value: string | null) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  try {
+    if (value === null) {
+      window.sessionStorage.removeItem(key);
+      return;
+    }
+
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    // Ignore storage access failures in restricted environments.
+  }
+}
+
+function readPostSchemaModeCache(): PostSchemaMode | null {
+  const value = readSessionCache(POST_SCHEMA_MODE_CACHE_KEY);
+  return value === "legacy" || value === "modern" ? value : null;
+}
+
+function setCachedPostSchemaMode(mode: PostSchemaMode) {
+  cachedPostSchemaMode = mode;
+  writeSessionCache(POST_SCHEMA_MODE_CACHE_KEY, mode);
+}
+
+function readSchemaSupportCache(key: string): SchemaSupportState | null {
+  const value = readSessionCache(key);
+  return value === "supported" || value === "unsupported" ? value : null;
+}
+
+function setSchemaSupportCache(key: string, value: SchemaSupportState) {
+  writeSessionCache(key, value);
+}
+
+let cachedPostSchemaMode: PostSchemaMode | null = readPostSchemaModeCache();
+let cachedAnnouncementTeamsSupport: SchemaSupportState | null = readSchemaSupportCache(ANNOUNCEMENT_TEAMS_SUPPORT_CACHE_KEY);
+let cachedAnnouncementMentionsSupport: SchemaSupportState | null = readSchemaSupportCache(ANNOUNCEMENT_MENTIONS_SUPPORT_CACHE_KEY);
 
 async function getRequiredUserId() {
   const { data: userData, error: userError } = await supabaseClient.auth.getUser();
@@ -107,6 +170,19 @@ function isLegacyPostsSchemaError(error: SchemaCompatibilityError | null | undef
       message.includes("posts.announcement_severity") ||
       message.includes("posts.public_preview_enabled"))
   );
+}
+
+function isMissingSchemaObjectError(
+  error: SchemaCompatibilityError | null | undefined,
+  identifiers: string[]
+) {
+  const code = error?.code ?? "";
+  if (!["42P01", "42703", "PGRST200", "PGRST201", "PGRST202", "PGRST204", "PGRST205"].includes(code)) {
+    return false;
+  }
+
+  const haystack = `${error?.message ?? ""} ${error?.details ?? ""} ${error?.hint ?? ""}`.toLowerCase();
+  return identifiers.some((identifier) => haystack.includes(identifier.toLowerCase()));
 }
 
 function stripUnsupportedPostFields<T extends Record<string, unknown>>(payload: T) {
@@ -136,12 +212,12 @@ async function runPostQuery(
     const result = await executor(getPostSelect(mode));
 
     if (!result.error) {
-      cachedPostSchemaMode = mode;
+      setCachedPostSchemaMode(mode);
       return result.data;
     }
 
     if (mode === "modern" && isLegacyPostsSchemaError(result.error)) {
-      cachedPostSchemaMode = "legacy";
+      setCachedPostSchemaMode("legacy");
       lastError = result.error;
       continue;
     }
@@ -172,12 +248,12 @@ async function runPostMutation(
     const result = await executor(payload, getPostSelect(mode));
 
     if (!result.error) {
-      cachedPostSchemaMode = mode;
+      setCachedPostSchemaMode(mode);
       return result.data;
     }
 
     if (mode === "modern" && isLegacyPostsSchemaError(result.error)) {
-      cachedPostSchemaMode = "legacy";
+      setCachedPostSchemaMode("legacy");
       lastError = result.error;
       continue;
     }
@@ -256,6 +332,189 @@ async function applyViewerLikes(posts: FeedPost[], userId: string | null) {
 }
 
 type RawPostRecord = Parameters<typeof mapPostRecord>[0];
+type RawAnnouncementTeamRecord = {
+  id: string;
+  slug: string;
+  handle: string;
+  name: string;
+  kind: string;
+  org_chart_name?: string | null;
+  canonical_email?: string | null;
+  slack_alias?: string | null;
+  summary?: string | null;
+  org_chart_url?: string | null;
+  is_active?: boolean | null;
+  created_at: string;
+  updated_at: string;
+  team_memberships?: Array<{
+    profiles?: {
+      id?: string;
+      display_name?: string | null;
+      avatar_url?: string | null;
+      email?: string | null;
+    } | null;
+  }> | null;
+};
+
+type RawAnnouncementMentionRecord = {
+  id: string;
+  handle: string;
+  label: string | null;
+  entity_type: "person" | "team";
+  team_id: string | null;
+  profile_id: string | null;
+  title?: string | null;
+  summary?: string | null;
+  canonical_email?: string | null;
+  org_chart_url?: string | null;
+  sort_order?: number | null;
+  is_active?: boolean | null;
+  created_at: string;
+  updated_at: string;
+  profiles?: {
+    id?: string;
+    display_name?: string | null;
+    avatar_url?: string | null;
+    email?: string | null;
+  } | null;
+  teams?: RawAnnouncementTeamRecord | null;
+};
+
+function normalizeMentionHandle(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function mapAnnouncementTeamRecord(record: RawAnnouncementTeamRecord): AnnouncementTeamRow {
+  return {
+    id: record.id,
+    slug: record.slug,
+    handle: record.handle,
+    name: record.name,
+    kind: record.kind,
+    orgChartName: record.org_chart_name ?? null,
+    canonicalEmail: record.canonical_email ?? null,
+    slackAlias: record.slack_alias ?? null,
+    summary: record.summary ?? null,
+    orgChartUrl: record.org_chart_url ?? null,
+    isActive: record.is_active ?? true,
+    createdAt: record.created_at,
+    updatedAt: record.updated_at,
+    members: (record.team_memberships ?? [])
+      .map((membership) => membership.profiles)
+      .filter((profile): profile is NonNullable<typeof profile> => Boolean(profile))
+      .map((profile) => ({
+        id: profile.id ?? "",
+        name: profile.display_name || "Amanotes Team",
+        avatarUrl: profile.avatar_url ?? null,
+        email: profile.email ?? null
+      }))
+  };
+}
+
+function mapAnnouncementMentionRecord(record: RawAnnouncementMentionRecord): AnnouncementMentionDirectoryEntry {
+  return {
+    id: record.id,
+    handle: record.handle,
+    label: record.label?.trim() || `@${record.handle}`,
+    entityType: record.entity_type,
+    teamId: record.team_id,
+    profileId: record.profile_id,
+    title: record.title ?? null,
+    summary: record.summary ?? null,
+    canonicalEmail: record.canonical_email ?? null,
+    orgChartUrl: record.org_chart_url ?? null,
+    sortOrder: record.sort_order ?? 0,
+    isActive: record.is_active ?? true,
+    createdAt: record.created_at,
+    updatedAt: record.updated_at,
+    profile: record.profiles
+      ? {
+          id: record.profiles.id ?? "",
+          name: record.profiles.display_name || "Amanotes Team",
+          avatarUrl: record.profiles.avatar_url ?? null,
+          email: record.profiles.email ?? null
+        }
+      : null,
+    team: record.teams ? mapAnnouncementTeamRecord(record.teams) : null
+  };
+}
+
+async function fetchActiveAnnouncementMentionDirectory() {
+  if (cachedAnnouncementMentionsSupport === "unsupported") {
+    return [];
+  }
+
+  // Supabase typing in this repo does not know about the hand-maintained mention directory.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const mentionsTable = (supabaseClient as any).from("announcement_mentions");
+  const { data, error } = await mentionsTable
+    .select(`
+      id,
+      handle,
+      label,
+      entity_type,
+      team_id,
+      profile_id,
+      title,
+      summary,
+      canonical_email,
+      org_chart_url,
+      sort_order,
+      is_active,
+      created_at,
+      updated_at,
+      profiles:profiles!announcement_mentions_profile_id_fkey (
+        id,
+        display_name,
+        avatar_url,
+        email
+      ),
+      teams:teams!announcement_mentions_team_id_fkey (
+        id,
+        slug,
+        handle,
+        name,
+        kind,
+        org_chart_name,
+        canonical_email,
+        slack_alias,
+        summary,
+        org_chart_url,
+        is_active,
+        created_at,
+        updated_at
+      )
+    `)
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true })
+    .order("label", { ascending: true });
+
+  if (error) {
+    if (
+      isMissingSchemaObjectError(error, [
+        "announcement_mentions",
+        "teams",
+        "profiles",
+        "entity_type",
+        "team_id",
+        "profile_id",
+        "sort_order",
+        "canonical_email",
+        "org_chart_url",
+        "is_active"
+      ])
+    ) {
+      cachedAnnouncementMentionsSupport = "unsupported";
+      setSchemaSupportCache(ANNOUNCEMENT_MENTIONS_SUPPORT_CACHE_KEY, "unsupported");
+    }
+
+    return [];
+  }
+
+  cachedAnnouncementMentionsSupport = "supported";
+  setSchemaSupportCache(ANNOUNCEMENT_MENTIONS_SUPPORT_CACHE_KEY, "supported");
+  return ((data ?? []) as RawAnnouncementMentionRecord[]).map(mapAnnouncementMentionRecord);
+}
 
 async function mapPostsWithViewerState(rows: RawPostRecord[] | null | undefined, userId: string | null) {
   const posts = (rows ?? []).map(mapPostRecord);
@@ -277,7 +536,7 @@ export async function fetchPostById(postId: string) {
   return post;
 }
 
-export function sanitizePostInput(values: PostFormValues) {
+export async function sanitizePostInput(values: PostFormValues) {
   const content = values.content.trim();
   if (!content) {
     throw new Error(i18n.t("validation:contentRequired"));
@@ -289,7 +548,8 @@ export function sanitizePostInput(values: PostFormValues) {
   const publishedAt =
     values.status === "published" ? values.publishedAt || new Date().toISOString() : values.publishedAt || null;
   const title = values.title.trim() || null;
-  const mentions = extractAnnouncementMentions(`${title ?? ""}\n${content}`);
+  const mentionDirectory = postType === "announcement" ? await fetchActiveAnnouncementMentionDirectory() : [];
+  const mentions = extractAnnouncementMentions(`${title ?? ""}\n${content}`, mentionDirectory);
 
   return {
     post_type: postType,
@@ -576,7 +836,7 @@ async function resolveAuthorIdForSave(values: PostFormValues) {
 }
 
 export async function savePost(values: PostFormValues) {
-  const modernPayload = sanitizePostInput(values);
+  const modernPayload = await sanitizePostInput(values);
   const authorId = await resolveAuthorIdForSave(values);
   // Supabase client typing in this repo predates the hand-maintained schema extensions for `posts`.
   // Casting is kept local to the mutation layer so the rest of the app stays typed.
@@ -731,15 +991,236 @@ export async function updatePostMediaSortOrder(mediaId: string, sortOrder: numbe
 }
 
 export async function fetchAnnouncementTeams() {
-  const { data, error } = await supabaseClient
-    .from("teams")
-    .select("*")
+  if (cachedAnnouncementTeamsSupport === "unsupported") {
+    return [];
+  }
+
+  // Supabase typing in this repo predates the hand-maintained team metadata fields.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const teamsTable = supabaseClient.from("teams") as any;
+  const { data, error } = await teamsTable
+    .select(`
+      id,
+      slug,
+      handle,
+      name,
+      kind,
+      org_chart_name,
+      canonical_email,
+      slack_alias,
+      summary,
+      org_chart_url,
+      is_active,
+      created_at,
+      updated_at,
+      team_memberships (
+        profiles (
+          id,
+          display_name,
+          avatar_url,
+          email
+        )
+      )
+    `)
     .order("kind", { ascending: true })
     .order("name", { ascending: true });
 
   if (error) {
+    if (
+      isMissingSchemaObjectError(error, [
+        "teams",
+        "team_memberships",
+        "org_chart_name",
+        "canonical_email",
+        "slack_alias",
+        "org_chart_url",
+        "is_active"
+      ])
+    ) {
+      cachedAnnouncementTeamsSupport = "unsupported";
+      setSchemaSupportCache(ANNOUNCEMENT_TEAMS_SUPPORT_CACHE_KEY, "unsupported");
+    }
+
     return [];
   }
 
-  return data ?? [];
+  cachedAnnouncementTeamsSupport = "supported";
+  setSchemaSupportCache(ANNOUNCEMENT_TEAMS_SUPPORT_CACHE_KEY, "supported");
+  return ((data ?? []) as RawAnnouncementTeamRecord[]).map(mapAnnouncementTeamRecord);
+}
+
+export async function fetchAnnouncementMentionDirectory() {
+  return fetchActiveAnnouncementMentionDirectory();
+}
+
+export async function saveAnnouncementMention(values: {
+  id?: string;
+  handle: string;
+  label: string;
+  entityType: "person" | "team";
+  teamId?: string | null;
+  profileEmail?: string | null;
+  title?: string | null;
+  summary?: string | null;
+  canonicalEmail?: string | null;
+  orgChartUrl?: string | null;
+  sortOrder?: number;
+  isActive?: boolean;
+}) {
+  const handle = values.handle.trim();
+  if (!handle) {
+    throw new Error("Mention handle is required.");
+  }
+
+  const label = values.label.trim() || `@${handle}`;
+  // Supabase typing in this repo does not know about the hand-maintained mention directory.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const mentionsTable = (supabaseClient as any).from("announcement_mentions");
+  const { data: existingMentions, error: existingMentionsError } = await mentionsTable.select("id, handle");
+
+  if (existingMentionsError) {
+    throw existingMentionsError;
+  }
+
+  const normalizedHandle = normalizeMentionHandle(handle);
+  const hasConflictingHandle = ((existingMentions ?? []) as Array<{ id: string; handle: string | null }>)
+    .filter((entry) => entry.id !== values.id)
+    .some((entry) => normalizeMentionHandle(entry.handle ?? "") === normalizedHandle);
+
+  if (hasConflictingHandle) {
+    throw new Error(`Mention handle "${handle}" already exists.`);
+  }
+
+  let profileId: string | null = null;
+
+  if (values.entityType === "person") {
+    const email = values.profileEmail?.trim().toLowerCase() ?? "";
+    if (!email) {
+      throw new Error("Profile email is required for person mentions.");
+    }
+
+    const { data: profile, error: profileError } = await supabaseClient
+      .from("profiles")
+      .select("id")
+      .eq("email", email)
+      .maybeSingle();
+
+    if (profileError) {
+      throw profileError;
+    }
+
+    if (!profile?.id) {
+      throw new Error(`No profile found for ${email}.`);
+    }
+
+    profileId = profile.id;
+  } else if (!values.teamId) {
+    throw new Error("Team is required for team mentions.");
+  }
+
+  const payload = {
+    handle,
+    label,
+    entity_type: values.entityType,
+    team_id: values.teamId ?? null,
+    profile_id: profileId,
+    title: values.title?.trim() || null,
+    summary: values.summary?.trim() || null,
+    canonical_email: values.canonicalEmail?.trim() || null,
+    org_chart_url: values.orgChartUrl?.trim() || null,
+    sort_order: values.sortOrder ?? 0,
+    is_active: values.isActive ?? true
+  };
+
+  const { data, error } = values.id
+    ? await mentionsTable.update(payload).eq("id", values.id).select(`
+        id,
+        handle,
+        label,
+        entity_type,
+        team_id,
+        profile_id,
+        title,
+        summary,
+        canonical_email,
+        org_chart_url,
+        sort_order,
+        is_active,
+        created_at,
+        updated_at,
+        profiles:profiles!announcement_mentions_profile_id_fkey (
+          id,
+          display_name,
+          avatar_url,
+          email
+        ),
+        teams:teams!announcement_mentions_team_id_fkey (
+          id,
+          slug,
+          handle,
+          name,
+          kind,
+          org_chart_name,
+          canonical_email,
+          slack_alias,
+          summary,
+          org_chart_url,
+          is_active,
+          created_at,
+          updated_at
+        )
+      `).single()
+    : await mentionsTable.insert(payload).select(`
+        id,
+        handle,
+        label,
+        entity_type,
+        team_id,
+        profile_id,
+        title,
+        summary,
+        canonical_email,
+        org_chart_url,
+        sort_order,
+        is_active,
+        created_at,
+        updated_at,
+        profiles:profiles!announcement_mentions_profile_id_fkey (
+          id,
+          display_name,
+          avatar_url,
+          email
+        ),
+        teams:teams!announcement_mentions_team_id_fkey (
+          id,
+          slug,
+          handle,
+          name,
+          kind,
+          org_chart_name,
+          canonical_email,
+          slack_alias,
+          summary,
+          org_chart_url,
+          is_active,
+          created_at,
+          updated_at
+        )
+      `).single();
+
+  if (error) {
+    throw error;
+  }
+
+  return mapAnnouncementMentionRecord(data as RawAnnouncementMentionRecord);
+}
+
+export async function deleteAnnouncementMention(mentionId: string) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const mentionsTable = (supabaseClient as any).from("announcement_mentions");
+  const { error } = await mentionsTable.delete().eq("id", mentionId);
+
+  if (error) {
+    throw error;
+  }
 }

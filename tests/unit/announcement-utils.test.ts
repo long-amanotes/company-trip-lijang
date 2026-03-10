@@ -8,7 +8,59 @@ import {
   parseSlackAnnouncementImport
 } from "@/modules/posts/lib/announcement-utils";
 
+const LIJIANG_DOC_URL =
+  "https://docs.google.com/spreadsheets/d/1G0afiYeBg9XaSPR4o3YAF2kRZIVJc3PDN6n9qepHUX0/edit?gid=285453353#gid=285453353";
+
 describe("announcement utils", () => {
+  const mentionDirectory = [
+    {
+      id: "person-michelle",
+      handle: "Michelle",
+      label: "@Michelle",
+      entityType: "person",
+      teamId: "team-pc",
+      profileId: "profile-michelle",
+      title: "Communication and Culture Lead",
+      summary: null,
+      canonicalEmail: "ha.nguyen@amanotes.com",
+      orgChartUrl: null,
+      sortOrder: 0,
+      isActive: true,
+      createdAt: "2026-03-10T00:00:00.000Z",
+      updatedAt: "2026-03-10T00:00:00.000Z",
+      profile: {
+        id: "profile-michelle",
+        name: "Michelle",
+        avatarUrl: null,
+        email: "ha.nguyen@amanotes.com"
+      },
+      team: null
+    },
+    {
+      id: "person-hanh",
+      handle: "Minh Hanh",
+      label: "@Minh Hanh",
+      entityType: "person",
+      teamId: "team-pc",
+      profileId: "profile-hanh",
+      title: "Office Operations Specialist",
+      summary: null,
+      canonicalEmail: "hanh.lm@amanotes.com",
+      orgChartUrl: null,
+      sortOrder: 1,
+      isActive: true,
+      createdAt: "2026-03-10T00:00:00.000Z",
+      updatedAt: "2026-03-10T00:00:00.000Z",
+      profile: {
+        id: "profile-hanh",
+        name: "Hanh Le Minh",
+        avatarUrl: null,
+        email: "hanh.lm@amanotes.com"
+      },
+      team: null
+    }
+  ] as const;
+
   it("normalizes Slack mrkdwn into markdown-safe content", () => {
     const normalized = normalizeAnnouncementText(
       "Hi @channel\nSee <https://example.com|deck> and ping @pc_comm.\n> Stay ready.\n~Done~ :camera_with_flash:",
@@ -32,8 +84,50 @@ describe("announcement utils", () => {
     expect(normalized).toContain("[LINK_INFO_DECK](https://docs.google.com/spreadsheets/d/abc123/edit#gid=1)");
   });
 
+  it("reuses same-body alias definitions for bare exact phrases", () => {
+    const normalized = normalizeAnnouncementText(
+      `Check PARTICIPANT LIST before departure.\nPARTICIPANT LIST: ${LIJIANG_DOC_URL}`,
+      "mrkdwn"
+    );
+
+    expect(normalized).toContain(`Check [PARTICIPANT LIST](${LIJIANG_DOC_URL}) before departure.`);
+    expect(normalized).not.toContain(`PARTICIPANT LIST: ${LIJIANG_DOC_URL}`);
+  });
+
+  it("links the built-in Lijiang doc aliases even without an inline definition", () => {
+    const normalized = normalizeAnnouncementText(
+      "Check PARTICIPANT LIST and [LINK_INFO_DECK] before departure.",
+      "mrkdwn"
+    );
+
+    expect(normalized).toContain(`[PARTICIPANT LIST](${LIJIANG_DOC_URL})`);
+    expect(normalized).toContain(`[LINK_INFO_DECK](${LIJIANG_DOC_URL})`);
+  });
+
+  it("does not relink existing markdown links or raw urls when alias phrases repeat", () => {
+    const normalized = normalizeAnnouncementText(
+      `PARTICIPANT LIST: ${LIJIANG_DOC_URL}\nExisting [PARTICIPANT LIST](https://example.com/list) stays put.\nReference url: https://example.com/PARTICIPANT-LIST`,
+      "mrkdwn"
+    );
+
+    expect(normalized).toContain("[PARTICIPANT LIST](https://example.com/list)");
+    expect(normalized).toContain("https://example.com/PARTICIPANT-LIST");
+    expect(normalized).not.toContain(`[[PARTICIPANT LIST](${LIJIANG_DOC_URL})](https://example.com/list)`);
+  });
+
   it("extracts normalized mentions", () => {
     expect(extractAnnouncementMentions("Hi @channel and @pc_comm")).toEqual(["channel:all", "team:pc_comm"]);
+  });
+
+  it("normalizes configured person mentions, including aliases with spaces", () => {
+    const normalized = normalizeAnnouncementText("Ping @Michelle and @Minh Hanh", "mrkdwn", [...mentionDirectory]);
+
+    expect(normalized).toContain("[@Michelle](mention://entry/person-michelle)");
+    expect(normalized).toContain("[@Minh Hanh](mention://entry/person-hanh)");
+    expect(extractAnnouncementMentions("Ping @Michelle and @Minh Hanh", [...mentionDirectory])).toEqual([
+      "person:profile-hanh",
+      "person:profile-michelle"
+    ]);
   });
 
   it("extracts the first previewable URL from markdown or bare URLs", () => {
