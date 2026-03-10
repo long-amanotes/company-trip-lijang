@@ -1,5 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
 import { supabaseClient } from "@/utility/supabase-client";
+import {
+  hasCompletedDocuments,
+  isCompletedDocumentStatus,
+  shouldCountTrackerPageView,
+} from "@/modules/admin/operations/tracker/lib/tracker-metrics";
 
 export interface OverviewStats {
   totalEmployees: number;
@@ -47,12 +52,9 @@ export function useOverviewStats() {
         supabaseClient.from("qa_questions").select("id, is_pinned"),
       ]);
 
-      const filteredPageViews = (pageViews || []).filter((pageView) => {
-        const metadata = typeof pageView.metadata === "object" && pageView.metadata !== null
-          ? pageView.metadata as { source?: string | null }
-          : null;
-        return (metadata?.source ?? "posthog_mirror") === "posthog_mirror";
-      });
+      const filteredPageViews = (pageViews || []).filter((pageView) =>
+        shouldCountTrackerPageView(pageView.metadata)
+      );
       const totalEmployees = profiles?.length || 0;
       const usersLoggedIn = new Set(filteredPageViews.map(p => p.user_id).filter(Boolean)).size;
 
@@ -65,12 +67,12 @@ export function useOverviewStats() {
 
       for (const id of profiles?.map(p => p.id) || []) {
         const sub = subMap.get(id);
-        if (sub?.passport_status === "submitted" && sub?.visa_status === "submitted" && sub?.required_documents_status === "submitted") {
+        if (hasCompletedDocuments(sub?.passport_status, sub?.visa_status, sub?.required_documents_status)) {
           completeSubmissions++;
         }
-        if (!sub || sub.passport_status !== "submitted") missingPassport++;
-        if (!sub || sub.visa_status !== "submitted") missingVisa++;
-        if (!sub || sub.required_documents_status !== "submitted") missingAllergy++;
+        if (!isCompletedDocumentStatus(sub?.passport_status)) missingPassport++;
+        if (!isCompletedDocumentStatus(sub?.visa_status)) missingVisa++;
+        if (!isCompletedDocumentStatus(sub?.required_documents_status)) missingAllergy++;
       }
 
       // Allocations

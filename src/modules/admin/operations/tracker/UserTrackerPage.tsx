@@ -9,6 +9,7 @@ import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPa
 import { UserTrackerTable } from "./UserTrackerTable";
 import { UserDetailDrawer } from "./UserDetailDrawer";
 import { useUserTracker, type TrackedUser } from "./hooks/useUserTracker";
+import { hasCompletedDocuments } from "./lib/tracker-metrics";
 
 export function UserTrackerPage() {
   const { users, stats, isLoading } = useUserTracker();
@@ -27,12 +28,12 @@ export function UserTrackerPage() {
     }
     if (filters.status === "missing") {
       result = result.filter(u =>
-        u.passport_status !== "submitted" || u.visa_status !== "submitted" || u.allergy_status !== "submitted"
+        !hasCompletedDocuments(u.passport_status, u.visa_status, u.allergy_status)
       );
     }
     if (filters.status === "complete") {
       result = result.filter(u =>
-        u.passport_status === "submitted" && u.visa_status === "submitted" && u.allergy_status === "submitted"
+        hasCompletedDocuments(u.passport_status, u.visa_status, u.allergy_status)
       );
     }
     if (filters.activity === "inactive") {
