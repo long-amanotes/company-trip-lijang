@@ -220,7 +220,7 @@ export function AnnouncementsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Announcements"
-        description="Manage authored announcement posts, preserve original Slack-style formatting, and control the public title-only projection."
+        description="Manage authored announcement posts, preserve original Slack-style formatting, and control the single public title-only landing slot."
         actions={
           <>
             <Button variant="outline" onClick={() => setImportDrawerOpen(true)}>

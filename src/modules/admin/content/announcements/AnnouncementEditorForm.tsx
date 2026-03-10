@@ -132,7 +132,13 @@ export function AnnouncementEditorForm({
             <input
               type="checkbox"
               checked={value.isPinned}
-              onChange={(event) => onChange({ ...value, isPinned: event.target.checked })}
+              onChange={(event) =>
+                onChange({
+                  ...value,
+                  isPinned: event.target.checked,
+                  publicPreviewEnabled: event.target.checked ? value.publicPreviewEnabled : false
+                })
+              }
             />
             <span className="font-medium text-slate-700">Pinned announcement</span>
           </label>
@@ -141,9 +147,10 @@ export function AnnouncementEditorForm({
             <input
               type="checkbox"
               checked={value.publicPreviewEnabled}
+              disabled={!value.isPinned}
               onChange={(event) => onChange({ ...value, publicPreviewEnabled: event.target.checked })}
             />
-            <span className="font-medium text-slate-700">Show title on public landing</span>
+            <span className="font-medium text-slate-700">Show title on public landing (single slot)</span>
           </label>
 
           <label className="flex items-center gap-2 text-sm">

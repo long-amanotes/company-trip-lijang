@@ -772,6 +772,7 @@ export async function sanitizePostInput(values: PostFormValues) {
   const postType = values.postType;
   const isPinned = postType === "announcement" ? values.isPinned : false;
   const pinPriority = postType === "announcement" && isPinned ? values.pinPriority : 0;
+  const publicPreviewEnabled = postType === "announcement" && isPinned ? values.publicPreviewEnabled : false;
   const publishedAt =
     values.status === "published" ? values.publishedAt || new Date().toISOString() : values.publishedAt || null;
   const title = values.title.trim() || null;
@@ -788,7 +789,7 @@ export async function sanitizePostInput(values: PostFormValues) {
     is_pinned: isPinned,
     pin_priority: pinPriority,
     mentions,
-    public_preview_enabled: postType === "announcement" ? values.publicPreviewEnabled : false,
+    public_preview_enabled: publicPreviewEnabled,
     status: values.status,
     published_at: publishedAt
   };

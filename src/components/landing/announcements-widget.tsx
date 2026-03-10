@@ -1,4 +1,4 @@
-import { AlertCircle, AlertTriangle, ArrowRight, Info, Megaphone } from "lucide-react";
+import { AlertCircle, AlertTriangle, Info, Megaphone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -15,7 +15,7 @@ type AnnouncementsWidgetProps = {
   onRequireLogin?: () => void;
 };
 
-const MAX_PUBLIC_NOTICES = 5;
+const MAX_PUBLIC_NOTICES = 1;
 
 function getPublicAnnouncementTitle(announcement: Announcement) {
   const rawTitle = (announcement.title ?? "").replace(/\s+/g, " ").trim() || "Announcement";
@@ -57,31 +57,24 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
 
   async function fetchAnnouncements() {
     try {
+      const nowIso = new Date().toISOString();
       const { data, error } = await supabaseClient
         .from("announcements")
         .select("*")
         .eq("is_public", true)
-        .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
-        .order("published_at", { ascending: false });
+        .lte("active_from", nowIso)
+        .or("expires_at.is.null,expires_at.gt." + nowIso)
+        .order("published_at", { ascending: false })
+        .limit(MAX_PUBLIC_NOTICES);
 
       if (error) throw error;
-
-      const severityOrder: Record<AnnouncementSeverity, number> = { critical: 1, warning: 2, info: 3 };
-      const typedData = (data ?? []) as Announcement[];
-      const sortedData = typedData.sort((a, b) => {
-        const aOrder = severityOrder[a.severity];
-        const bOrder = severityOrder[b.severity];
-        return aOrder - bOrder;
-      });
-
-      setAnnouncements(sortedData);
+      setAnnouncements((data ?? []) as Announcement[]);
     } catch (error) {
       console.error("Error fetching announcements:", error);
     }
   }
 
   const visibleAnnouncements = announcements.slice(0, MAX_PUBLIC_NOTICES);
-  const hiddenAnnouncementsCount = Math.max(announcements.length - MAX_PUBLIC_NOTICES, 0);
   const fallbackConfig = severityConfigKeys.info;
 
   return (
@@ -103,9 +96,11 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
           const colors = getSemanticStatusColors(config.tone);
 
           return (
-            <div
+            <button
               key={announcement.id}
-              className="flex items-start gap-5 group cursor-pointer"
+              type="button"
+              onClick={() => onRequireLogin?.()}
+              className="flex items-start gap-5 text-left group"
             >
               <div
                 className={cn(
@@ -132,27 +127,9 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
                   {new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(announcement.published_at))}
                 </p>
               </div>
-            </div>
+            </button>
           );
         })}
-
-        {hiddenAnnouncementsCount > 0 && (
-          <div className="border-t border-white/8 pt-2">
-            <button
-              type="button"
-              onClick={() => onRequireLogin?.()}
-              className="group inline-flex w-full items-center justify-between gap-3 rounded-full bg-white px-4 py-3 text-left font-ui text-[11px] font-black uppercase tracking-[0.18em] text-slate-950 shadow-[0_12px_28px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
-            >
-              <span className="truncate">
-                {t("viewAll")} ({hiddenAnnouncementsCount})
-              </span>
-              <ArrowRight
-                size={16}
-                className="flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1"
-              />
-            </button>
-          </div>
-        )}
 
         {announcements.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-4 py-12 text-center">
