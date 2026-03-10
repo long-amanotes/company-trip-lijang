@@ -555,9 +555,14 @@ async function runHogQL(config: NonNullable<ReturnType<typeof getPostHogConfig>>
   return mapQueryResults(payload as { columns?: string[]; results?: Array<Record<string, unknown> | unknown[]> });
 }
 
-function buildEventRowsQuery(dateRange: AnalyticsDateRange, tripId: string | null) {
+function buildEventRowsQuery(
+  dateRange: AnalyticsDateRange,
+  tripId: string | null,
+  options: { includeNumericProperties?: boolean } = {},
+) {
   const from = escapeSqlString(toIsoString(dateRange.from));
   const to = escapeSqlString(toIsoString(dateRange.to));
+  const includeNumericProperties = options.includeNumericProperties ?? true;
   const eventList = Object.keys(LIVE_EVENT_REQUIREMENTS)
     .map((eventName) => `'${escapeSqlString(eventName)}'`)
     .join(", ");
@@ -583,7 +588,9 @@ function buildEventRowsQuery(dateRange: AnalyticsDateRange, tripId: string | nul
       toString(coalesce(properties.cta_name, '')) AS cta_name,
       toString(coalesce(properties.destination_tab, '')) AS destination_tab,
       toString(coalesce(properties.device_type, '')) AS device_type,
-      ifNull(toString(accurateCastOrNull(properties.duration_ms, 'Float64')), '') AS duration_ms,
+      ${includeNumericProperties
+        ? "ifNull(toString(accurateCastOrNull(properties.duration_ms, 'Float64')), '') AS duration_ms,"
+        : "'' AS duration_ms,"}
       toString(coalesce(properties.error_code, '')) AS error_code,
       toString(coalesce(properties.error_type, '')) AS error_type,
       toString(coalesce(properties.feature_name, '')) AS feature_name,
@@ -599,7 +606,9 @@ function buildEventRowsQuery(dateRange: AnalyticsDateRange, tripId: string | nul
       toString(coalesce(properties.role, '')) AS role,
       toString(coalesce(properties.route_id, '')) AS route_id,
       toString(coalesce(properties.screen_name, '')) AS screen_name,
-      ifNull(toString(accurateCastOrNull(properties.scroll_bucket, 'Int32')), '') AS scroll_bucket,
+      ${includeNumericProperties
+        ? "ifNull(toString(accurateCastOrNull(properties.scroll_bucket, 'Int32')), '') AS scroll_bucket,"
+        : "'' AS scroll_bucket,"}
       toString(coalesce(properties.section_key, '')) AS section_key,
       toString(coalesce(properties.session_id, '')) AS session_id,
       toString(coalesce(properties.source_tab, '')) AS source_tab,
@@ -676,8 +685,21 @@ function normalizeEventRow(row: Record<string, unknown>): EventRow {
 }
 
 async function loadEventRows(config: NonNullable<ReturnType<typeof getPostHogConfig>>, dateRange: AnalyticsDateRange) {
-  const rows = await runHogQL(config, buildEventRowsQuery(dateRange, config.tripId));
-  return rows.map(normalizeEventRow);
+  try {
+    const rows = await runHogQL(config, buildEventRowsQuery(dateRange, config.tripId));
+    return rows.map(normalizeEventRow);
+  } catch (error) {
+    if (!(error instanceof PostHogRequestError) || error.status !== 400) {
+      throw error;
+    }
+
+    console.warn("[posthog-query] retrying HogQL without numeric property projections");
+    const fallbackRows = await runHogQL(
+      config,
+      buildEventRowsQuery(dateRange, config.tripId, { includeNumericProperties: false }),
+    );
+    return fallbackRows.map(normalizeEventRow);
+  }
 }
 
 function normalizeSupabaseEventRow(row: Record<string, unknown>): EventRow {
