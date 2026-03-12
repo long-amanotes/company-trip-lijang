@@ -11,6 +11,8 @@ import {
   ShieldCheck
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
@@ -284,6 +286,16 @@ function TimelineEmptyState({ label }: { label: string }) {
   );
 }
 
+function TripEssentialsCard({ content }: { content: string }) {
+  return (
+    <div className="rounded-[1.6rem] border border-border/60 bg-card/75 p-6">
+      <div className="max-w-none space-y-3 [&_blockquote]:rounded-r-2xl [&_blockquote]:border-l-2 [&_blockquote]:border-primary/30 [&_blockquote]:bg-card/70 [&_blockquote]:py-2 [&_blockquote]:pl-4 [&_blockquote]:italic [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-6 [&_p]:text-sm [&_p]:leading-7 [&_p]:text-foreground/90 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6 [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:decoration-primary/40 [&_a]:underline-offset-4">
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+      </div>
+    </div>
+  );
+}
+
 function ProfileFooter({ profile }: { profile: TravelerProfile }) {
   return (
     <footer className="flex flex-col gap-4 border-t border-border/60 pt-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
@@ -388,14 +400,14 @@ export function ProfilePage() {
   }, [trackedProfile?.id]);
 
   useEffect(() => {
-    if (!trackedProfile?.id) {
+    if (!trackedProfile?.id || !trackedProfile.canViewLogistics) {
       return;
     }
 
     void trackProfileAssignmentViewed("profile");
     void trackProfileAssignmentViewed("flight");
     void trackProfileAssignmentViewed("hotel");
-  }, [trackedProfile?.id]);
+  }, [trackedProfile?.canViewLogistics, trackedProfile?.id]);
 
   useEffect(() => {
     if (!trackedProfile?.id || !trackedProfile.canViewPrivateDetails) {
@@ -456,27 +468,41 @@ export function ProfilePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:min-w-[320px]">
-            <LogisticsCard icon={Bus} label="Bus Transfer" subtitle="Shared group logistics" value={profile.busNumber} />
-            <LogisticsCard icon={BedDouble} label="Hotel Room" subtitle="Where the team can find you" value={profile.hotelRoomNumber} />
-          </div>
+          {profile.canViewLogistics ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:min-w-[320px]">
+              <LogisticsCard icon={Bus} label="Bus Transfer" subtitle="Shared group logistics" value={profile.busNumber} />
+              <LogisticsCard icon={BedDouble} label="Hotel Room" subtitle="Where the team can find you" value={profile.hotelRoomNumber} />
+            </div>
+          ) : null}
         </motion.header>
 
         <PresenceWidget profileId={profileId} className="mt-1 mb-1" />
 
-        <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 }} className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-[0.24em] text-muted-foreground">Flight Itinerary</h2>
-              <p className="mt-2 text-sm text-muted-foreground">Directly from the traveler allocation record so group logistics stay aligned.</p>
+        {profile.canViewLogistics && (
+          <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 }} className="space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-[0.24em] text-muted-foreground">Flight Itinerary</h2>
+                <p className="mt-2 text-sm text-muted-foreground">Directly from the traveler allocation record so group logistics stay aligned.</p>
+              </div>
             </div>
-          </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <FlightCard label="Outbound" flight={profile.outboundFlight} />
-            <FlightCard label="Return" flight={profile.returnFlight} />
-          </div>
-        </motion.section>
+            <div className="grid gap-4 md:grid-cols-2">
+              <FlightCard label="Outbound" flight={profile.outboundFlight} />
+              <FlightCard label="Return" flight={profile.returnFlight} />
+            </div>
+          </motion.section>
+        )}
+
+        {profile.tripEssentialsMarkdown ? (
+          <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 }} className="space-y-4">
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-[0.24em] text-muted-foreground">{t("tripEssentials.title")}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{t("tripEssentials.description")}</p>
+            </div>
+            <TripEssentialsCard content={profile.tripEssentialsMarkdown} />
+          </motion.section>
+        ) : null}
 
         <motion.section
           initial={{ opacity: 0, y: 14 }}
@@ -530,7 +556,7 @@ export function ProfilePage() {
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
                   {profile.canViewPrivateDetails
                     ? "Passport, visa, and submission progress are visible here because this is your profile or you are viewing as admin."
-                    : "Passport, visa, and submission notes stay visible only to the traveler and admins. Shared logistics stay visible so the group can find each other."}
+                    : "Passport, visa, and submission notes stay visible only to the traveler and admins. Public trip essentials remain visible so teammates can help each other prepare."}
                 </p>
               </div>
             </div>

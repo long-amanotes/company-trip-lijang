@@ -1,5 +1,9 @@
 {
   "title": "Hồ sơ",
   "editProfile": "Chỉnh sửa hồ sơ",
-  "unknownError": "Lỗi hồ sơ không xác định."
+  "unknownError": "Lỗi hồ sơ không xác định.",
+  "tripEssentials": {
+    "title": "Cần chuẩn bị",
+    "description": "Ghi chú chuẩn bị công khai gắn với hồ sơ này để mọi người đều có thể hỗ trợ trước chuyến đi."
+  }
 }

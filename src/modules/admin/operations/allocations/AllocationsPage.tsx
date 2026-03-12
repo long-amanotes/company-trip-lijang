@@ -7,7 +7,9 @@ import { AdminBulkActionBar } from "@/modules/admin/shared/AdminBulkActionBar";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
+import { getSemanticStatusColors } from "@/lib/status-colors";
 import { AllocationsGrid } from "./AllocationsGrid";
+import { TripEssentialsDrawer } from "./TripEssentialsDrawer";
 import { useAllocations } from "./hooks/useAllocations";
 
 export function AllocationsPage() {
@@ -18,13 +20,16 @@ export function AllocationsPage() {
   } = useAllocations();
   const [search, setSearch] = useState("");
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
+  const [tripEssentialsUserId, setTripEssentialsUserId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
 
   const filteredRows = useMemo(() => {
     if (!search) return rows;
     const q = search.toLowerCase();
     return rows.filter(r =>
-      r.display_name?.toLowerCase().includes(q) || r.email.toLowerCase().includes(q)
+      r.display_name?.toLowerCase().includes(q) ||
+      r.email.toLowerCase().includes(q) ||
+      r.trip_essentials_markdown?.toLowerCase().includes(q)
     );
   }, [rows, search]);
 
@@ -37,13 +42,23 @@ export function AllocationsPage() {
     return filteredRows.slice(start, start + ADMIN_PAGE_SIZE);
   }, [filteredRows, page]);
 
+  const tripEssentialsRow = useMemo(
+    () => rows.find((row) => row.id === tripEssentialsUserId) ?? null,
+    [rows, tripEssentialsUserId]
+  );
+
+  const tripEssentialsValue = tripEssentialsRow
+    ? ((editedRows[tripEssentialsRow.id]?.trip_essentials_markdown as string | null | undefined) ?? tripEssentialsRow.trip_essentials_markdown ?? "")
+    : "";
+  const criticalStatus = getSemanticStatusColors("critical");
+
   if (isLoading) return <AdminLoadingState variant="table" />;
 
   return (
     <div>
       <AdminPageHeader
         title="Allocations"
-        description="Assign flights, buses, and hotel rooms"
+        description="Assign flights, buses, hotel rooms, and the public trip essentials shown on each traveler profile."
         actions={
           isDirty ? (
             <button
@@ -68,7 +83,7 @@ export function AllocationsPage() {
       <AdminFilterBar
         searchValue={search}
         onSearch={setSearch}
-        searchPlaceholder="Search by name or email..."
+        searchPlaceholder="Search by name, email, or essentials..."
       />
 
       {filteredRows.length === 0 ? (
@@ -81,6 +96,7 @@ export function AllocationsPage() {
             returnFlights={returnFlights}
             editedRows={editedRows}
             onRowChange={updateRow}
+            onEditTripEssentials={(row) => setTripEssentialsUserId(row.id)}
             selectedRows={selectedRows}
             onSelectionChange={setSelectedRows}
           />
@@ -129,12 +145,27 @@ export function AllocationsPage() {
                   bulkUpdate(selectedRows, field, null);
                 }
               }}
-              className="rounded-md bg-red-600/20 px-2.5 py-1 typography-label font-medium text-red-400 hover:bg-red-600/30"
+              className={`rounded-md px-2.5 py-1 typography-label font-medium ${criticalStatus.bg} ${criticalStatus.text} hover:opacity-90`}
             >
               Clear Fields
             </button>
           </>
         }
+      />
+
+      <TripEssentialsDrawer
+        open={Boolean(tripEssentialsRow)}
+        row={tripEssentialsRow}
+        initialValue={tripEssentialsValue}
+        onClose={() => setTripEssentialsUserId(null)}
+        onApply={(value) => {
+          if (!tripEssentialsRow) {
+            return;
+          }
+
+          updateRow(tripEssentialsRow.id, "trip_essentials_markdown", value);
+          setTripEssentialsUserId(null);
+        }}
       />
     </div>
   );

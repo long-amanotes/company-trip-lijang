@@ -14,13 +14,14 @@ interface AllocationsGridProps {
   returnFlights: Flight[];
   editedRows: Record<string, Partial<AllocationRow>>;
   onRowChange: (id: string, field: string, value: unknown) => void;
+  onEditTripEssentials: (row: AllocationRow) => void;
   selectedRows: Set<string>;
   onSelectionChange: (selected: Set<string>) => void;
 }
 
 export function AllocationsGrid({
   rows, outboundFlights, returnFlights,
-  editedRows, onRowChange, selectedRows, onSelectionChange,
+  editedRows, onRowChange, onEditTripEssentials, selectedRows, onSelectionChange,
 }: AllocationsGridProps) {
   const allSelected = rows.length > 0 && rows.every(r => selectedRows.has(r.id));
 
@@ -55,6 +56,7 @@ export function AllocationsGrid({
             <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground w-52">Return Flight</th>
             <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground w-28">Bus #</th>
             <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground w-28">Hotel Room</th>
+            <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground w-72">Trip Essentials</th>
           </tr>
         </thead>
         <tbody>
@@ -125,6 +127,20 @@ export function AllocationsGrid({
                     placeholder="—"
                     className="h-7 w-full rounded-md border border-border/70 bg-card/70 px-2 typography-metadata text-foreground/85 outline-none placeholder:text-muted-foreground/80 focus:border-border"
                   />
+                </td>
+                <td className="px-3 py-2.5 align-top">
+                  <div className="space-y-2">
+                    <p className="line-clamp-2 text-xs leading-5 text-foreground/85">
+                      {((getValue(row, "trip_essentials_markdown") as string | null) ?? "").trim() || "No public essentials yet."}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onEditTripEssentials(row)}
+                      className="rounded-md border border-border/70 bg-card/70 px-2.5 py-1 typography-label font-medium text-foreground/85 hover:bg-accent/60"
+                    >
+                      Edit Markdown
+                    </button>
+                  </div>
                 </td>
               </tr>
             );

@@ -15,6 +15,7 @@ Authenticated users can SELECT from:
 
 - `flights`, `schedule_items`, `schedule_item_images`
 - `content_blocks`, `announcements`
+- `profile_public_details` – safe public profile card data plus shared trip essentials
 - `profiles` – only own row or admin sees all (via `profiles_select_self_or_admin`)
 - Social: `posts`, `post_media`, `post_comments`, `post_reactions`, `comments`, `reactions`
 - Q&A: `qa_questions`, `qa_replies`, `qa_likes`, `qa_polls`, `qa_poll_options`, `qa_poll_votes`

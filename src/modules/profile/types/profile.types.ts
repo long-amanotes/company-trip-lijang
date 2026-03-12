@@ -32,6 +32,7 @@ export interface TravelerProfile {
   displayName: string;
   email: string | null;
   avatarUrl: string | null;
+  tripEssentialsMarkdown: string | null;
   passportStatus: string | null;
   visaStatus: string | null;
   requiredDocumentsStatus: string | null;
@@ -43,6 +44,7 @@ export interface TravelerProfile {
   lastSyncedAt: string | null;
   isOwnProfile: boolean;
   canViewPrivateDetails: boolean;
+  canViewLogistics: boolean;
 }
 
 export interface ProfilePageData {

@@ -1021,6 +1021,41 @@ export type Database = {
         }
         Relationships: []
       }
+      profile_public_details: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          profile_id: string
+          trip_essentials_markdown: string | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          profile_id: string
+          trip_essentials_markdown?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          profile_id?: string
+          trip_essentials_markdown?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_public_details_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       qa_likes: {
         Row: {
           created_at: string

@@ -5,6 +5,7 @@ import type { ProfileFlight, ProfilePageData, ProfileReplyItem } from "@/modules
 import { supabaseClient } from "@/utility/supabase-client";
 
 type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
+type PublicProfileRow = Database["public"]["Tables"]["profile_public_details"]["Row"];
 type SubmissionRow = Database["public"]["Tables"]["user_submissions"]["Row"];
 type FlightRow = Database["public"]["Tables"]["flights"]["Row"];
 
@@ -42,6 +43,21 @@ type ReplyRow = {
 
 function fallbackProfileName(profile: Pick<ProfileRow, "display_name" | "email">) {
   return profile.display_name?.trim() || profile.email.split("@")[0] || "Traveler";
+}
+
+function resolvePublicProfileName(
+  publicProfile: Pick<PublicProfileRow, "display_name"> | null,
+  privateProfile?: Pick<ProfileRow, "display_name" | "email"> | null
+) {
+  if (publicProfile?.display_name?.trim()) {
+    return publicProfile.display_name.trim();
+  }
+
+  if (privateProfile) {
+    return fallbackProfileName(privateProfile);
+  }
+
+  return "Traveler";
 }
 
 function truncate(value: string, maxLength = 160) {
@@ -200,6 +216,21 @@ export async function fetchProfilePage(profileId?: string): Promise<ProfilePageD
   const viewer = await getViewerContext();
   const targetProfileId = profileId ?? viewer.userId;
   const canViewPrivateDetails = viewer.userId === targetProfileId || viewer.role === "admin";
+  const canViewLogistics = canViewPrivateDetails;
+
+  const privateProfilePromise = canViewPrivateDetails
+    ? supabaseClient
+        .from("profiles")
+        .select("id, email, display_name, avatar_url, created_at, updated_at")
+        .eq("id", targetProfileId)
+        .maybeSingle()
+    : Promise.resolve({
+        data: null,
+        error: null
+      } as {
+        data: Pick<ProfileRow, "id" | "email" | "display_name" | "avatar_url" | "created_at" | "updated_at"> | null;
+        error: null;
+      });
 
   const submissionPromise = canViewPrivateDetails
     ? supabaseClient
@@ -215,28 +246,37 @@ export async function fetchProfilePage(profileId?: string): Promise<ProfilePageD
         error: null;
       });
 
-  const [profileResponse, allocation, posts, replies, submissionResponse] = await Promise.all([
+  const allocationPromise = canViewLogistics ? fetchAllocationWithFlights(targetProfileId) : Promise.resolve(null);
+
+  const [publicProfileResponse, privateProfileResponse, allocation, posts, replies, submissionResponse] = await Promise.all([
     supabaseClient
-      .from("profiles")
-      .select("id, email, display_name, avatar_url, created_at, updated_at")
-      .eq("id", targetProfileId)
+      .from("profile_public_details")
+      .select("profile_id, display_name, avatar_url, trip_essentials_markdown, created_at, updated_at")
+      .eq("profile_id", targetProfileId)
       .maybeSingle(),
-    fetchAllocationWithFlights(targetProfileId),
+    privateProfilePromise,
+    allocationPromise,
     fetchPostsByAuthor(targetProfileId),
     fetchProfileReplies(targetProfileId),
     submissionPromise
   ]);
 
-  if (profileResponse.error) {
-    throw profileResponse.error;
+  if (publicProfileResponse.error) {
+    throw publicProfileResponse.error;
+  }
+
+  if (privateProfileResponse.error) {
+    throw privateProfileResponse.error;
   }
 
   if (submissionResponse.error) {
     throw submissionResponse.error;
   }
 
-  const profile = profileResponse.data as ProfileRow | null;
-  if (!profile) {
+  const publicProfile = publicProfileResponse.data as PublicProfileRow | null;
+  const privateProfile = privateProfileResponse.data as ProfileRow | null;
+
+  if (!publicProfile && !privateProfile) {
     return null;
   }
 
@@ -244,10 +284,11 @@ export async function fetchProfilePage(profileId?: string): Promise<ProfilePageD
 
   return {
     profile: {
-      id: profile.id,
-      displayName: fallbackProfileName(profile),
-      email: canViewPrivateDetails ? profile.email : null,
-      avatarUrl: profile.avatar_url,
+      id: targetProfileId,
+      displayName: resolvePublicProfileName(publicProfile, privateProfile),
+      email: canViewPrivateDetails ? privateProfile?.email ?? null : null,
+      avatarUrl: publicProfile?.avatar_url ?? privateProfile?.avatar_url ?? null,
+      tripEssentialsMarkdown: publicProfile?.trip_essentials_markdown ?? null,
       passportStatus: submission?.passport_status ?? null,
       visaStatus: submission?.visa_status ?? null,
       requiredDocumentsStatus: submission?.required_documents_status ?? null,
@@ -256,9 +297,10 @@ export async function fetchProfilePage(profileId?: string): Promise<ProfilePageD
       hotelRoomNumber: allocation?.hotel_room_number ?? null,
       outboundFlight: toFlightSummary(allocation?.outbound_flight),
       returnFlight: toFlightSummary(allocation?.return_flight),
-      lastSyncedAt: resolveLastSyncedAt([profile.updated_at, allocation?.updated_at, submission?.updated_at]),
+      lastSyncedAt: resolveLastSyncedAt([publicProfile?.updated_at, privateProfile?.updated_at, allocation?.updated_at, submission?.updated_at]),
       isOwnProfile: viewer.userId === targetProfileId,
-      canViewPrivateDetails
+      canViewPrivateDetails,
+      canViewLogistics
     },
     posts,
     replies

@@ -1,5 +1,9 @@
 {
   "title": "Profile",
   "editProfile": "Edit profile",
-  "unknownError": "Unknown profile error."
+  "unknownError": "Unknown profile error.",
+  "tripEssentials": {
+    "title": "Trip Essentials",
+    "description": "Public preparation notes attached to this traveler profile so the whole team can help them get ready."
+  }
 }
