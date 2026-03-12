@@ -78,10 +78,10 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
   const fallbackConfig = severityConfigKeys.info;
 
   return (
-    <div className="glass-dark-panel p-8 rounded-xl flex flex-col gap-8">
-      <div className="flex items-center gap-3 mb-2">
+    <div className="glass-dark-panel flex flex-col gap-8 rounded-xl p-8">
+      <div className="mb-2 flex items-center gap-3">
         <Megaphone className="text-primary" size={28} />
-        <h3 className="font-ui font-bold text-xl tracking-tight text-white">
+        <h3 className="typography-section-title font-ui text-white">
           {t("importantNotices")}
         </h3>
       </div>
@@ -100,7 +100,7 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
               key={announcement.id}
               type="button"
               onClick={() => onRequireLogin?.()}
-              className="flex items-start gap-5 text-left group"
+              className="group flex items-start gap-5 text-left"
             >
               <div
                 className={cn(
@@ -112,18 +112,18 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
                 <Icon className={cn(colors.text, "transition-transform group-hover:scale-110")} size={24} />
               </div>
               <div className="flex-grow">
-                <div className="flex items-start gap-2 mb-1">
-                  <p className="text-[15px] font-bold text-white group-hover:text-primary transition-colors flex-grow">
+                <div className="mb-1 flex items-start gap-2">
+                  <p className="typography-card-title flex-grow text-white transition-colors group-hover:text-primary">
                     {getPublicAnnouncementTitle(announcement)}
                   </p>
                   <Badge
                     variant="outline"
-                    className={cn("border text-[10px]", colors.text, colors.border)}
+                    className={cn("typography-label border", colors.text, colors.border)}
                   >
                     {t(`severity.${config.labelKey}`)}
                   </Badge>
                 </div>
-                <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-slate-500">
+                <p className="typography-label mt-1 text-slate-400">
                   {new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(announcement.published_at))}
                 </p>
               </div>
@@ -134,12 +134,12 @@ export function AnnouncementsWidget({ onRequireLogin }: AnnouncementsWidgetProps
         {announcements.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-4 py-12 text-center">
             <Megaphone
-              className="text-white/30"
+              className="text-slate-500"
               size={48}
               strokeWidth={1.25}
               aria-hidden
             />
-            <p className="text-sm text-slate-400 max-w-[220px]">
+            <p className="max-w-[220px] text-sm text-slate-300">
               {t("noAnnouncements")}
             </p>
           </div>

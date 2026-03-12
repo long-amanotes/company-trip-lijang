@@ -20,20 +20,20 @@ function TeamSection({ team }: { team: AnnouncementTeamRow }) {
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Org team</p>
-        <h3 className="mt-2 text-lg font-semibold text-white">{team.orgChartName ?? team.name}</h3>
-        {team.summary && <p className="mt-2 text-sm leading-6 text-slate-300">{team.summary}</p>}
+        <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Org team</p>
+        <h3 className="mt-2 text-lg font-semibold text-foreground">{team.orgChartName ?? team.name}</h3>
+        {team.summary && <p className="mt-2 text-sm leading-6 text-foreground/85">{team.summary}</p>}
       </div>
 
-      <div className="flex flex-wrap gap-2 text-xs text-slate-300">
+      <div className="flex flex-wrap gap-2 text-xs text-foreground/85">
         {team.canonicalEmail && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
+          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card/80 px-3 py-1.5">
             <Mail className="h-3.5 w-3.5 text-primary" />
             {team.canonicalEmail}
           </span>
         )}
         {team.slackAlias && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
+          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card/80 px-3 py-1.5">
             <Users className="h-3.5 w-3.5 text-primary" />
             {team.slackAlias}
           </span>
@@ -51,8 +51,8 @@ function TeamSection({ team }: { team: AnnouncementTeamRow }) {
 
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Members</p>
-          <span className="text-xs text-slate-500">{team.members.length}</span>
+          <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Members</p>
+          <span className="text-xs text-muted-foreground">{team.members.length}</span>
         </div>
         {team.members.length > 0 ? (
           <div className="space-y-2">
@@ -60,21 +60,21 @@ function TeamSection({ team }: { team: AnnouncementTeamRow }) {
               <Link
                 key={`${team.id}-${member.id}`}
                 to={getProfilePath(member.id)}
-                className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-2 transition-colors hover:border-primary/30 hover:bg-white/[0.05]"
+                className="flex items-center justify-between rounded-2xl border border-border bg-card/70 px-3 py-2 transition-colors hover:border-primary/30 hover:bg-accent/60"
               >
                 <div className="flex items-center gap-3">
                   <UserAvatar avatarUrl={member.avatarUrl} name={member.name} fallbackSeed={member.id} className="h-10 w-10 text-xs" />
                   <div>
-                    <p className="text-sm font-medium text-white">{member.name}</p>
-                    {member.email && <p className="text-xs text-slate-400">{member.email}</p>}
+                    <p className="text-sm font-medium text-foreground">{member.name}</p>
+                    {member.email && <p className="text-xs text-muted-foreground">{member.email}</p>}
                   </div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 text-slate-500" />
+                <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
               </Link>
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-white/10 px-3 py-4 text-sm text-slate-500">
+          <div className="rounded-2xl border border-dashed border-border px-3 py-4 text-sm text-muted-foreground">
             No synced members yet for this org unit.
           </div>
         )}
@@ -106,7 +106,7 @@ export function AnnouncementMentionDrawer({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-slate-950/60"
+          className="absolute inset-0 bg-background/60"
           onClick={onClose}
         />
         <motion.div
@@ -114,12 +114,12 @@ export function AnnouncementMentionDrawer({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 12 }}
           transition={{ type: "spring", damping: 26, stiffness: 260 }}
-          className="relative z-50 w-full max-w-md rounded-[1.75rem] border border-white/10 bg-slate-950 shadow-2xl sm:max-w-lg lg:max-w-xl"
+          className="relative z-50 w-full max-w-md rounded-[1.75rem] border border-border bg-background shadow-2xl sm:max-w-lg lg:max-w-xl"
         >
-          <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
+          <div className="flex h-14 items-center justify-between border-b border-border px-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Mention CTA</p>
-              <h2 className="text-sm font-semibold text-white">{activeEntry?.label ?? `@${fallbackTeam?.handle ?? "team"}`}</h2>
+              <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Mention CTA</p>
+              <h2 className="text-sm font-semibold text-foreground">{activeEntry?.label ?? `@${fallbackTeam?.handle ?? "team"}`}</h2>
             </div>
             <Button type="button" variant="ghost" className="h-10 w-10 rounded-full p-0" onClick={onClose}>
               <X className="h-4 w-4" />
@@ -137,14 +137,14 @@ export function AnnouncementMentionDrawer({
                     className="h-12 w-12 text-sm"
                   />
                   <div>
-                    <p className="text-base font-semibold text-white">{activeEntry.profile?.name ?? activeEntry.label}</p>
-                    {activeEntry.title && <p className="text-sm text-slate-300">{activeEntry.title}</p>}
+                    <p className="text-base font-semibold text-foreground">{activeEntry.profile?.name ?? activeEntry.label}</p>
+                    {activeEntry.title && <p className="text-sm text-foreground/85">{activeEntry.title}</p>}
                     {(activeEntry.profile?.email ?? activeEntry.canonicalEmail) && (
-                      <p className="text-xs text-slate-400">{activeEntry.profile?.email ?? activeEntry.canonicalEmail}</p>
+                      <p className="text-xs text-muted-foreground">{activeEntry.profile?.email ?? activeEntry.canonicalEmail}</p>
                     )}
                   </div>
                 </div>
-                {activeEntry.summary && <p className="mt-3 text-sm leading-6 text-slate-300">{activeEntry.summary}</p>}
+                {activeEntry.summary && <p className="mt-3 text-sm leading-6 text-foreground/85">{activeEntry.summary}</p>}
                 {activeEntry.orgChartUrl && (
                   <Button asChild variant="outline" size="sm" className="mt-3 rounded-full">
                     <a href={ORG_CHART_URL} target="_blank" rel="noreferrer">
@@ -159,7 +159,7 @@ export function AnnouncementMentionDrawer({
             {team ? (
               <TeamSection team={team} />
             ) : (
-              <div className="rounded-[1.5rem] border border-dashed border-white/10 px-4 py-5 text-sm text-slate-500">
+              <div className="rounded-[1.5rem] border border-dashed border-border px-4 py-5 text-sm text-muted-foreground">
                 This mention is configured, but no team mapping has been synced yet.
               </div>
             )}

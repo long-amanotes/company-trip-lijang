@@ -23,6 +23,15 @@
   "aria": {
     "openNav": "Mở menu điều hướng",
     "closeNav": "Đóng menu điều hướng",
-    "closeOverlay": "Đóng lớp phủ điều hướng"
+    "closeOverlay": "Đóng lớp phủ điều hướng",
+    "switchTheme": "Mở bộ chọn giao diện. Giao diện hiện tại: {{theme}}"
+  },
+  "theme": {
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Hệ thống",
+    "selectTheme": "Chọn bảng màu giao diện",
+    "palette": "bảng màu",
+    "themeLabel": "giao diện"
   }
 }

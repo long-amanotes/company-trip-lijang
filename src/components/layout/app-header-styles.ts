@@ -11,9 +11,9 @@ export function getHeaderShellClasses(scrolled: boolean) {
 
 export function getHeaderInnerClasses(scrolled: boolean) {
   return cn(
-    "trip-glass-nav mx-auto flex h-14 items-center justify-between gap-2 px-3 transition-all duration-500 sm:h-16 sm:gap-3 sm:px-4 md:px-6",
+    "mx-auto flex h-14 items-center justify-between gap-2 border border-border/70 bg-[var(--nav-surface)] px-3 shadow-[var(--surface-shadow)] backdrop-blur-xl transition-all duration-500 sm:h-16 sm:gap-3 sm:px-4 md:px-6",
     scrolled
-      ? "max-w-7xl rounded-[1.25rem] border border-white/10 px-3 shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:rounded-full sm:px-5"
+      ? "max-w-7xl rounded-[1.25rem] px-3 sm:rounded-full sm:px-5"
       : "max-w-full rounded-none border-x-0 border-b border-t-0 px-3 sm:px-4 md:px-8"
   );
 }
@@ -25,11 +25,11 @@ export function getDesktopNavLinkClasses(active: boolean, showLabel: boolean, sc
       ? active
         ? "rounded-full px-3 py-2 text-primary"
         : showLabel
-          ? "rounded-full px-3 py-2 text-slate-400 hover:text-white"
-          : "rounded-full p-2 text-slate-400 hover:text-white"
+          ? "rounded-full px-3 py-2 text-muted-foreground hover:text-foreground"
+          : "rounded-full p-2 text-muted-foreground hover:text-foreground"
       : active
         ? "border-b-2 border-primary px-1 py-2 text-primary"
-        : "border-b-2 border-transparent px-1 py-2 text-slate-400 hover:text-white"
+        : "border-b-2 border-transparent px-1 py-2 text-muted-foreground hover:text-foreground"
   );
 }
 
@@ -42,6 +42,6 @@ export function getHeaderSearchClasses(scrolled: boolean) {
 
 export function getHeaderActionButtonClasses() {
   return cn(
-    "inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.03] text-slate-400 transition-colors hover:text-white hover:bg-white/[0.06]"
+    "inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/70 bg-card/65 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
   );
 }

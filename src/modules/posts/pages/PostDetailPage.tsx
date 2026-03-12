@@ -14,14 +14,14 @@ function DetailLoadingState() {
   return (
     <PageContainer className="pb-20">
       <div className="mx-auto max-w-3xl space-y-5">
-        <div className="h-10 w-32 rounded-full bg-white/[0.06]" />
-        <div className="rounded-[2rem] border border-white/8 bg-white/[0.03] p-6">
+        <div className="h-10 w-32 rounded-full bg-accent/70" />
+        <div className="rounded-[2rem] border border-border/60 bg-card/70 p-6">
           <div className="flex gap-4">
-            <div className="h-10 w-10 rounded-full bg-white/[0.08]" />
+            <div className="h-10 w-10 rounded-full bg-accent/80" />
             <div className="min-w-0 flex-1 space-y-3">
-              <div className="h-4 w-40 rounded-full bg-white/[0.08]" />
-              <div className="h-4 w-full rounded-full bg-white/[0.05]" />
-              <div className="h-4 w-4/5 rounded-full bg-white/[0.05]" />
+              <div className="h-4 w-40 rounded-full bg-accent/80" />
+              <div className="h-4 w-full rounded-full bg-accent/60" />
+              <div className="h-4 w-4/5 rounded-full bg-accent/60" />
             </div>
           </div>
         </div>
@@ -34,9 +34,9 @@ function DetailEmptyState({ label }: { label: string }) {
   const { t } = useTranslation("errors");
   return (
     <PageContainer className="pb-20">
-      <div className="mx-auto max-w-3xl rounded-[2rem] border border-white/8 bg-white/[0.03] p-8 text-center">
-        <p className="text-lg font-semibold text-white">{label}</p>
-        <Button asChild className="mt-6 rounded-full bg-white text-black hover:bg-white/90">
+      <div className="mx-auto max-w-3xl rounded-[2rem] border border-border/60 bg-card/70 p-8 text-center">
+        <p className="text-lg font-semibold text-foreground">{label}</p>
+        <Button asChild className="mt-6 rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
           <Link to="/dashboard">{t("backToFeed")}</Link>
         </Button>
       </div>

@@ -48,22 +48,22 @@ export function AdminEditableGrid<T extends { id: string }>({
   );
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-white/[0.06]">
+    <div className="overflow-x-auto rounded-lg border border-border/70">
       <table className="w-full text-left text-xs">
         <thead>
-          <tr className="border-b border-white/[0.06] bg-white/[0.02]">
+          <tr className="border-b border-border/70 bg-card/60">
             <th className="w-10 px-3 py-2.5">
               <input
                 type="checkbox"
                 checked={allSelected}
                 onChange={toggleAll}
-                className="rounded border-white/20 bg-transparent"
+                className="rounded border-border bg-transparent"
               />
             </th>
             {columns.map((col) => (
               <th
                 key={col.key}
-                className={cn("px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500", col.width)}
+                className={cn("px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground", col.width)}
               >
                 {col.header}
               </th>
@@ -77,9 +77,9 @@ export function AdminEditableGrid<T extends { id: string }>({
               <tr
                 key={row.id}
                 className={cn(
-                  "border-b border-white/[0.04] transition-colors",
+                  "border-b border-border/60 transition-colors",
                   isDirty && "border-l-2 border-l-amber-500/60 bg-amber-500/[0.03]",
-                  selectedRows.has(row.id) && "bg-white/[0.04]"
+                  selectedRows.has(row.id) && "bg-card/80"
                 )}
               >
                 <td className="px-3 py-2">
@@ -87,7 +87,7 @@ export function AdminEditableGrid<T extends { id: string }>({
                     type="checkbox"
                     checked={selectedRows.has(row.id)}
                     onChange={() => toggleRow(row.id)}
-                    className="rounded border-white/20 bg-transparent"
+                    className="rounded border-border bg-transparent"
                   />
                 </td>
                 {columns.map((col) => (

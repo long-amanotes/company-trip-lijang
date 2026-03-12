@@ -55,16 +55,16 @@ export function AnalyticsTrackingHealthPage() {
         <AnalyticsMetricCard title="Schema mismatches" value={report.schemaMismatches} tone={report.schemaMismatches > 0 ? "critical" : "success"} />
       </div>
 
-      <div className="rounded-[1.8rem] border border-white/10 bg-white/[0.03] p-6">
-        <p className="text-sm text-slate-400">Duplicate rate {Math.round(report.duplicateRate * 100)}%</p>
+      <div className="rounded-[1.8rem] border border-border bg-card/70 p-6">
+        <p className="text-sm text-muted-foreground">Duplicate rate {Math.round(report.duplicateRate * 100)}%</p>
         <div className="mt-4 space-y-3">
           {report.issues.map((issue) => (
-            <div key={issue.id} className="rounded-2xl border border-white/8 bg-white/[0.02] p-4">
+            <div key={issue.id} className="rounded-2xl border border-border/60 bg-card/60 p-4">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-semibold text-white">{issue.label}</p>
-                <span className="text-sm text-slate-400">{issue.count}</span>
+                <p className="text-sm font-semibold text-foreground">{issue.label}</p>
+                <span className="text-sm text-muted-foreground">{issue.count}</span>
               </div>
-              <p className="mt-2 text-sm text-slate-400">
+              <p className="mt-2 text-sm text-muted-foreground">
                 Module {issue.moduleName}. Severity {issue.severity}.
               </p>
             </div>

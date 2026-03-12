@@ -31,13 +31,13 @@ export function AnalyticsSurfaceState({ message, state }: AnalyticsSurfaceStateP
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-white">
+        <CardTitle className="flex items-center gap-2 text-foreground">
           <Icon className="h-5 w-5" />
           {title}
         </CardTitle>
         {message && <CardDescription>{message}</CardDescription>}
       </CardHeader>
-      <CardContent className="text-sm text-slate-400">{description}</CardContent>
+      <CardContent className="text-sm text-muted-foreground">{description}</CardContent>
     </Card>
   );
 }

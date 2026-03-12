@@ -52,16 +52,16 @@ export function AdminPagination({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] bg-white/[0.02] px-4 py-3">
-      <span className="text-xs text-slate-500">{labelText}</span>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 bg-card/60 px-4 py-3">
+      <span className="text-xs text-muted-foreground">{labelText}</span>
       <div className="flex items-center gap-1">
         <button
           type="button"
           disabled={!canPrev}
           onClick={() => onPageChange(safePage - 1)}
           className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors",
-            canPrev ? "hover:bg-white/[0.06] hover:text-white" : "cursor-not-allowed opacity-50",
+            "flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors",
+            canPrev ? "hover:bg-accent/70 hover:text-foreground" : "cursor-not-allowed opacity-50",
           )}
           aria-label="Previous page"
         >
@@ -69,7 +69,7 @@ export function AdminPagination({
         </button>
         {pageNumbers.map((n) =>
           n < 0 ? (
-            <span key={n} className="px-1 text-slate-600">
+            <span key={n} className="px-1 text-muted-foreground/80">
               …
             </span>
           ) : (
@@ -80,8 +80,8 @@ export function AdminPagination({
               className={cn(
                 "flex h-8 min-w-[2rem] items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors",
                 n === safePage
-                  ? "bg-white/[0.12] text-white"
-                  : "text-slate-400 hover:bg-white/[0.06] hover:text-white",
+                  ? "bg-accent/90 text-foreground"
+                  : "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
               )}
             >
               {n}
@@ -93,8 +93,8 @@ export function AdminPagination({
           disabled={!canNext}
           onClick={() => onPageChange(safePage + 1)}
           className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors",
-            canNext ? "hover:bg-white/[0.06] hover:text-white" : "cursor-not-allowed opacity-50",
+            "flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors",
+            canNext ? "hover:bg-accent/70 hover:text-foreground" : "cursor-not-allowed opacity-50",
           )}
           aria-label="Next page"
         >

@@ -17,40 +17,40 @@ export function ContactsTable({ contacts, onEdit, onDelete }: ContactsTableProps
 
   return (
     <>
-      <div className="overflow-x-auto rounded-lg border border-white/[0.06]">
+      <div className="overflow-x-auto rounded-lg border border-border/70">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-white/[0.06] bg-white/[0.02]">
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Name</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Phone</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Role</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Status</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Actions</th>
+            <tr className="border-b border-border/70 bg-card/60">
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Name</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Phone</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Role</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Status</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Actions</th>
             </tr>
           </thead>
           <tbody>
             {contacts.map((contact) => (
-              <tr key={contact.id} className="border-b border-white/[0.04] transition-colors hover:bg-white/[0.03]">
+              <tr key={contact.id} className="border-b border-border/60 transition-colors hover:bg-card/70">
                 <td className="px-3 py-2.5">
-                  <p className="font-medium text-white">{contact.name}</p>
-                  <p className="text-[11px] text-slate-500">{contact.email || contact.whatsapp_url || "No secondary channel"}</p>
+                  <p className="font-medium text-foreground">{contact.name}</p>
+                  <p className="typography-metadata text-muted-foreground">{contact.email || contact.whatsapp_url || "No secondary channel"}</p>
                 </td>
-                <td className="px-3 py-2.5 text-slate-300">{contact.phone}</td>
-                <td className="px-3 py-2.5 text-slate-400">{contact.role || "—"}</td>
+                <td className="px-3 py-2.5 text-foreground/85">{contact.phone}</td>
+                <td className="px-3 py-2.5 text-muted-foreground">{contact.role || "—"}</td>
                 <td className="px-3 py-2.5">
                   <div className="flex flex-wrap gap-2">
-                    {contact.is_hotline && <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-300">Hotline</span>}
-                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-300">
+                    {contact.is_hotline && <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 typography-label font-semibold uppercase tracking-[0.14em] text-emerald-300">Hotline</span>}
+                    <span className="rounded-full border border-border bg-card/80 px-2 py-1 typography-label font-semibold uppercase tracking-[0.14em] text-foreground/85">
                       {contact.is_active ? "Active" : "Inactive"}
                     </span>
                   </div>
                 </td>
                 <td className="px-3 py-2.5">
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => onEdit(contact)} className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-white">
+                    <button type="button" onClick={() => onEdit(contact)} className="rounded p-1 text-muted-foreground hover:bg-accent/60 hover:text-foreground">
                       <Edit className="h-3.5 w-3.5" />
                     </button>
-                    <button type="button" onClick={() => setDeleteId(contact.id)} className="rounded p-1 text-slate-500 hover:bg-red-500/10 hover:text-red-400">
+                    <button type="button" onClick={() => setDeleteId(contact.id)} className="rounded p-1 text-muted-foreground hover:bg-red-500/10 hover:text-red-400">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>

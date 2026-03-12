@@ -44,23 +44,23 @@ export function AnnouncementEditorForm({
       <CardContent className="grid gap-4">
         <div className="grid gap-4 md:grid-cols-2">
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-700">Author email</span>
+            <span className="font-medium text-foreground">Author email</span>
             <Input value={value.authorEmail} onChange={(event) => onChange({ ...value, authorEmail: event.target.value })} placeholder="ha.nguyen@amanotes.com" />
           </label>
 
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-700">Published at</span>
+            <span className="font-medium text-foreground">Published at</span>
             <Input type="datetime-local" value={value.publishedAt} onChange={(event) => onChange({ ...value, publishedAt: event.target.value })} />
           </label>
         </div>
 
         <label className="grid gap-2 text-sm">
-          <span className="font-medium text-slate-700">Title</span>
+          <span className="font-medium text-foreground">Title</span>
           <Input value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} placeholder="[Announcement title]" />
         </label>
 
         <div className="grid gap-2 text-sm">
-          <label htmlFor="announcement-content" className="font-medium text-slate-700">
+          <label htmlFor="announcement-content" className="font-medium text-foreground">
             Raw Slack mrkdwn
           </label>
           <AdminContentEditorToolbar
@@ -79,26 +79,26 @@ export function AnnouncementEditorForm({
           />
         </div>
 
-        <div className="rounded-[1.25rem] border border-white/10 bg-white/[0.04] px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Available mention aliases</p>
+        <div className="rounded-[1.25rem] border border-border bg-card/80 px-4 py-3">
+          <p className="typography-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">Available mention aliases</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {mentionDirectory.length > 0 ? (
               mentionDirectory.map((entry) => (
-                <span key={entry.id} className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs text-slate-300">
+                <span key={entry.id} className="rounded-full border border-border bg-accent/60 px-2.5 py-1 text-xs text-foreground/85">
                   @{entry.handle}
                 </span>
               ))
             ) : (
-              <span className="text-sm text-slate-500">No mention aliases configured yet.</span>
+              <span className="text-sm text-muted-foreground">No mention aliases configured yet.</span>
             )}
           </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-700">Severity</span>
+            <span className="font-medium text-foreground">Severity</span>
             <select
-              className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+              className="h-10 rounded-xl border border-slate-300 bg-background/80 px-3 text-sm text-foreground"
               value={value.announcementSeverity}
               onChange={(event) => onChange({ ...value, announcementSeverity: event.target.value as PostFormValues["announcementSeverity"] })}
             >
@@ -109,9 +109,9 @@ export function AnnouncementEditorForm({
           </label>
 
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-700">Status</span>
+            <span className="font-medium text-foreground">Status</span>
             <select
-              className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+              className="h-10 rounded-xl border border-slate-300 bg-background/80 px-3 text-sm text-foreground"
               value={value.status}
               onChange={(event) => onChange({ ...value, status: event.target.value as PostFormValues["status"] })}
             >
@@ -122,7 +122,7 @@ export function AnnouncementEditorForm({
           </label>
 
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-700">Pin priority</span>
+            <span className="font-medium text-foreground">Pin priority</span>
             <Input type="number" min={0} value={value.pinPriority} onChange={(event) => onChange({ ...value, pinPriority: Number(event.target.value || 0) })} />
           </label>
         </div>
@@ -134,7 +134,7 @@ export function AnnouncementEditorForm({
               checked={value.isPinned}
               onChange={(event) => onChange({ ...value, isPinned: event.target.checked })}
             />
-            <span className="font-medium text-slate-700">Pinned announcement</span>
+            <span className="font-medium text-foreground">Pinned announcement</span>
           </label>
 
           <label className="flex items-center gap-2 text-sm">
@@ -144,7 +144,7 @@ export function AnnouncementEditorForm({
               disabled
               readOnly
             />
-            <span className="font-medium text-slate-700">Published non-admin announcements show on public landing automatically (max 3)</span>
+            <span className="font-medium text-foreground">Published non-admin announcements show on public landing automatically (max 3)</span>
           </label>
 
           <label className="flex items-center gap-2 text-sm">
@@ -153,7 +153,7 @@ export function AnnouncementEditorForm({
               checked={value.preserveOriginalAuthor}
               onChange={(event) => onChange({ ...value, preserveOriginalAuthor: event.target.checked })}
             />
-            <span className="font-medium text-slate-700">Preserve original author attribution</span>
+            <span className="font-medium text-foreground">Preserve original author attribution</span>
           </label>
 
           <label className="flex items-center gap-2 text-sm">
@@ -162,12 +162,12 @@ export function AnnouncementEditorForm({
               checked={value.visibility === "admin"}
               onChange={(event) => onChange({ ...value, visibility: event.target.checked ? "admin" : "authenticated" })}
             />
-            <span className="font-medium text-slate-700">Admin-only post visibility</span>
+            <span className="font-medium text-foreground">Admin-only post visibility</span>
           </label>
         </div>
 
-        <div className="rounded-[1.25rem] border border-white/10 bg-white/[0.04] px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Normalized mentions</p>
+        <div className="rounded-[1.25rem] border border-border bg-card/80 px-4 py-3">
+          <p className="typography-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">Normalized mentions</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {mentions.length > 0 ? (
               mentions.map((mention) => (
@@ -176,7 +176,7 @@ export function AnnouncementEditorForm({
                 </span>
               ))
             ) : (
-              <span className="text-sm text-slate-500">No mentions detected yet.</span>
+              <span className="text-sm text-muted-foreground">No mentions detected yet.</span>
             )}
           </div>
         </div>

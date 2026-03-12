@@ -30,20 +30,20 @@ export function AnnouncementMentionFormDrawer({
       <div className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-300">Mention text</span>
+            <span className="font-medium text-foreground/85">Mention text</span>
             <Input value={value.handle} onChange={(event) => onChange({ ...value, handle: event.target.value })} placeholder="Michelle or pc_comm" />
           </label>
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-300">CTA label</span>
+            <span className="font-medium text-foreground/85">CTA label</span>
             <Input value={value.label} onChange={(event) => onChange({ ...value, label: event.target.value })} placeholder="@Michelle" />
           </label>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-300">Entity type</span>
+            <span className="font-medium text-foreground/85">Entity type</span>
             <select
-              className="h-10 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-white"
+              className="h-10 rounded-xl border border-border bg-card/80 px-3 text-sm text-foreground"
               value={value.entityType}
               onChange={(event) => onChange({ ...value, entityType: event.target.value as AnnouncementMentionFormValues["entityType"] })}
             >
@@ -53,9 +53,9 @@ export function AnnouncementMentionFormDrawer({
           </label>
 
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-300">Team</span>
+            <span className="font-medium text-foreground/85">Team</span>
             <select
-              className="h-10 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-white"
+              className="h-10 rounded-xl border border-border bg-card/80 px-3 text-sm text-foreground"
               value={value.teamId}
               onChange={(event) => onChange({ ...value, teamId: event.target.value })}
             >
@@ -72,7 +72,7 @@ export function AnnouncementMentionFormDrawer({
         {value.entityType === "person" && (
           <div className="grid gap-4 md:grid-cols-2">
             <label className="grid gap-2 text-sm">
-              <span className="font-medium text-slate-300">Profile email</span>
+              <span className="font-medium text-foreground/85">Profile email</span>
               <Input
                 value={value.profileEmail}
                 onChange={(event) => onChange({ ...value, profileEmail: event.target.value })}
@@ -80,7 +80,7 @@ export function AnnouncementMentionFormDrawer({
               />
             </label>
             <label className="grid gap-2 text-sm">
-              <span className="font-medium text-slate-300">Slack user ID</span>
+              <span className="font-medium text-foreground/85">Slack user ID</span>
               <Input
                 value={value.slackUserId}
                 onChange={(event) => onChange({ ...value, slackUserId: event.target.value })}
@@ -93,7 +93,7 @@ export function AnnouncementMentionFormDrawer({
         {value.entityType === "team" && (
           <div className="grid gap-4 md:grid-cols-2">
             <label className="grid gap-2 text-sm">
-              <span className="font-medium text-slate-300">Slack subteam ID</span>
+              <span className="font-medium text-foreground/85">Slack subteam ID</span>
               <Input
                 value={value.slackSubteamId}
                 onChange={(event) => onChange({ ...value, slackSubteamId: event.target.value })}
@@ -101,7 +101,7 @@ export function AnnouncementMentionFormDrawer({
               />
             </label>
             <label className="grid gap-2 text-sm">
-              <span className="font-medium text-slate-300">Slack channel ID</span>
+              <span className="font-medium text-foreground/85">Slack channel ID</span>
               <Input
                 value={value.slackChannelId}
                 onChange={(event) => onChange({ ...value, slackChannelId: event.target.value })}
@@ -113,17 +113,17 @@ export function AnnouncementMentionFormDrawer({
 
         <div className="grid gap-4 md:grid-cols-2">
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-300">Title</span>
+            <span className="font-medium text-foreground/85">Title</span>
             <Input value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} placeholder="Communication and Culture Lead" />
           </label>
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-300">Canonical email</span>
+            <span className="font-medium text-foreground/85">Canonical email</span>
             <Input value={value.canonicalEmail} onChange={(event) => onChange({ ...value, canonicalEmail: event.target.value })} placeholder="pc@amanotes.com" />
           </label>
         </div>
 
         <label className="grid gap-2 text-sm">
-          <span className="font-medium text-slate-300">Summary</span>
+          <span className="font-medium text-foreground/85">Summary</span>
           <Textarea
             rows={4}
             value={value.summary}
@@ -134,16 +134,16 @@ export function AnnouncementMentionFormDrawer({
 
         <div className="grid gap-4 md:grid-cols-2">
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-300">Org chart URL</span>
+            <span className="font-medium text-foreground/85">Org chart URL</span>
             <Input value={value.orgChartUrl} onChange={(event) => onChange({ ...value, orgChartUrl: event.target.value })} placeholder="https://docs.google.com/..." />
           </label>
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-300">Sort order</span>
+            <span className="font-medium text-foreground/85">Sort order</span>
             <Input type="number" min={0} value={value.sortOrder} onChange={(event) => onChange({ ...value, sortOrder: Number(event.target.value || 0) })} />
           </label>
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-slate-300">
+        <label className="flex items-center gap-2 text-sm text-foreground/85">
           <input type="checkbox" checked={value.isActive} onChange={(event) => onChange({ ...value, isActive: event.target.checked })} />
           <span>Active mention alias</span>
         </label>

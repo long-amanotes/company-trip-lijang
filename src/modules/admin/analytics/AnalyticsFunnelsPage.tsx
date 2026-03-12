@@ -48,12 +48,12 @@ export function AnalyticsFunnelsPage() {
             <CardHeader>
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <CardTitle className="text-white">{funnel.name}</CardTitle>
+                  <CardTitle className="text-foreground">{funnel.name}</CardTitle>
                   <CardDescription>Success rate {formatPercent(funnel.successRate)}</CardDescription>
                 </div>
                 <button
                   type="button"
-                  className="rounded-full bg-white/[0.05] px-3 py-1 text-xs text-slate-300 hover:bg-white/[0.08]"
+                  className="rounded-full bg-accent/60 px-3 py-1 text-xs text-foreground/85 hover:bg-accent/80"
                   onClick={() => void trackFunnelSelected(funnel.id)}
                 >
                   Inspect
@@ -62,14 +62,14 @@ export function AnalyticsFunnelsPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               {funnel.steps.map((step, index) => (
-                <div key={`${funnel.id}-${step.label}`} className="rounded-2xl border border-white/8 bg-white/[0.02] p-4">
+                <div key={`${funnel.id}-${step.label}`} className="rounded-2xl border border-border/60 bg-card/60 p-4">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-sm font-semibold text-white">
+                    <p className="text-sm font-semibold text-foreground">
                       {index + 1}. {step.label}
                     </p>
-                    <span className="text-sm text-slate-400">{step.count}</span>
+                    <span className="text-sm text-muted-foreground">{step.count}</span>
                   </div>
-                  <p className="mt-2 text-sm text-slate-400">
+                  <p className="mt-2 text-sm text-muted-foreground">
                     Conversion {formatPercent(step.conversionRate)}. Drop-off {formatPercent(step.dropOffRate)}.
                   </p>
                 </div>

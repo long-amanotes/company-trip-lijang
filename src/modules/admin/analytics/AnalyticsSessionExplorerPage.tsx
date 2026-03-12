@@ -64,12 +64,12 @@ export function AnalyticsSessionExplorerPage() {
       <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-white">Sessions</CardTitle>
+            <CardTitle className="text-foreground">Sessions</CardTitle>
             <CardDescription>Click a row to inspect the event timeline and replay availability.</CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto p-0">
             <table className="w-full text-left text-sm">
-              <thead className="text-slate-400">
+              <thead className="text-muted-foreground">
                 <tr>
                   <th className="pb-3 pl-6">Session</th>
                   <th className="pb-3">User</th>
@@ -83,10 +83,10 @@ export function AnalyticsSessionExplorerPage() {
                 {paginatedSessions.map((session) => (
                   <tr
                     key={session.id}
-                    className="cursor-pointer border-t border-white/8 text-slate-300 hover:bg-white/[0.03]"
+                    className="cursor-pointer border-t border-border/60 text-foreground/85 hover:bg-card/70"
                     onClick={() => setSelectedSessionId(session.id)}
                   >
-                    <td className="py-3 pl-6 font-mono text-xs text-slate-400">{session.id}</td>
+                    <td className="py-3 pl-6 font-mono text-xs text-muted-foreground">{session.id}</td>
                     <td className="py-3">{session.userLabel}</td>
                     <td className="py-3">{session.entryPage}</td>
                     <td className="py-3">{formatDurationMs(session.durationMs)}</td>
@@ -111,7 +111,7 @@ export function AnalyticsSessionExplorerPage() {
           <CardHeader>
             <div className="flex items-center justify-between gap-3">
               <div>
-                <CardTitle className="text-white">Timeline Preview</CardTitle>
+                <CardTitle className="text-foreground">Timeline Preview</CardTitle>
                 <CardDescription>{selectedSession?.summary ?? "Select a session to inspect."}</CardDescription>
               </div>
               {selectedSession?.hasReplay && selectedSession.replayUrl && (
@@ -119,7 +119,7 @@ export function AnalyticsSessionExplorerPage() {
                   href={selectedSession.replayUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-full bg-white px-3 py-2 text-xs font-semibold text-black hover:bg-white/90"
+                  className="rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                   onClick={() => void trackReplayOpened(selectedSession.id)}
                 >
                   Open replay
@@ -129,12 +129,12 @@ export function AnalyticsSessionExplorerPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {selectedSession?.timeline.map((event) => (
-              <div key={event.id} className="rounded-2xl border border-white/8 bg-white/[0.02] p-4">
+              <div key={event.id} className="rounded-2xl border border-border/60 bg-card/60 p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-white">{event.label}</p>
-                  <span className="text-xs text-slate-400">{event.timestamp}</span>
+                  <p className="text-sm font-semibold text-foreground">{event.label}</p>
+                  <span className="text-xs text-muted-foreground">{event.timestamp}</span>
                 </div>
-                <p className="mt-2 text-sm text-slate-400">{event.severity}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{event.severity}</p>
               </div>
             ))}
           </CardContent>

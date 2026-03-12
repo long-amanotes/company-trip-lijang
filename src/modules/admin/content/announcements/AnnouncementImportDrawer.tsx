@@ -63,34 +63,34 @@ export function AnnouncementImportDrawer({
     <AdminDrawer open={open} onClose={onClose} title="Import from Slack" width="w-[520px]">
       <div className="space-y-4">
         <div className="space-y-2">
-          <label className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Slack message</label>
+          <label className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Slack message</label>
           <Textarea
             rows={16}
             value={rawText}
             onChange={(event) => setRawText(event.target.value)}
             placeholder="Paste the copied Slack announcement here"
-            className="min-h-[260px] border-white/10 bg-white/[0.03] text-sm text-slate-100 placeholder:text-slate-500"
+            className="min-h-[260px] border-border bg-card/70 text-sm text-foreground placeholder:text-muted-foreground"
           />
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
           <label className="grid gap-2 text-sm">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Author email</span>
+            <span className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Author email</span>
             <Input value={authorEmail} onChange={(event) => setAuthorEmail(event.target.value)} placeholder="ha.nguyen@amanotes.com" />
           </label>
 
           <label className="grid gap-2 text-sm">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Published at</span>
+            <span className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Published at</span>
             <Input type="datetime-local" value={publishedAt} onChange={(event) => setPublishedAt(event.target.value)} />
           </label>
         </div>
 
         <label className="grid gap-2 text-sm">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Severity</span>
+          <span className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Severity</span>
           <select
             value={severity}
             onChange={(event) => setSeverity(event.target.value as PostFormValues["announcementSeverity"])}
-            className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+            className="h-10 rounded-xl border border-slate-300 bg-background/80 px-3 text-sm text-foreground"
           >
             <option value="info">Info</option>
             <option value="warning">Warning</option>

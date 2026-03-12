@@ -98,15 +98,15 @@ export function PostComposer() {
         <div className="min-w-0 flex-1 space-y-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Link to={getProfilePath(identity?.id, identity?.id)} className="text-[15px] font-semibold text-white transition-colors hover:text-slate-300">
+              <Link to={getProfilePath(identity?.id, identity?.id)} className="text-base font-semibold text-foreground transition-colors hover:text-foreground/85">
                 {displayName}
               </Link>
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/8 bg-white/[0.03] px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-slate-500">
+              <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-card/70 px-2.5 py-1 typography-label uppercase tracking-[0.16em] text-muted-foreground">
                 <Sparkles className="h-3 w-3" />
                 Trip feed
               </span>
             </div>
-            <p className="text-xs text-slate-500">Drop a quick update, a photo, or a route note for everyone here.</p>
+            <p className="text-xs text-muted-foreground">Drop a quick update, a photo, or a route note for everyone here.</p>
           </div>
 
           <Textarea
@@ -114,7 +114,7 @@ export function PostComposer() {
             onChange={(event) => setContent(event.target.value)}
             rows={4}
             placeholder="Start a thread..."
-            className="min-h-[108px] resize-none border-0 bg-transparent px-0 py-0 text-[15px] leading-7 text-white placeholder:text-slate-500 focus-visible:ring-0"
+            className="min-h-[108px] resize-none border-0 bg-transparent px-0 py-0 text-base leading-7 text-foreground placeholder:text-muted-foreground focus-visible:ring-0"
           />
 
           {pendingMedia.length > 0 && (
@@ -122,7 +122,7 @@ export function PostComposer() {
               {pendingMedia.map((item) => (
                 <div
                   key={item.id}
-                  className="relative overflow-hidden rounded-[1.5rem] border border-white/8 bg-white/[0.03]"
+                  className="relative overflow-hidden rounded-[1.5rem] border border-border/60 bg-card/70"
                 >
                   <img
                     src={item.previewUrl}
@@ -131,7 +131,7 @@ export function PostComposer() {
                   />
                   <button
                     type="button"
-                    className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/70 text-white transition-colors hover:bg-slate-900"
+                    className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/70 text-foreground transition-colors hover:bg-background"
                     onClick={() => handleRemoveMedia(item.id)}
                     aria-label="Remove attachment"
                   >
@@ -142,8 +142,8 @@ export function PostComposer() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -154,7 +154,7 @@ export function PostComposer() {
               />
               <button
                 type="button"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-white/10 px-4 text-sm font-medium text-slate-200 transition-colors hover:border-white/20 hover:bg-white/[0.04] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-foreground/90 transition-colors hover:border-border hover:bg-card/80 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={handlePickMedia}
                 disabled={createFeedPostMutation.isPending || pendingMedia.length >= 4}
               >
@@ -166,7 +166,7 @@ export function PostComposer() {
 
             <Button
               type="button"
-              className="h-10 rounded-full bg-white px-5 text-black hover:bg-white/90"
+              className="h-10 rounded-full bg-primary px-5 text-primary-foreground hover:bg-primary/90"
               onClick={handleSubmit}
               disabled={createFeedPostMutation.isPending || (!content.trim() && pendingMedia.length === 0)}
             >

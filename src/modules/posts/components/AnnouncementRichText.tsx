@@ -93,20 +93,20 @@ export function AnnouncementRichText({
       );
     },
     blockquote: ({ children }) => (
-      <blockquote className="rounded-r-2xl border-l-2 border-primary/30 bg-white/[0.03] py-2 pl-4 italic text-slate-300">{children}</blockquote>
+      <blockquote className="rounded-r-2xl border-l-2 border-primary/30 bg-card/70 py-2 pl-4 italic text-foreground/85">{children}</blockquote>
     ),
     code: ({ children, className }) => {
       if (className) {
         return <code className={className}>{children}</code>;
       }
 
-      return <code className="rounded bg-white/10 px-1.5 py-0.5 text-[0.92em] text-white">{children}</code>;
+      return <code className="rounded bg-accent/80 px-1.5 py-0.5 text-[0.92em] text-foreground">{children}</code>;
     },
-    hr: () => <hr className="border-white/10" />,
-    li: ({ children }) => <li className="leading-7 text-slate-200 marker:text-slate-500">{children}</li>,
+    hr: () => <hr className="border-border" />,
+    li: ({ children }) => <li className="leading-7 text-foreground/90 marker:text-muted-foreground">{children}</li>,
     ol: ({ children }) => <ol className="list-decimal space-y-1.5 pl-6">{children}</ol>,
-    p: ({ children }) => <p className="whitespace-pre-wrap text-[15px] leading-7 text-slate-200">{children}</p>,
-    strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
+    p: ({ children }) => <p className="whitespace-pre-wrap text-base leading-7 text-foreground/90">{children}</p>,
+    strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
     ul: ({ children }) => <ul className="list-disc space-y-1.5 pl-6">{children}</ul>
   };
 
@@ -114,9 +114,9 @@ export function AnnouncementRichText({
     return (
       <div
         className={cn(
-          "space-y-3 whitespace-pre-wrap text-slate-200",
-          tone === "title" ? "text-base font-semibold text-white" : "text-[15px] leading-7",
-          dense && tone === "body" && "text-sm leading-6 text-slate-300"
+          "space-y-3 whitespace-pre-wrap text-foreground/90",
+          tone === "title" ? "text-base font-semibold text-foreground" : "text-base leading-7",
+          dense && tone === "body" && "text-sm leading-6 text-foreground/85"
         )}
       >
         {normalized}
@@ -129,8 +129,8 @@ export function AnnouncementRichText({
       <div
         className={cn(
           "space-y-3 [&_blockquote]:my-3 [&_ol]:my-0 [&_p]:my-0 [&_ul]:my-0",
-          tone === "title" && "[&_p]:text-base [&_p]:font-semibold [&_p]:text-white",
-          dense && tone === "body" && "[&_p]:text-sm [&_p]:leading-6 [&_p]:text-slate-300"
+          tone === "title" && "[&_p]:text-base [&_p]:font-semibold [&_p]:text-foreground",
+          dense && tone === "body" && "[&_p]:text-sm [&_p]:leading-6 [&_p]:text-foreground/85"
         )}
       >
         <ReactMarkdown

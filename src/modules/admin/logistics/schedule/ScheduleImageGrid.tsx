@@ -31,12 +31,12 @@ export function ScheduleImageGrid({ images, onUpload, onDelete }: ScheduleImageG
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Images</span>
+        <span className="typography-label font-semibold uppercase tracking-wider text-muted-foreground">Images</span>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="flex items-center gap-1 rounded-md bg-white/[0.06] px-2 py-1 text-[10px] text-slate-400 hover:bg-white/[0.1] disabled:opacity-50"
+          className="flex items-center gap-1 rounded-md bg-accent/70 px-2 py-1 typography-label text-muted-foreground hover:bg-accent/85 disabled:opacity-50"
         >
           <Upload className="h-3 w-3" />
           {uploading ? "Uploading..." : "Upload"}
@@ -45,7 +45,7 @@ export function ScheduleImageGrid({ images, onUpload, onDelete }: ScheduleImageG
       </div>
 
       {images.length === 0 ? (
-        <p className="text-xs text-slate-600">No images attached</p>
+        <p className="text-xs text-muted-foreground/80">No images attached</p>
       ) : (
         <div className="grid grid-cols-4 gap-2">
           {images.map(img => (
@@ -54,7 +54,7 @@ export function ScheduleImageGrid({ images, onUpload, onDelete }: ScheduleImageG
               <button
                 type="button"
                 onClick={() => onDelete(img.id, img.image_url)}
-                className="absolute right-1 top-1 rounded-full bg-black/60 p-0.5 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                className="absolute right-1 top-1 rounded-full bg-background/84 p-0.5 text-foreground opacity-0 transition-opacity group-hover:opacity-100"
               >
                 <X className="h-3 w-3" />
               </button>

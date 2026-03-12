@@ -14,6 +14,7 @@ import { AdminGuard } from "@/components/common/admin-guard";
 import { DocumentLangSync } from "@/components/common/document-lang-sync";
 import { LoadingScreen } from "@/components/common/loading-screen";
 import { AppLayout } from "@/components/layout/app-layout";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import { AnalyticsContentInterestPage } from "@/modules/admin/analytics/AnalyticsContentInterestPage";
 import { AnalyticsFeatureInterestPage } from "@/modules/admin/analytics/AnalyticsFeatureInterestPage";
 import { AnalyticsFunnelsPage } from "@/modules/admin/analytics/AnalyticsFunnelsPage";
@@ -74,8 +75,9 @@ const queryClientConfig = {
 function App() {
   return (
     <BrowserRouter>
-      <AnalyticsProvider>
-        <Refine
+      <ThemeProvider>
+        <AnalyticsProvider>
+          <Refine
           dataProvider={dataProvider(supabaseClient)}
           liveProvider={liveProvider(supabaseClient)}
           authProvider={authProvider}
@@ -332,9 +334,10 @@ function App() {
           <UnsavedChangesNotifier />
           <DocumentLangSync />
           <Toaster richColors position="top-right" />
-        </Refine>
-        {import.meta.env.VITE_ENABLE_VERCEL_ANALYTICS !== "false" ? <Analytics /> : null}
-      </AnalyticsProvider>
+          </Refine>
+          {import.meta.env.VITE_ENABLE_VERCEL_ANALYTICS !== "false" ? <Analytics /> : null}
+        </AnalyticsProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

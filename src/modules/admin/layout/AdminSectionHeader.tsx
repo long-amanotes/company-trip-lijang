@@ -16,7 +16,7 @@ export function AdminSectionHeader({ tabs, actions }: AdminSectionHeaderProps) {
   if (tabs.length === 0) return null;
 
   return (
-    <div className="border-b border-white/[0.06] bg-black/40">
+    <div className="border-b border-border/70 bg-background/72 backdrop-blur-sm">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-1 lg:px-6">
         <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
           {tabs.map((tab) => (
@@ -27,8 +27,8 @@ export function AdminSectionHeader({ tabs, actions }: AdminSectionHeaderProps) {
                 cn(
                   "rounded-lg px-3.5 py-2 text-xs font-medium transition-colors",
                   isActive
-                    ? "bg-white/[0.08] text-white"
-                    : "text-slate-500 hover:bg-white/[0.04] hover:text-slate-300"
+                    ? "bg-card text-foreground"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
                 )
               }
             >

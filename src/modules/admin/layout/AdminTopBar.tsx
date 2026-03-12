@@ -6,6 +6,7 @@ import type { AppIdentity } from "@/types/app";
 
 import { UserAvatar } from "@/components/common/user-avatar";
 import { LanguageSwitcher } from "@/components/common/language-switcher";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 const sectionKeys: Record<string, string> = {
   overview: "overview",
@@ -32,51 +33,53 @@ export function AdminTopBar() {
   const displayName = identity?.displayName || identity?.email || t("label");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-black/60 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 lg:px-6">
         <div className="flex items-center gap-3">
           <Link
             to="/dashboard"
-            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-slate-500 transition-colors hover:bg-white/[0.05] hover:text-slate-300"
+            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{t("backToDashboard")}</span>
           </Link>
-          <div className="h-4 w-px bg-white/[0.08]" />
-          <h1 className="font-display text-lg font-bold text-white">{getSectionTitle()}</h1>
-          <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+          <div className="h-4 w-px bg-border" />
+          <h1 className="font-display text-lg font-bold text-foreground">{getSectionTitle()}</h1>
+          <span className="rounded-md bg-card/70 px-2 py-0.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">
             {t("label")}
           </span>
         </div>
 
         <div className="hidden md:flex md:items-center md:gap-3">
           <LanguageSwitcher />
+          <ThemeToggle />
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-600" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               placeholder={t("searchPlaceholder") + "..."}
-              className="h-8 w-56 rounded-lg border border-white/[0.06] bg-white/[0.03] pl-9 pr-3 text-xs text-slate-300 outline-none placeholder:text-slate-600 focus:border-white/15 focus:bg-white/[0.05]"
+              className="h-8 w-56 rounded-lg border border-input bg-card/70 pl-9 pr-3 text-xs text-foreground outline-none placeholder:text-muted-foreground focus:border-primary/40 focus:bg-card"
             />
           </div>
         </div>
 
         <div className="flex items-center gap-3">
+          <ThemeToggle className="md:hidden" />
           {identity && (
             <div className="flex items-center gap-2.5">
               <UserAvatar
                 avatarUrl={identity.avatarUrl}
                 name={displayName}
                 fallbackSeed={identity.id}
-                className="h-7 w-7 ring-white/10"
+                className="h-7 w-7"
               />
-              <span className="hidden text-xs font-medium text-slate-400 lg:inline">{displayName}</span>
+              <span className="hidden text-xs font-medium text-muted-foreground lg:inline">{displayName}</span>
             </div>
           )}
           <button
             type="button"
             onClick={() => logout()}
-            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-white/5 hover:text-slate-300"
+            className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             aria-label="Logout"
           >
             <LogOut className="h-3.5 w-3.5" />

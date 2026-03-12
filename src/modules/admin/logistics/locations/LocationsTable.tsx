@@ -18,41 +18,41 @@ export function LocationsTable({ locations, onEdit, onDelete }: LocationsTablePr
 
   return (
     <>
-      <div className="overflow-x-auto rounded-lg border border-white/[0.06]">
+      <div className="overflow-x-auto rounded-lg border border-border/70">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-white/[0.06] bg-white/[0.02]">
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Name</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Type</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Code</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">City</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Coordinates</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Actions</th>
+            <tr className="border-b border-border/70 bg-card/60">
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Name</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Type</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Code</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">City</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Coordinates</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Actions</th>
             </tr>
           </thead>
           <tbody>
             {locations.map((location) => (
-              <tr key={location.id} className="border-b border-white/[0.04] transition-colors hover:bg-white/[0.03]">
+              <tr key={location.id} className="border-b border-border/60 transition-colors hover:bg-card/70">
                 <td className="px-3 py-2.5">
-                  <p className="font-medium text-white">{location.name}</p>
-                  <p className="text-[11px] text-slate-500">{location.address || "Address pending"}</p>
+                  <p className="font-medium text-foreground">{location.name}</p>
+                  <p className="typography-metadata text-muted-foreground">{location.address || "Address pending"}</p>
                 </td>
                 <td className="px-3 py-2.5">
                   <AdminStatusBadge status={location.type} variant={location.type === "airport" ? "info" : location.type === "hotel" ? "success" : "neutral"} />
                 </td>
-                <td className="px-3 py-2.5 font-mono text-slate-300">{location.airport_code || "—"}</td>
-                <td className="px-3 py-2.5 text-slate-400">{location.city || "—"}</td>
-                <td className="px-3 py-2.5 text-slate-400">
+                <td className="px-3 py-2.5 font-mono text-foreground/85">{location.airport_code || "—"}</td>
+                <td className="px-3 py-2.5 text-muted-foreground">{location.city || "—"}</td>
+                <td className="px-3 py-2.5 text-muted-foreground">
                   {typeof location.latitude === "number" && typeof location.longitude === "number"
                     ? `${location.latitude.toFixed(3)}, ${location.longitude.toFixed(3)}`
                     : "Missing"}
                 </td>
                 <td className="px-3 py-2.5">
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => onEdit(location)} className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-white">
+                    <button type="button" onClick={() => onEdit(location)} className="rounded p-1 text-muted-foreground hover:bg-accent/60 hover:text-foreground">
                       <Edit className="h-3.5 w-3.5" />
                     </button>
-                    <button type="button" onClick={() => setDeleteId(location.id)} className="rounded p-1 text-slate-500 hover:bg-red-500/10 hover:text-red-400">
+                    <button type="button" onClick={() => setDeleteId(location.id)} className="rounded p-1 text-muted-foreground hover:bg-red-500/10 hover:text-red-400">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>

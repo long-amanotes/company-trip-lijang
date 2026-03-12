@@ -15,7 +15,7 @@ export function AdminFlightsPage() {
           <CardTitle>Flights CRUD</CardTitle>
           <CardDescription>Create, update, and manage flight routes.</CardDescription>
         </CardHeader>
-        <CardContent className="text-sm text-slate-700">
+        <CardContent className="text-sm text-foreground">
           <p>Total fetched flights: {tableQuery.data?.data?.length ?? 0}</p>
           <p>Use refine list/create/edit views for detailed forms in next implementation phase.</p>
         </CardContent>

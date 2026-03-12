@@ -42,21 +42,21 @@ export function PostLightbox({ images, currentIndex, open, onClose, onNavigate }
   const currentImage = images[currentIndex];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/92 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/92 p-4">
       <button type="button" className="absolute inset-0 cursor-default" aria-label="Close lightbox" onClick={onClose} />
 
       <div className="relative z-10 flex w-full max-w-5xl items-center gap-3">
         {images.length > 1 && (
-          <Button variant="ghost" size="sm" className="h-10 w-10 rounded-full text-white" onClick={() => onNavigate((currentIndex - 1 + images.length) % images.length)}>
+          <Button variant="ghost" size="sm" className="h-10 w-10 rounded-full text-foreground" onClick={() => onNavigate((currentIndex - 1 + images.length) % images.length)}>
             <ChevronLeft className="h-5 w-5" />
           </Button>
         )}
 
-        <div className="relative flex-1 overflow-hidden rounded-[1.5rem] border border-white/10 bg-slate-900/70 p-2 shadow-2xl">
+        <div className="relative flex-1 overflow-hidden rounded-[1.5rem] border border-border bg-background/70 p-2 shadow-2xl">
           <Button
             variant="ghost"
             size="sm"
-            className="absolute right-3 top-3 z-10 h-9 w-9 rounded-full text-white"
+            className="absolute right-3 top-3 z-10 h-9 w-9 rounded-full text-foreground"
             onClick={onClose}
           >
             <X className="h-4 w-4" />
@@ -65,7 +65,7 @@ export function PostLightbox({ images, currentIndex, open, onClose, onNavigate }
         </div>
 
         {images.length > 1 && (
-          <Button variant="ghost" size="sm" className="h-10 w-10 rounded-full text-white" onClick={() => onNavigate((currentIndex + 1) % images.length)}>
+          <Button variant="ghost" size="sm" className="h-10 w-10 rounded-full text-foreground" onClick={() => onNavigate((currentIndex + 1) % images.length)}>
             <ChevronRight className="h-5 w-5" />
           </Button>
         )}

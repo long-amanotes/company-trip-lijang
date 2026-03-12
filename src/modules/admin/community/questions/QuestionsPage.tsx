@@ -87,7 +87,7 @@ export function QuestionsPage() {
             onClick={() => setFilter(fb.key)}
             className={cn(
               "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
-              filter === fb.key ? "bg-white/[0.1] text-white" : "text-slate-500 hover:bg-white/[0.04] hover:text-slate-300"
+              filter === fb.key ? "bg-accent/85 text-foreground" : "text-muted-foreground hover:bg-card/80 hover:text-foreground/85"
             )}
           >
             {fb.label}
@@ -101,43 +101,43 @@ export function QuestionsPage() {
         <>
           <div className="space-y-3">
           {paginated.map(q => (
-            <div key={q.id} className={cn("rounded-lg border p-4 transition-colors", q.is_pinned ? "border-amber-500/20 bg-amber-500/[0.03]" : "border-white/[0.06] bg-white/[0.02]")}>
+            <div key={q.id} className={cn("rounded-lg border p-4 transition-colors", q.is_pinned ? "border-amber-500/20 bg-amber-500/[0.03]" : "border-border/70 bg-card/60")}>
               {/* Author */}
               <div className="flex items-center gap-2 mb-2">
                 {q.author_avatar ? (
                   <img src={q.author_avatar} alt="" referrerPolicy="no-referrer" className="h-6 w-6 rounded-full object-cover" />
                 ) : (
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/[0.06] text-[9px] font-semibold text-white">?</div>
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-accent/70 text-[0.625rem] font-semibold text-foreground">?</div>
                 )}
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-slate-300">{q.is_anonymous ? "Anonymous" : (q.author_name || "Unknown")}</span>
+                  <span className="text-xs font-medium text-foreground/85">{q.is_anonymous ? "Anonymous" : (q.author_name || "Unknown")}</span>
                   {q.is_anonymous && q.author_name && (
-                    <span className="flex items-center gap-1 rounded bg-purple-500/10 px-1.5 py-0.5 text-[9px] text-purple-400">
+                    <span className="flex items-center gap-1 rounded bg-purple-500/10 px-1.5 py-0.5 text-[0.625rem] text-purple-400">
                       <Eye className="h-2.5 w-2.5" /> {q.author_name}
                     </span>
                   )}
                   {q.is_pinned && <Pin className="h-3 w-3 text-amber-400" />}
                 </div>
-                <span className="ml-auto text-[10px] text-slate-600">{formatTime(q.created_at)}</span>
+                <span className="ml-auto typography-label text-muted-foreground/80">{formatTime(q.created_at)}</span>
               </div>
 
               {/* Content */}
-              <p className="text-sm text-slate-200 mb-3">{q.content}</p>
+              <p className="text-sm text-foreground/90 mb-3">{q.content}</p>
 
               {/* Stats + Actions */}
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4 text-[10px] text-slate-500">
+                <div className="flex items-center gap-4 typography-label text-muted-foreground">
                   <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> {q.likes_count}</span>
                   <span className="flex items-center gap-1"><MessageSquare className="h-3 w-3" /> {q.replies_count}</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => togglePin(q.id, q.is_pinned)} className="rounded p-1.5 text-slate-500 hover:bg-white/5 hover:text-white" title={q.is_pinned ? "Unpin" : "Pin"}>
+                  <button type="button" onClick={() => togglePin(q.id, q.is_pinned)} className="rounded p-1.5 text-muted-foreground hover:bg-accent/60 hover:text-foreground" title={q.is_pinned ? "Unpin" : "Pin"}>
                     {q.is_pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
                   </button>
-                  <button type="button" onClick={() => openThread(q)} className="rounded p-1.5 text-slate-500 hover:bg-white/5 hover:text-white" title="View Thread">
+                  <button type="button" onClick={() => openThread(q)} className="rounded p-1.5 text-muted-foreground hover:bg-accent/60 hover:text-foreground" title="View Thread">
                     <MessageSquare className="h-3.5 w-3.5" />
                   </button>
-                  <button type="button" onClick={() => setDeleteId(q.id)} className="rounded p-1.5 text-slate-500 hover:bg-red-500/10 hover:text-red-400" title="Delete">
+                  <button type="button" onClick={() => setDeleteId(q.id)} className="rounded p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-400" title="Delete">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -158,34 +158,34 @@ export function QuestionsPage() {
       <AdminDrawer open={!!threadQuestion} onClose={() => setThreadQuestion(null)} title="Thread" width="w-[460px]">
         {threadQuestion && (
           <div>
-            <div className="mb-4 rounded-lg border border-white/[0.06] p-3">
-              <p className="text-xs font-medium text-slate-300 mb-1">{threadQuestion.is_anonymous ? "Anonymous" : threadQuestion.author_name}</p>
-              <p className="text-sm text-slate-200">{threadQuestion.content}</p>
+            <div className="mb-4 rounded-lg border border-border/70 p-3">
+              <p className="text-xs font-medium text-foreground/85 mb-1">{threadQuestion.is_anonymous ? "Anonymous" : threadQuestion.author_name}</p>
+              <p className="text-sm text-foreground/90">{threadQuestion.content}</p>
             </div>
-            <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Replies ({threadReplies.length})</h4>
+            <h4 className="mb-2 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Replies ({threadReplies.length})</h4>
             {threadReplies.length === 0 ? (
-              <p className="text-xs text-slate-600">No replies yet</p>
+              <p className="text-xs text-muted-foreground/80">No replies yet</p>
             ) : (
               <div className="space-y-2">
                 {threadReplies.map(r => (
-                  <div key={r.id} className="rounded-lg border border-white/[0.04] bg-white/[0.02] p-3" style={{ marginLeft: `${r.depth * 16}px` }}>
+                  <div key={r.id} className="rounded-lg border border-border/60 bg-card/60 p-3" style={{ marginLeft: `${r.depth * 16}px` }}>
                     <div className="flex items-center justify-between mb-1">
                       <div className="flex items-center gap-2">
                         {r.author_avatar ? (
                           <img src={r.author_avatar} alt="" referrerPolicy="no-referrer" className="h-5 w-5 rounded-full object-cover" />
                         ) : (
-                          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.06] text-[8px] font-semibold text-white">?</div>
+                          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-accent/70 text-[0.625rem] font-semibold text-foreground">?</div>
                         )}
-                        <span className="text-[11px] font-medium text-slate-400">{r.author_name || "Unknown"}</span>
+                        <span className="typography-metadata font-medium text-muted-foreground">{r.author_name || "Unknown"}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[9px] text-slate-600">{formatTime(r.created_at)}</span>
-                        <button type="button" onClick={() => setDeleteReplyId(r.id)} className="rounded p-1 text-slate-600 hover:bg-red-500/10 hover:text-red-400">
+                        <span className="text-[0.625rem] text-muted-foreground/80">{formatTime(r.created_at)}</span>
+                        <button type="button" onClick={() => setDeleteReplyId(r.id)} className="rounded p-1 text-muted-foreground/80 hover:bg-red-500/10 hover:text-red-400">
                           <Trash2 className="h-3 w-3" />
                         </button>
                       </div>
                     </div>
-                    <p className="text-xs text-slate-300">{r.content}</p>
+                    <p className="text-xs text-foreground/85">{r.content}</p>
                   </div>
                 ))}
               </div>

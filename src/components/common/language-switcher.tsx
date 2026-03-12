@@ -21,7 +21,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
 
   return (
     <div
-      className={cn("flex items-center rounded-lg border border-white/10 bg-white/[0.03] p-0.5", className)}
+      className={cn("flex items-center rounded-lg border border-border bg-card/70 p-0.5", className)}
       role="group"
       aria-label="Language"
     >
@@ -35,8 +35,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             className={cn(
               "rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
               isActive
-                ? "bg-primary text-white"
-                : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground"
             )}
             aria-pressed={isActive}
             aria-label={code === "vi" ? "Tiếng Việt" : "English"}

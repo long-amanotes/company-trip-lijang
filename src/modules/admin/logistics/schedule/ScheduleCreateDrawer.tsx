@@ -60,8 +60,8 @@ export function ScheduleCreateDrawer({ open, onClose, defaultDay, defaultSortOrd
     }
   };
 
-  const inputCls = "h-8 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-white/15";
-  const labelCls = "text-[10px] font-semibold uppercase tracking-wider text-slate-500";
+  const inputCls = "h-8 w-full rounded-lg border border-border/70 bg-card/70 px-3 text-xs text-foreground/90 outline-none placeholder:text-muted-foreground/80 focus:border-border";
+  const labelCls = "typography-label font-semibold uppercase tracking-wider text-muted-foreground";
 
   return (
     <AdminDrawer open={open} onClose={onClose} title="Add Schedule Item">
@@ -88,7 +88,7 @@ export function ScheduleCreateDrawer({ open, onClose, defaultDay, defaultSortOrd
                   time_block: event.target.value as Database["public"]["Enums"]["time_block"],
                 }))
               }
-              className={inputCls + " [&>option]:bg-slate-900"}
+              className={inputCls + " [&>option]:bg-background"}
             >
               <option value="morning">Morning</option>
               <option value="afternoon">Afternoon</option>
@@ -153,7 +153,7 @@ export function ScheduleCreateDrawer({ open, onClose, defaultDay, defaultSortOrd
           />
         </div>
 
-        <button type="submit" disabled={saving} className="w-full rounded-lg bg-white py-2.5 text-xs font-semibold text-black hover:bg-slate-200 disabled:opacity-50">
+        <button type="submit" disabled={saving} className="w-full rounded-lg bg-primary py-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
           {saving ? "Creating..." : "Create Schedule Item"}
         </button>
       </form>

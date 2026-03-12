@@ -47,7 +47,7 @@ export function CountdownTimer() {
         <h2 className="font-display text-4xl md:text-5xl font-bold text-white drop-shadow-lg">
           {t("countdown.tripStarted")}
         </h2>
-        <p className="font-ui text-xl md:text-2xl text-slate-200/90">
+        <p className="font-ui text-xl md:text-2xl text-slate-100">
           {t("countdown.welcomeToLijiang")}
         </p>
       </div>
@@ -57,8 +57,7 @@ export function CountdownTimer() {
   const cardClass =
     "glass-dark flex items-center justify-center rounded-xl border border-white/20 shadow-[0_12px_48px_rgba(0,0,0,0.4)] w-16 h-[5.25rem] sm:w-20 sm:h-24 md:w-24 md:h-28 lg:w-28 lg:h-32 xl:w-32 xl:h-[8.5rem] overflow-hidden";
   const valueClass = "font-black text-white text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl";
-  const labelClass =
-    "text-[9px] sm:text-[10px] md:text-xs uppercase tracking-[0.2em] text-slate-300 font-black";
+  const labelClass = "typography-label text-slate-200 sm:text-xs";
 
   const rollEase = [0.25, 0.46, 0.45, 0.94] as const;
   const secondsDuration = 0.24;

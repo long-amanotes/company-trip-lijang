@@ -54,30 +54,30 @@ function SortableJourneyItem({
       }}
       className={cn(
         "w-full rounded-[1.2rem] border p-3 text-left transition-colors",
-        isSelected ? "border-white/18 bg-white/[0.09]" : "border-white/[0.06] bg-white/[0.03] hover:bg-white/[0.05]",
+        isSelected ? "border-border bg-accent/80" : "border-border/70 bg-card/70 hover:bg-accent/60",
       )}
     >
       <div className="flex items-start gap-3">
         <div
           {...attributes}
           {...listeners}
-          className="mt-0.5 flex h-8 w-8 shrink-0 cursor-grab items-center justify-center rounded-xl border border-white/10 bg-black/20 text-slate-400"
+          className="mt-0.5 flex h-8 w-8 shrink-0 cursor-grab items-center justify-center rounded-xl border border-border bg-background/72 text-muted-foreground"
         >
           <GripVertical className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+            <p className="typography-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               {item.type} • Day {item.tripDay || "—"}
             </p>
             {!item.isVisible && (
-              <span className="rounded-full border border-white/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              <span className="rounded-full border border-border px-2 py-1 typography-label font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 Hidden
               </span>
             )}
           </div>
-          <p className="mt-2 truncate text-sm font-semibold text-white">{item.title}</p>
-          <p className="mt-1 truncate text-xs text-slate-400">{getItemHeadlineRoute(item)}</p>
+          <p className="mt-2 truncate text-sm font-semibold text-foreground">{item.title}</p>
+          <p className="mt-1 truncate text-xs text-muted-foreground">{getItemHeadlineRoute(item)}</p>
         </div>
       </div>
     </button>
@@ -87,7 +87,7 @@ function SortableJourneyItem({
 function InspectorField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{label}</label>
+      <label className="typography-label font-semibold uppercase tracking-wider text-muted-foreground">{label}</label>
       <div className="mt-1">{children}</div>
     </div>
   );
@@ -260,10 +260,10 @@ export function JourneyComposerPage() {
     await trackJourneyEvent("/admin/logistics/journey", "journey_item_reordered", { day, itemId: String(active.id) });
   };
 
-  const inputCls = "h-8 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-white/15";
+  const inputCls = "h-8 w-full rounded-lg border border-border/70 bg-card/70 px-3 text-xs text-foreground/90 outline-none placeholder:text-muted-foreground/80 focus:border-border";
 
   if (isLoading) {
-    return <div className="text-sm text-slate-500">Loading journey composer...</div>;
+    return <div className="text-sm text-muted-foreground">Loading journey composer...</div>;
   }
 
   return (
@@ -272,7 +272,7 @@ export function JourneyComposerPage() {
         title="Journey Composer"
         description="Compose the final user-facing Journey from Flights, Schedule Items, Locations, and Contacts."
         actions={
-          <button type="button" onClick={() => void handlePublish()} disabled={publishing || items.length === 0} className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-slate-200 disabled:opacity-50">
+          <button type="button" onClick={() => void handlePublish()} disabled={publishing || items.length === 0} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
             <Sparkles className="h-3.5 w-3.5" />
             {publishing ? "Publishing..." : "Publish Journey"}
           </button>
@@ -284,10 +284,10 @@ export function JourneyComposerPage() {
           <div className="space-y-5 p-4">
             <section>
               <div className="flex items-center gap-2">
-                <Layers3 className="h-4 w-4 text-slate-400" />
+                <Layers3 className="h-4 w-4 text-muted-foreground" />
                 <div>
-                  <p className="text-sm font-semibold text-white">Draft order</p>
-                  <p className="text-[11px] text-slate-500">Drag items within each day group to adjust the client timeline.</p>
+                  <p className="text-sm font-semibold text-foreground">Draft order</p>
+                  <p className="typography-metadata text-muted-foreground">Drag items within each day group to adjust the client timeline.</p>
                 </div>
               </div>
               <div className="mt-3 space-y-4">
@@ -296,7 +296,7 @@ export function JourneyComposerPage() {
                 ) : (
                   groupedItems.map(([day, dayItems]) => (
                     <div key={day} className="space-y-2">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Day {day}</p>
+                      <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Day {day}</p>
                       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={(event) => void handleDayDragEnd(day, event)}>
                         <SortableContext items={dayItems.map((item) => item.id)} strategy={verticalListSortingStrategy}>
                           <div className="space-y-2">
@@ -312,8 +312,8 @@ export function JourneyComposerPage() {
               </div>
             </section>
 
-            <section className="rounded-[1.4rem] border border-white/[0.08] bg-white/[0.03] p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Manual items</p>
+            <section className="rounded-[1.4rem] border border-border/70 bg-card/70 p-4">
+              <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Manual items</p>
               <div className="mt-3 grid gap-2">
                 {(["transfer", "stay", "note"] as JourneyItemType[]).map((type) => (
                   <button
@@ -323,7 +323,7 @@ export function JourneyComposerPage() {
                       void addManualItem(type);
                       void trackJourneyEvent("/admin/logistics/journey", "journey_item_added", { source: "manual", type });
                     }}
-                    className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-black/20 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-black/35"
+                    className="flex items-center justify-between rounded-xl border border-border/70 bg-background/72 px-3 py-2 text-xs font-medium text-foreground/90 hover:bg-background/78"
                   >
                     <span className="capitalize">{type}</span>
                     <Plus className="h-3.5 w-3.5" />
@@ -332,8 +332,8 @@ export function JourneyComposerPage() {
               </div>
             </section>
 
-            <section className="rounded-[1.4rem] border border-white/[0.08] bg-white/[0.03] p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Flights source</p>
+            <section className="rounded-[1.4rem] border border-border/70 bg-card/70 p-4">
+              <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Flights source</p>
               <div className="mt-3 space-y-2">
                 {sourcesQuery.data?.flights.map((flight) => (
                   <button
@@ -343,20 +343,20 @@ export function JourneyComposerPage() {
                       void addFlightItem(flight.id);
                       void trackJourneyEvent("/admin/logistics/journey", "journey_item_added", { source: "flight", flightId: flight.id });
                     }}
-                    className="w-full rounded-xl border border-white/[0.08] bg-black/20 p-3 text-left hover:bg-black/35"
+                    className="w-full rounded-xl border border-border/70 bg-background/72 p-3 text-left hover:bg-background/78"
                   >
-                    <div className="flex items-center gap-2 text-white">
+                    <div className="flex items-center gap-2 text-foreground">
                       <Plane className="h-3.5 w-3.5" />
                       <span className="text-sm font-semibold">{flight.code}</span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-400">{flight.origin_airport} → {flight.destination_airport}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{flight.origin_airport} → {flight.destination_airport}</p>
                   </button>
                 ))}
               </div>
             </section>
 
-            <section className="rounded-[1.4rem] border border-white/[0.08] bg-white/[0.03] p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Schedule items source</p>
+            <section className="rounded-[1.4rem] border border-border/70 bg-card/70 p-4">
+              <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Schedule items source</p>
               <div className="mt-3 space-y-2">
                 {sourcesQuery.data?.scheduleItems.map((scheduleItem) => (
                   <button
@@ -366,38 +366,38 @@ export function JourneyComposerPage() {
                       void addScheduleItem(scheduleItem.id);
                       void trackJourneyEvent("/admin/logistics/journey", "journey_item_added", { source: "schedule", scheduleItemId: scheduleItem.id });
                     }}
-                    className="w-full rounded-xl border border-white/[0.08] bg-black/20 p-3 text-left hover:bg-black/35"
+                    className="w-full rounded-xl border border-border/70 bg-background/72 p-3 text-left hover:bg-background/78"
                   >
-                    <p className="text-sm font-semibold text-white">{scheduleItem.title}</p>
-                    <p className="mt-1 text-xs text-slate-400">Day {scheduleItem.day_number} • {scheduleItem.time_range || scheduleItem.location || "No secondary label"}</p>
+                    <p className="text-sm font-semibold text-foreground">{scheduleItem.title}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Day {scheduleItem.day_number} • {scheduleItem.time_range || scheduleItem.location || "No secondary label"}</p>
                   </button>
                 ))}
               </div>
             </section>
 
-            <section className="rounded-[1.4rem] border border-white/[0.08] bg-white/[0.03] p-4">
+            <section className="rounded-[1.4rem] border border-border/70 bg-card/70 p-4">
               <div className="grid gap-4">
                 <div>
-                  <p className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                  <p className="inline-flex items-center gap-2 typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                     <MapPin className="h-3.5 w-3.5" />
                     Locations
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {locations.slice(0, 8).map((location) => (
-                      <span key={location.id} className="rounded-full border border-white/[0.08] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-300">
+                      <span key={location.id} className="rounded-full border border-border/70 px-2.5 py-1 typography-label font-semibold uppercase tracking-[0.14em] text-foreground/85">
                         {location.short_label || location.name}
                       </span>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <p className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                  <p className="inline-flex items-center gap-2 typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                     <Phone className="h-3.5 w-3.5" />
                     Hotlines
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {contacts.filter((contact) => contact.is_hotline).slice(0, 6).map((contact) => (
-                      <span key={contact.id} className="rounded-full border border-white/[0.08] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-300">
+                      <span key={contact.id} className="rounded-full border border-border/70 px-2.5 py-1 typography-label font-semibold uppercase tracking-[0.14em] text-foreground/85">
                         {contact.name}
                       </span>
                     ))}
@@ -415,15 +415,15 @@ export function JourneyComposerPage() {
         rightPanel={
           selectedItem ? (
             <div className="custom-scrollbar h-full overflow-y-auto p-4">
-              <div className="space-y-4 rounded-[1.5rem] border border-white/[0.08] bg-white/[0.03] p-4">
+              <div className="space-y-4 rounded-[1.5rem] border border-border/70 bg-card/70 p-4">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Inspector</p>
-                  <h3 className="mt-2 text-2xl font-semibold text-white">{selectedItem.title}</h3>
-                  <p className="mt-1 text-sm text-slate-400">{selectedItem.sourceKind.replace("_", " ")} source • {selectedItem.type}</p>
+                  <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Inspector</p>
+                  <h3 className="mt-2 text-2xl font-semibold text-foreground">{selectedItem.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{selectedItem.sourceKind.replace("_", " ")} source • {selectedItem.type}</p>
                 </div>
 
-                <div className="rounded-[1.2rem] border border-white/[0.08] bg-black/20 p-3 text-xs text-slate-400">
-                  <p className="font-semibold text-slate-300">Source reference</p>
+                <div className="rounded-[1.2rem] border border-border/70 bg-background/72 p-3 text-xs text-muted-foreground">
+                  <p className="font-semibold text-foreground/85">Source reference</p>
                   <p className="mt-2">
                     {selectedItem.flight
                       ? `${selectedItem.flight.code} • ${selectedItem.flight.origin_airport} → ${selectedItem.flight.destination_airport}`
@@ -453,7 +453,7 @@ export function JourneyComposerPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <InspectorField label="Type">
-                    <select value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as JourneyItemType }))} className={inputCls + " [&>option]:bg-slate-900"}>
+                    <select value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as JourneyItemType }))} className={inputCls + " [&>option]:bg-background"}>
                       <option value="flight">Flight</option>
                       <option value="transfer">Transfer</option>
                       <option value="activity">Activity</option>
@@ -462,7 +462,7 @@ export function JourneyComposerPage() {
                     </select>
                   </InspectorField>
                   <InspectorField label="Transport">
-                    <select value={form.transportMode} onChange={(event) => setForm((current) => ({ ...current, transportMode: event.target.value as TransportMode | "" }))} className={inputCls + " [&>option]:bg-slate-900"}>
+                    <select value={form.transportMode} onChange={(event) => setForm((current) => ({ ...current, transportMode: event.target.value as TransportMode | "" }))} className={inputCls + " [&>option]:bg-background"}>
                       <option value="">None</option>
                       <option value="plane">Plane</option>
                       <option value="bus">Bus</option>
@@ -484,7 +484,7 @@ export function JourneyComposerPage() {
 
                 <div className="grid gap-3">
                   <InspectorField label="Primary location">
-                    <select value={form.primaryLocationId} onChange={(event) => setForm((current) => ({ ...current, primaryLocationId: event.target.value }))} className={inputCls + " [&>option]:bg-slate-900"}>
+                    <select value={form.primaryLocationId} onChange={(event) => setForm((current) => ({ ...current, primaryLocationId: event.target.value }))} className={inputCls + " [&>option]:bg-background"}>
                       <option value="">None</option>
                       {locations.map((location: LocationRow) => (
                         <option key={location.id} value={location.id}>
@@ -494,7 +494,7 @@ export function JourneyComposerPage() {
                     </select>
                   </InspectorField>
                   <InspectorField label="From location">
-                    <select value={form.fromLocationId} onChange={(event) => setForm((current) => ({ ...current, fromLocationId: event.target.value }))} className={inputCls + " [&>option]:bg-slate-900"}>
+                    <select value={form.fromLocationId} onChange={(event) => setForm((current) => ({ ...current, fromLocationId: event.target.value }))} className={inputCls + " [&>option]:bg-background"}>
                       <option value="">None</option>
                       {locations.map((location: LocationRow) => (
                         <option key={location.id} value={location.id}>
@@ -504,7 +504,7 @@ export function JourneyComposerPage() {
                     </select>
                   </InspectorField>
                   <InspectorField label="To location">
-                    <select value={form.toLocationId} onChange={(event) => setForm((current) => ({ ...current, toLocationId: event.target.value }))} className={inputCls + " [&>option]:bg-slate-900"}>
+                    <select value={form.toLocationId} onChange={(event) => setForm((current) => ({ ...current, toLocationId: event.target.value }))} className={inputCls + " [&>option]:bg-background"}>
                       <option value="">None</option>
                       {locations.map((location: LocationRow) => (
                         <option key={location.id} value={location.id}>
@@ -514,7 +514,7 @@ export function JourneyComposerPage() {
                     </select>
                   </InspectorField>
                   <InspectorField label="Contact / hotline">
-                    <select value={form.primaryContactId} onChange={(event) => setForm((current) => ({ ...current, primaryContactId: event.target.value }))} className={inputCls + " [&>option]:bg-slate-900"}>
+                    <select value={form.primaryContactId} onChange={(event) => setForm((current) => ({ ...current, primaryContactId: event.target.value }))} className={inputCls + " [&>option]:bg-background"}>
                       <option value="">None</option>
                       {contacts.map((contact: ContactRow) => (
                         <option key={contact.id} value={contact.id}>
@@ -526,11 +526,11 @@ export function JourneyComposerPage() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <label className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-black/20 px-3 py-2 text-xs text-slate-300">
+                  <label className="flex items-center gap-2 rounded-lg border border-border/70 bg-background/72 px-3 py-2 text-xs text-foreground/85">
                     <input type="checkbox" checked={form.isVisible} onChange={(event) => setForm((current) => ({ ...current, isVisible: event.target.checked }))} />
                     Visible on client
                   </label>
-                  <label className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-black/20 px-3 py-2 text-xs text-slate-300">
+                  <label className="flex items-center gap-2 rounded-lg border border-border/70 bg-background/72 px-3 py-2 text-xs text-foreground/85">
                     <input type="checkbox" checked={form.isHighlight} onChange={(event) => setForm((current) => ({ ...current, isHighlight: event.target.checked }))} />
                     Highlight route
                   </label>
@@ -588,7 +588,7 @@ export function JourneyComposerPage() {
                 )}
 
                 <div className="flex gap-3">
-                  <button type="button" onClick={() => void handleSave()} disabled={saving} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-white text-xs font-semibold text-black hover:bg-slate-200 disabled:opacity-50">
+                  <button type="button" onClick={() => void handleSave()} disabled={saving} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
                     <Save className="h-3.5 w-3.5" />
                     {saving ? "Saving..." : "Save Draft"}
                   </button>

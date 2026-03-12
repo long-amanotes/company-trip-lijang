@@ -50,7 +50,7 @@ export function AnalyticsPathExplorerPage() {
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-white">Transitions</CardTitle>
+            <CardTitle className="text-foreground">Transitions</CardTitle>
             <CardDescription>Click a transition to inspect next-step distribution.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -58,19 +58,19 @@ export function AnalyticsPathExplorerPage() {
               <button
                 key={row.id}
                 type="button"
-                className="w-full rounded-2xl border border-white/8 bg-white/[0.02] p-4 text-left transition-colors hover:bg-white/[0.05]"
+                className="w-full rounded-2xl border border-border/60 bg-card/60 p-4 text-left transition-colors hover:bg-accent/60"
                 onClick={() => {
                   setSelectedId(row.id);
                   void trackPathNodeSelected(row.id);
                 }}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold text-foreground">
                     {row.source} to {row.destination}
                   </p>
-                  <span className="text-sm text-slate-400">{row.count}</span>
+                  <span className="text-sm text-muted-foreground">{row.count}</span>
                 </div>
-                <p className="mt-2 text-sm text-slate-400">{formatPercent(row.conversionRate)} conversion</p>
+                <p className="mt-2 text-sm text-muted-foreground">{formatPercent(row.conversionRate)} conversion</p>
               </button>
             ))}
           </CardContent>
@@ -78,18 +78,18 @@ export function AnalyticsPathExplorerPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-white">Next-step distribution</CardTitle>
+            <CardTitle className="text-foreground">Next-step distribution</CardTitle>
             <CardDescription>{selected ? `${selected.source} to ${selected.destination}` : "Select a path"}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {!selected && <p className="text-sm text-slate-500">No path selected.</p>}
+            {!selected && <p className="text-sm text-muted-foreground">No path selected.</p>}
             {selected?.nextSteps.map((step) => (
               <div key={step.label} className="space-y-1">
-                <div className="flex items-center justify-between text-sm text-slate-300">
+                <div className="flex items-center justify-between text-sm text-foreground/85">
                   <span>{step.label}</span>
                   <span>{step.count}</span>
                 </div>
-                <div className="h-2 rounded-full bg-white/[0.05]">
+                <div className="h-2 rounded-full bg-accent/60">
                   <div className="h-2 rounded-full bg-primary" style={{ width: `${Math.max(step.share * 100, 4)}%` }} />
                 </div>
               </div>

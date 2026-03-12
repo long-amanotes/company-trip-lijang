@@ -18,43 +18,43 @@ export function ContentBlocksTable({ blocks, onEdit, onDelete }: ContentBlocksTa
 
   return (
     <>
-      <div className="overflow-x-auto rounded-lg border border-white/[0.06]">
+      <div className="overflow-x-auto rounded-lg border border-border/70">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-white/[0.06] bg-white/[0.02]">
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Title</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Slug</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Category</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Status</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Order</th>
-              <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Actions</th>
+            <tr className="border-b border-border/70 bg-card/60">
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Title</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Slug</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Category</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Status</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Order</th>
+              <th className="px-3 py-2.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">Actions</th>
             </tr>
           </thead>
           <tbody>
             {blocks.map((block) => (
-              <tr key={block.id} className="border-b border-white/[0.04] transition-colors hover:bg-white/[0.03]">
+              <tr key={block.id} className="border-b border-border/60 transition-colors hover:bg-card/70">
                 <td className="px-3 py-2.5">
-                  <p className="font-medium text-white">{block.title}</p>
+                  <p className="font-medium text-foreground">{block.title}</p>
                   {block.content_markdown && (
-                    <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">
+                    <p className="mt-0.5 line-clamp-1 typography-metadata text-muted-foreground">
                       {block.content_markdown.length > 60 ? `${block.content_markdown.slice(0, 60)}…` : block.content_markdown}
                     </p>
                   )}
                 </td>
-                <td className="px-3 py-2.5 font-mono text-slate-400">{block.slug}</td>
+                <td className="px-3 py-2.5 font-mono text-muted-foreground">{block.slug}</td>
                 <td className="px-3 py-2.5">
                   <AdminStatusBadge status={block.category ?? "general"} variant="neutral" />
                 </td>
                 <td className="px-3 py-2.5">
                   <AdminStatusBadge status={block.is_published ? "published" : "draft"} variant={block.is_published ? "success" : "neutral"} />
                 </td>
-                <td className="px-3 py-2.5 text-slate-400">{block.sort_order}</td>
+                <td className="px-3 py-2.5 text-muted-foreground">{block.sort_order}</td>
                 <td className="px-3 py-2.5">
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => onEdit(block)} className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-white">
+                    <button type="button" onClick={() => onEdit(block)} className="rounded p-1 text-muted-foreground hover:bg-accent/60 hover:text-foreground">
                       <Edit className="h-3.5 w-3.5" />
                     </button>
-                    <button type="button" onClick={() => setDeleteId(block.id)} className="rounded p-1 text-slate-500 hover:bg-red-500/10 hover:text-red-400">
+                    <button type="button" onClick={() => setDeleteId(block.id)} className="rounded p-1 text-muted-foreground hover:bg-red-500/10 hover:text-red-400">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>

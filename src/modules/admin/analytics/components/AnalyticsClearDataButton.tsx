@@ -47,7 +47,7 @@ export function AnalyticsClearDataButton() {
         size="sm"
         disabled={clearMutation.isPending}
         className={cn(
-          "hover:bg-white/5",
+          "hover:bg-accent/60",
           dangerColors.border,
           dangerColors.text,
         )}

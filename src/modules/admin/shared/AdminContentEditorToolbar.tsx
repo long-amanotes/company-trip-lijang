@@ -82,10 +82,10 @@ export function AdminContentEditorToolbar({
   value
 }: AdminContentEditorToolbarProps) {
   return (
-    <div className="rounded-[1.1rem] border border-white/10 bg-white/[0.04] p-2.5">
+    <div className="rounded-[1.1rem] border border-border bg-card/80 p-2.5">
       <div className="flex flex-wrap gap-2">
         {TOOLBAR_GROUPS[mode].map((group, groupIndex) => (
-          <div key={`${mode}-${groupIndex}`} className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-black/10 p-1">
+          <div key={`${mode}-${groupIndex}`} className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-accent/70 p-1">
             {group.map((item) => {
               const Icon = item.icon;
 
@@ -125,7 +125,7 @@ export function AdminContentEditorToolbar({
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-slate-500">{TOOLBAR_HELP_TEXT[mode]}</p>
+      <p className="mt-2 typography-metadata text-muted-foreground">{TOOLBAR_HELP_TEXT[mode]}</p>
     </div>
   );
 }

@@ -260,15 +260,15 @@ function JourneyProgress({
                     "flex h-12 w-12 items-center justify-center rounded-full border transition-colors",
                     reached || active
                       ? "border-sky-300/50 bg-sky-300/12 text-sky-100 shadow-[0_0_28px_rgba(56,189,248,0.18)]"
-                      : "border-white/10 bg-white/[0.03] text-slate-500"
+                      : "border-white/10 bg-white/[0.03] text-slate-400"
                   )}
                 >
                   <Icon className="h-5 w-5" />
                 </motion.div>
                 <span
                   className={cn(
-                    "font-ui text-[10px] uppercase tracking-[0.22em]",
-                    reached || active ? "text-slate-200" : "text-slate-500"
+                    "typography-label tracking-[0.22em]",
+                    reached || active ? "text-slate-100" : "text-slate-400"
                   )}
                 >
                   {label}
@@ -469,11 +469,11 @@ export function AuthCallbackPage() {
       <main className="relative z-10 flex min-h-screen items-center justify-center p-4 sm:p-6">
         <div className="w-full max-w-4xl">
           <div className="mb-4 hidden items-center justify-between px-4 lg:flex">
-            <div className="flex items-center gap-3 text-[10px] font-ui uppercase tracking-[0.34em] text-slate-400/80">
+            <div className="typography-label flex items-center gap-3 tracking-[0.34em] text-slate-300/80">
               <div className="h-px w-10 bg-white/12" />
               <span>{t("dashboard:tripTitle")}</span>
             </div>
-            <p className="font-ui text-[10px] uppercase tracking-[0.34em] text-slate-500">Amanotes</p>
+            <p className="typography-label tracking-[0.34em] text-slate-400">Amanotes</p>
           </div>
 
           <section className="glass-dark relative overflow-hidden rounded-[2rem] border border-white/10 px-6 py-8 shadow-[0_28px_80px_rgba(0,0,0,0.52)] sm:px-10 sm:py-12">
@@ -542,7 +542,7 @@ export function AuthCallbackPage() {
                         ? "text-rose-100/90"
                         : status === "success"
                           ? "text-emerald-100/90"
-                          : "text-slate-300"
+                          : "text-slate-200"
                     )}
                   >
                     {statusLabel}
@@ -561,7 +561,7 @@ export function AuthCallbackPage() {
                           ? "text-rose-100/90"
                           : status === "success"
                             ? "text-emerald-100/90"
-                            : "text-slate-300"
+                            : "text-slate-200"
                       )}
                     >
                       {statusLabel}
@@ -580,7 +580,7 @@ export function AuthCallbackPage() {
               </div>
 
               {status !== "error" && (
-                <p className="mt-8 font-ui text-sm italic tracking-[0.03em] text-slate-500">{t("auth:callback.wait")}</p>
+                <p className="mt-8 font-ui text-sm italic tracking-[0.03em] text-slate-400">{t("auth:callback.wait")}</p>
               )}
 
               {status === "error" && (
@@ -603,7 +603,7 @@ export function AuthCallbackPage() {
                       <div className="space-y-4 border-t border-white/8 px-4 py-4 font-ui text-sm text-slate-300">
                         {errorMessage && (
                           <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                            <p className="typography-label text-slate-400">
                               {t("auth:callback.technicalMessage")}
                             </p>
                             <p className="mt-2 leading-relaxed text-slate-300">{errorMessage}</p>
@@ -612,7 +612,7 @@ export function AuthCallbackPage() {
 
                         {errorPayload?.stage && (
                           <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                            <p className="typography-label text-slate-400">
                               {t("auth:callback.failureStage")}
                             </p>
                             <p className="mt-2 text-slate-300">{errorPayload.stage}</p>
@@ -621,7 +621,7 @@ export function AuthCallbackPage() {
 
                         {errorPayload?.hint && (
                           <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                            <p className="typography-label text-slate-400">
                               {t("auth:callback.hint")}
                             </p>
                             <p className="mt-2 leading-relaxed text-slate-300">{errorPayload.hint}</p>
@@ -630,7 +630,7 @@ export function AuthCallbackPage() {
 
                         {errorPayload?.details && Object.keys(errorPayload.details).length > 0 && (
                           <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                            <p className="typography-label text-slate-400">
                               {t("auth:callback.debugDetails")}
                             </p>
                             <ul className="mt-2 space-y-2 text-sm text-slate-400">

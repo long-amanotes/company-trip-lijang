@@ -103,8 +103,8 @@ export function AnnouncementFormDrawer({
   };
 
   const inputCls =
-    "h-8 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-white/15";
-  const labelCls = "text-[10px] font-semibold uppercase tracking-wider text-slate-500";
+    "h-8 w-full rounded-lg border border-border/70 bg-card/70 px-3 text-xs text-foreground/90 outline-none placeholder:text-muted-foreground/80 focus:border-border";
+  const labelCls = "typography-label font-semibold uppercase tracking-wider text-muted-foreground";
 
   return (
     <AdminDrawer open={open} onClose={onClose} title={announcement ? "Edit announcement" : "Create announcement"} width="w-[480px]">
@@ -127,7 +127,7 @@ export function AnnouncementFormDrawer({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={4}
-            className="min-h-[80px] w-full resize-y rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-white/15"
+            className="min-h-[80px] w-full resize-y rounded-lg border border-border/70 bg-card/70 px-3 py-2 text-xs text-foreground/90 outline-none placeholder:text-muted-foreground/80 focus:border-border"
             placeholder="Message body (plain text or markdown)"
           />
         </div>
@@ -137,7 +137,7 @@ export function AnnouncementFormDrawer({
           <select
             value={severity}
             onChange={(e) => setSeverity(e.target.value as Severity)}
-            className={inputCls + " [&>option]:bg-slate-900"}
+            className={inputCls + " [&>option]:bg-background"}
           >
             <option value="info">Info</option>
             <option value="warning">Warning</option>
@@ -152,9 +152,9 @@ export function AnnouncementFormDrawer({
               id="announcement-pinned"
               checked={isPinned}
               onChange={(e) => setIsPinned(e.target.checked)}
-              className="h-4 w-4 rounded border-white/20 bg-white/5 text-white focus:ring-white/20"
+              className="h-4 w-4 rounded border-border bg-accent/60 text-foreground focus:ring-primary/20"
             />
-            <label htmlFor="announcement-pinned" className="text-xs text-slate-300">
+            <label htmlFor="announcement-pinned" className="text-xs text-foreground/85">
               Pinned
             </label>
           </div>
@@ -164,9 +164,9 @@ export function AnnouncementFormDrawer({
               id="announcement-public"
               checked={isPublic}
               onChange={(e) => setIsPublic(e.target.checked)}
-              className="h-4 w-4 rounded border-white/20 bg-white/5 text-white focus:ring-white/20"
+              className="h-4 w-4 rounded border-border bg-accent/60 text-foreground focus:ring-primary/20"
             />
-            <label htmlFor="announcement-public" className="text-xs text-slate-300">
+            <label htmlFor="announcement-public" className="text-xs text-foreground/85">
               Public (visible to users)
             </label>
           </div>
@@ -206,7 +206,7 @@ export function AnnouncementFormDrawer({
         <button
           type="submit"
           disabled={saving}
-          className="w-full rounded-lg bg-white py-2.5 text-xs font-semibold text-black hover:bg-slate-200 disabled:opacity-50"
+          className="w-full rounded-lg bg-primary py-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
           {saving ? "Saving..." : announcement ? "Update announcement" : "Create announcement"}
         </button>

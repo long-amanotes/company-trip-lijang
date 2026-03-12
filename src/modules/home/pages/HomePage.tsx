@@ -68,8 +68,8 @@ export function HomePage() {
             onSelectStop={setSelectedWeatherStopId}
           />
           <section className="rounded-2xl border border-primary/15 bg-primary/8 p-6">
-            <h3 className="font-display text-2xl font-semibold text-white">{t("tripEssentials")}</h3>
-            <ul className="mt-4 space-y-3 text-sm text-slate-300">
+            <h3 className="font-display text-2xl font-semibold text-foreground">{t("tripEssentials")}</h3>
+            <ul className="mt-4 space-y-3 text-sm text-foreground/85">
               <li className="flex items-center gap-3">
                 <Coins className="h-4 w-4 text-primary" />
                 {t("rmbExchange")}
@@ -87,12 +87,12 @@ export function HomePage() {
         </motion.aside>
       </div>
 
-      <footer className="border-t border-white/6 pt-10 text-center">
+      <footer className="border-t border-border/60 pt-10 text-center">
         <div className="mx-auto flex max-w-xl flex-col items-center gap-4">
           <div className="inline-flex rounded-lg bg-primary/18 p-2 text-primary">
             <Home className="h-5 w-5" />
           </div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-500">
+          <p className="typography-metadata font-bold uppercase tracking-[0.22em] text-muted-foreground">
             {t("footerCopyright")}
           </p>
         </div>

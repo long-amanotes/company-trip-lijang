@@ -53,7 +53,7 @@ export function PollsPage() {
 
   if (isLoading) return <AdminLoadingState variant="cards" />;
 
-  const inputCls = "h-8 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-white/15";
+  const inputCls = "h-8 w-full rounded-lg border border-border/70 bg-card/70 px-3 text-xs text-foreground/90 outline-none placeholder:text-muted-foreground/80 focus:border-border";
 
   return (
     <div>
@@ -61,7 +61,7 @@ export function PollsPage() {
         title="Polls"
         description="Create and manage polls"
         actions={
-          <button type="button" onClick={() => setCreateOpen(true)} className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-slate-200">
+          <button type="button" onClick={() => setCreateOpen(true)} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90">
             <Plus className="h-3.5 w-3.5" /> Create Poll
           </button>
         }
@@ -73,14 +73,14 @@ export function PollsPage() {
         <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {paginatedPolls.map(poll => (
-            <div key={poll.id} className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
+            <div key={poll.id} className="rounded-lg border border-border/70 bg-card/60 p-4">
               <div className="flex items-start justify-between mb-3">
-                <h3 className="text-sm font-medium text-white">{poll.question}</h3>
+                <h3 className="text-sm font-medium text-foreground">{poll.question}</h3>
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => openVoters(poll)} className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-white" title="View Voters">
+                  <button type="button" onClick={() => openVoters(poll)} className="rounded p-1 text-muted-foreground hover:bg-accent/60 hover:text-foreground" title="View Voters">
                     <Users className="h-3.5 w-3.5" />
                   </button>
-                  <button type="button" onClick={() => setDeleteId(poll.id)} className="rounded p-1 text-slate-500 hover:bg-red-500/10 hover:text-red-400" title="Delete">
+                  <button type="button" onClick={() => setDeleteId(poll.id)} className="rounded p-1 text-muted-foreground hover:bg-red-500/10 hover:text-red-400" title="Delete">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -92,11 +92,11 @@ export function PollsPage() {
                   return (
                     <div key={opt.id}>
                       <div className="flex items-center justify-between mb-0.5">
-                        <span className="text-xs text-slate-300">{opt.text}</span>
-                        <span className="text-[10px] text-slate-500">{opt.vote_count} ({pct}%)</span>
+                        <span className="text-xs text-foreground/85">{opt.text}</span>
+                        <span className="typography-label text-muted-foreground">{opt.vote_count} ({pct}%)</span>
                       </div>
-                      <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-                        <div className="h-full rounded-full bg-white/20 transition-all" style={{ width: `${pct}%` }} />
+                      <div className="h-1.5 overflow-hidden rounded-full bg-accent/70">
+                        <div className="h-full rounded-full bg-primary/20 transition-all" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );
@@ -104,8 +104,8 @@ export function PollsPage() {
               </div>
 
               <div className="mt-3 flex items-center justify-between">
-                <span className="text-[10px] text-slate-600">{poll.total_votes} total votes</span>
-                <span className="text-[10px] text-slate-600">{new Date(poll.created_at).toLocaleDateString()}</span>
+                <span className="typography-label text-muted-foreground/80">{poll.total_votes} total votes</span>
+                <span className="typography-label text-muted-foreground/80">{new Date(poll.created_at).toLocaleDateString()}</span>
               </div>
             </div>
           ))}
@@ -123,17 +123,17 @@ export function PollsPage() {
       <AdminDrawer open={createOpen} onClose={() => setCreateOpen(false)} title="Create Poll">
         <form onSubmit={handleCreate} className="space-y-4">
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Question *</label>
+            <label className="typography-label font-semibold uppercase tracking-wider text-muted-foreground">Question *</label>
             <input type="text" required value={pollQuestion} onChange={e => setPollQuestion(e.target.value)} className={inputCls} placeholder="What do you think about...?" />
           </div>
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2 block">Options (2-6)</label>
+            <label className="typography-label font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">Options (2-6)</label>
             <div className="space-y-2">
               {pollOptions.map((opt, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <input type="text" value={opt} onChange={e => updateOption(i, e.target.value)} className={inputCls} placeholder={`Option ${i + 1}`} />
                   {pollOptions.length > 2 && (
-                    <button type="button" onClick={() => removeOption(i)} className="shrink-0 rounded p-1 text-slate-600 hover:text-red-400">
+                    <button type="button" onClick={() => removeOption(i)} className="shrink-0 rounded p-1 text-muted-foreground/80 hover:text-red-400">
                       <Trash2 className="h-3 w-3" />
                     </button>
                   )}
@@ -141,10 +141,10 @@ export function PollsPage() {
               ))}
             </div>
             {pollOptions.length < 6 && (
-              <button type="button" onClick={addOption} className="mt-2 text-[10px] text-slate-500 hover:text-white">+ Add Option</button>
+              <button type="button" onClick={addOption} className="mt-2 typography-label text-muted-foreground hover:text-foreground">+ Add Option</button>
             )}
           </div>
-          <button type="submit" disabled={saving} className="w-full rounded-lg bg-white py-2.5 text-xs font-semibold text-black hover:bg-slate-200 disabled:opacity-50">
+          <button type="submit" disabled={saving} className="w-full rounded-lg bg-primary py-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
             {saving ? "Creating..." : "Create Poll"}
           </button>
         </form>
@@ -154,24 +154,24 @@ export function PollsPage() {
       <AdminDrawer open={!!voterDrawer} onClose={() => setVoterDrawer(null)} title="Poll Voters">
         {voterDrawer && (
           <div>
-            <p className="mb-4 text-sm font-medium text-slate-300">{voterDrawer.poll.question}</p>
+            <p className="mb-4 text-sm font-medium text-foreground/85">{voterDrawer.poll.question}</p>
             {voterDrawer.poll.options.map(opt => {
               const optVoters = voterDrawer.voters.filter(v => v.option_id === opt.id);
               return (
                 <div key={opt.id} className="mb-4">
-                  <h4 className="mb-1.5 text-xs font-semibold text-slate-400">{opt.text} ({optVoters.length})</h4>
+                  <h4 className="mb-1.5 text-xs font-semibold text-muted-foreground">{opt.text} ({optVoters.length})</h4>
                   {optVoters.length === 0 ? (
-                    <p className="text-[10px] text-slate-600">No votes</p>
+                    <p className="typography-label text-muted-foreground/80">No votes</p>
                   ) : (
                     <div className="space-y-1">
                       {optVoters.map((v, i) => (
-                        <div key={i} className="flex items-center gap-2 rounded-md bg-white/[0.02] px-2 py-1.5">
+                        <div key={i} className="flex items-center gap-2 rounded-md bg-card/60 px-2 py-1.5">
                           {v.user_avatar ? (
                             <img src={v.user_avatar} alt="" referrerPolicy="no-referrer" className="h-5 w-5 rounded-full object-cover" />
                           ) : (
-                            <div className="flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.06] text-[8px] font-semibold text-white">?</div>
+                            <div className="flex h-5 w-5 items-center justify-center rounded-full bg-accent/70 text-[0.625rem] font-semibold text-foreground">?</div>
                           )}
-                          <span className="text-xs text-slate-300">{v.user_name || "Unknown"}</span>
+                          <span className="text-xs text-foreground/85">{v.user_name || "Unknown"}</span>
                         </div>
                       ))}
                     </div>

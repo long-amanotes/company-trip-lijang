@@ -33,7 +33,7 @@ export function AdminFloatingNav() {
 
   return (
     <nav className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
-      <div className="flex items-center gap-1 rounded-2xl border border-white/10 bg-black/80 px-2 py-2 shadow-2xl backdrop-blur-xl">
+      <div className="flex items-center gap-1 rounded-2xl border border-border bg-[var(--nav-surface)] px-2 py-2 shadow-[var(--surface-shadow)] backdrop-blur-xl">
         {navSections.map((section) => {
           const isActive = activeSection === section.id;
           return (
@@ -44,8 +44,8 @@ export function AdminFloatingNav() {
               className={cn(
                 "flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium transition-all duration-200",
                 isActive
-                  ? "bg-white/10 text-white shadow-sm"
-                  : "text-slate-500 hover:bg-white/5 hover:text-slate-300"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
               )}
             >
               <section.icon className="h-4 w-4" />

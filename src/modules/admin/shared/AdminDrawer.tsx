@@ -33,7 +33,7 @@ export function AdminDrawer({ open, onClose, title, children, width = "w-[420px]
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-black/50"
+            className="fixed inset-0 z-40 bg-background/60"
             onClick={onClose}
           />
           <motion.aside
@@ -41,14 +41,14 @@ export function AdminDrawer({ open, onClose, title, children, width = "w-[420px]
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className={`fixed right-0 top-0 z-40 h-full ${width} border-l border-white/[0.06] bg-slate-950 shadow-2xl`}
+            className={`fixed right-0 top-0 z-40 h-full ${width} border-l border-border/70 bg-background shadow-2xl`}
           >
-            <div className="flex h-14 items-center justify-between border-b border-white/[0.06] px-4">
-              <h3 className="font-display text-sm font-bold text-white">{title}</h3>
+            <div className="flex h-14 items-center justify-between border-b border-border/70 px-4">
+              <h3 className="font-display text-sm font-bold text-foreground">{title}</h3>
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-white/5 hover:text-white"
+                className="rounded-lg p-1.5 text-muted-foreground hover:bg-accent/60 hover:text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>

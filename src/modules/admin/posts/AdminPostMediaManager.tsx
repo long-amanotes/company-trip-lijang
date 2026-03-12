@@ -52,17 +52,17 @@ export function AdminPostMediaManager({
             {isUploading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Upload className="mr-1 h-4 w-4" />}
             Upload Images
           </Button>
-          {!postId && <p className="text-sm text-slate-500">Create the post first, then upload images.</p>}
+          {!postId && <p className="text-sm text-muted-foreground">Create the post first, then upload images.</p>}
         </div>
 
         <div className="grid gap-3">
           {media.map((item) => (
-            <div key={item.id} className="grid gap-3 rounded-[1.15rem] border border-white/70 bg-white/75 p-3 md:grid-cols-[96px_1fr_auto] md:items-center">
+            <div key={item.id} className="grid gap-3 rounded-[1.15rem] border border-border bg-background/78 p-3 md:grid-cols-[96px_1fr_auto] md:items-center">
               <img src={item.thumbnail_url || item.media_url} alt="" className="h-24 w-24 rounded-xl object-cover" />
               <div className="space-y-2">
-                <p className="truncate text-sm font-medium text-slate-800">{item.media_url}</p>
+                <p className="truncate text-sm font-medium text-foreground">{item.media_url}</p>
                 <label className="grid max-w-[140px] gap-2 text-sm">
-                  <span className="text-slate-600">Sort order</span>
+                  <span className="text-muted-foreground/80">Sort order</span>
                   <Input
                     type="number"
                     value={item.sort_order}
@@ -78,7 +78,7 @@ export function AdminPostMediaManager({
             </div>
           ))}
 
-          {media.length === 0 && <p className="text-sm text-slate-500">No media attached yet.</p>}
+          {media.length === 0 && <p className="text-sm text-muted-foreground">No media attached yet.</p>}
         </div>
       </CardContent>
     </Card>

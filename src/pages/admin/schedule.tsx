@@ -15,7 +15,7 @@ export function AdminSchedulePage() {
           <CardTitle>Schedule Management</CardTitle>
           <CardDescription>Reorder itinerary, upload images, manage location data.</CardDescription>
         </CardHeader>
-        <CardContent className="text-sm text-slate-700 space-y-2">
+        <CardContent className="text-sm text-foreground space-y-2">
           <p>Loaded schedule items: {tableQuery.data?.data?.length ?? 0}</p>
           <p>Supports `schedule_item_images` and fallback `location-images` edge function.</p>
         </CardContent>

@@ -168,17 +168,17 @@ export function PublicQnAWidget() {
   }
 
   return (
-    <div className="glass-dark-panel p-5 rounded-xl flex flex-col gap-5 h-auto lg:h-[720px]">
+    <div className="glass-dark-panel flex h-auto flex-col gap-5 rounded-xl p-5 lg:h-[720px]">
       <div className="flex items-center gap-2 px-1">
         <MessageSquare className="text-primary" size={20} />
-        <h3 className="font-ui font-semibold text-lg text-white">{t("publicQa")}</h3>
+        <h3 className="typography-card-title font-ui text-white">{t("publicQa")}</h3>
       </div>
 
-      <div className="flex flex-col gap-5 overflow-y-auto pr-1 custom-scrollbar flex-grow max-h-[450px] lg:max-h-none">
+      <div className="custom-scrollbar flex max-h-[450px] flex-grow flex-col gap-5 overflow-y-auto pr-1 lg:max-h-none">
         {qaData.map((qa) => (
           <div
             key={qa.id}
-            className="p-4 bg-white/5 rounded-lg border border-white/10 hover:border-white/20 transition-all"
+            className="rounded-lg border border-white/10 bg-white/5 p-4 transition-all hover:border-white/20"
           >
             <div className="flex items-start gap-3">
               <UserAvatar
@@ -188,12 +188,12 @@ export function PublicQnAWidget() {
                 className="h-8 w-8 shrink-0 text-xs"
               />
               <div className="min-w-0 flex-1">
-                <h4 className="text-[15px] font-bold leading-snug mb-1 text-white line-clamp-2">
+                <h4 className="mb-1 line-clamp-2 text-base font-bold leading-snug text-white">
                   {qa.content}
                 </h4>
-                <p className="text-[11px] text-slate-400 mb-3">
+                <p className="typography-metadata mb-3 text-slate-400">
                   {t("askedBy")}{" "}
-                  <span className="text-slate-300">
+                  <span className="text-slate-200">
                     {qa.is_anonymous || !qa.author_id ? t("anonymous") : t("user")}
                   </span>{" "}
                   • {formatTimestamp(qa.created_at)}
@@ -202,23 +202,23 @@ export function PublicQnAWidget() {
             </div>
 
             {qa.latest_reply && (
-              <div className="ml-2 pl-3 border-l-2 border-primary/30 mb-3">
-                <p className="text-xs text-slate-300 leading-relaxed italic line-clamp-3">
+              <div className="mb-3 ml-2 border-l-2 border-primary/30 pl-3">
+                <p className="line-clamp-3 text-sm leading-relaxed text-slate-200 italic">
                   "{qa.latest_reply.content}"
                 </p>
                 {qa.latest_reply.is_admin && (
-                  <span className="text-[10px] text-primary/70 font-semibold mt-1 block">
+                  <span className="typography-label mt-1 block text-primary/80">
                     — {t("adminLabel")}
                   </span>
                 )}
               </div>
             )}
 
-            <div className="flex items-center gap-3 pt-2 border-t border-white/5">
-              <div className="flex items-center gap-1 text-[10px] text-slate-400">
+            <div className="flex items-center gap-3 border-t border-white/5 pt-2">
+              <div className="typography-label flex items-center gap-1 text-slate-400">
                 <ThumbsUp className="text-primary/70" size={14} /> {qa.like_count}
               </div>
-              <div className="flex items-center gap-1 text-[10px] text-slate-400">
+              <div className="typography-label flex items-center gap-1 text-slate-400">
                 <MessageSquare className="text-primary/70" size={14} /> {qa.reply_count} {t("replies")}
               </div>
             </div>
@@ -228,19 +228,19 @@ export function PublicQnAWidget() {
         {qaData.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-4 py-12 text-center">
             <MessageSquare
-              className="text-white/30"
+              className="text-slate-500"
               size={48}
               strokeWidth={1.25}
               aria-hidden
             />
-            <p className="text-sm text-slate-400 max-w-[200px]">
+            <p className="max-w-[200px] text-sm text-slate-300">
               {t("noQuestions")}. {t("noQuestionsSub")}
             </p>
           </div>
         )}
       </div>
 
-      <div className="mt-2 flex flex-col gap-3 pt-4 border-t border-white/10">
+      <div className="mt-2 flex flex-col gap-3 border-t border-white/10 pt-4">
         <div className="flex items-start gap-3">
           <UserAvatar
             avatarUrl={getAnonymousAvatarUrl("composer")}
@@ -263,7 +263,7 @@ export function PublicQnAWidget() {
               checked={isAnonymous}
               onChange={(e) => setIsAnonymous(e.target.checked)}
             />
-            <span className="text-xs text-slate-400 group-hover:text-slate-200 transition-colors">
+            <span className="text-xs text-slate-300 transition-colors group-hover:text-slate-100">
               {t("postAnonymously")}
             </span>
           </label>

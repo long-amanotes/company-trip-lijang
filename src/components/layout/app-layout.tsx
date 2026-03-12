@@ -13,6 +13,7 @@ import {
   getHeaderSearchClasses,
   getHeaderShellClasses
 } from "@/components/layout/app-header-styles";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { getProfilePath } from "@/lib/profile-paths";
 import { cn } from "@/lib/utils";
@@ -48,14 +49,14 @@ export function AppLayout() {
   const roleLabel = identity?.role === "admin" ? t("common:app.admin") : t("common:app.traveler");
 
   return (
-    <div className="trip-shell min-h-screen text-slate-100">
+    <div className="min-h-screen bg-background text-foreground transition-colors">
       <header className={getHeaderShellClasses(scrolled)}>
         <div className={getHeaderInnerClasses(scrolled)}>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Button
               variant="ghost"
               size="sm"
-              className="shrink-0 text-slate-300 hover:bg-white/5 hover:text-white lg:hidden"
+              className="shrink-0 lg:hidden"
               aria-label={mobileMenuOpen ? t("common:aria.closeNav") : t("common:aria.openNav")}
               onClick={() => setMobileMenuOpen((current) => !current)}
             >
@@ -65,7 +66,7 @@ export function AppLayout() {
             <Link to="/dashboard" className="flex min-w-0 items-center gap-2 sm:gap-3">
               <div
                 className={cn(
-                  "flex shrink-0 items-center justify-center rounded-lg bg-primary text-white transition-all duration-300",
+                  "flex shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-all duration-300",
                   scrolled ? "h-8 w-8 sm:h-9 sm:w-9" : "h-9 w-9 sm:h-10 sm:w-10"
                 )}
               >
@@ -81,8 +82,8 @@ export function AppLayout() {
               <div className="min-w-0">
                 <p
                   className={cn(
-                    "truncate whitespace-nowrap font-display font-bold tracking-tight text-white transition-all duration-300",
-                    scrolled ? "text-sm sm:text-base" : "text-[15px] sm:text-lg"
+                    "truncate whitespace-nowrap font-display font-bold tracking-tight text-foreground transition-all duration-300",
+                    scrolled ? "text-sm sm:text-base" : "text-base sm:text-lg"
                   )}
                 >
                   {t("common:app.title")}
@@ -119,20 +120,21 @@ export function AppLayout() {
             {isAdmin && (
               <Link
                 to="/admin/overview"
-                className="hidden items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-400 transition-all hover:border-white/25 hover:bg-white/[0.08] hover:text-white lg:flex"
+                className="hidden items-center gap-1.5 rounded-lg border border-border bg-card/70 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground transition-all hover:bg-accent hover:text-foreground lg:flex"
               >
                 <Shield className="h-3.5 w-3.5" />
                 {t("navigation:admin")}
               </Link>
             )}
             <LanguageSwitcher className="hidden sm:flex" />
+            <ThemeToggle className="hidden sm:inline-flex" />
             <div className="hidden items-center gap-3 xl:flex">
               <div className={cn("relative", getHeaderSearchClasses(scrolled))}>
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
                   placeholder={t("navigation:searchPlaceholder")}
-                  className="h-9 w-full rounded-full border border-white/10 bg-white/[0.03] pl-9 pr-4 text-xs text-slate-200 outline-none transition-all placeholder:text-slate-500 focus:border-primary/60"
+                  className="h-9 w-full rounded-full border border-input bg-card/65 pl-9 pr-4 text-xs text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary/60"
                 />
               </div>
               {scrolled && (
@@ -149,15 +151,15 @@ export function AppLayout() {
                     avatarUrl={identity.avatarUrl}
                     name={displayName}
                     fallbackSeed={identity.id}
-                    className="h-9 w-9 rounded-full text-xs ring-white/15"
-                    fallbackClassName="border border-white/15 bg-white/[0.04]"
+                    className="h-9 w-9 rounded-full text-xs"
+                    fallbackClassName="border border-border bg-card/70"
                   />
                   <div className={cn("hidden transition-all duration-300", scrolled ? "xl:hidden" : "lg:block")}>
-                    <p className="text-sm font-medium text-white">{displayName}</p>
-                    <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{roleLabel}</p>
+                    <p className="text-sm font-medium text-foreground">{displayName}</p>
+                    <p className="typography-metadata uppercase tracking-[0.18em] text-muted-foreground">{roleLabel}</p>
                   </div>
                 </Link>
-                <Button variant="ghost" size="sm" className="text-slate-300 hover:bg-white/5 hover:text-white" onClick={() => logout()}>
+                <Button variant="ghost" size="sm" onClick={() => logout()}>
                   <LogOut className="mr-1 h-4 w-4" />
                   <span className="hidden sm:inline">{t("navigation:logout")}</span>
                 </Button>
@@ -172,10 +174,10 @@ export function AppLayout() {
           <button
             type="button"
             aria-label={t("common:aria.closeOverlay")}
-            className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden"
+            className="fixed inset-0 z-30 bg-background/60 backdrop-blur-sm lg:hidden"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="trip-glass-nav fixed inset-x-3 top-20 z-40 rounded-[1.35rem] border border-white/10 p-3 shadow-[0_18px_50px_rgba(0,0,0,0.35)] backdrop-blur-xl lg:hidden">
+          <div className="fixed inset-x-3 top-20 z-40 rounded-[1.35rem] border border-border bg-[var(--nav-surface)] p-3 shadow-[var(--surface-shadow)] backdrop-blur-xl lg:hidden">
             <div className="grid gap-2">
               {allNavItems.map((item) => (
                 <NavLink
@@ -184,7 +186,7 @@ export function AppLayout() {
                   className={({ isActive }) =>
                     cn(
                       "inline-flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-colors",
-                      isActive ? "bg-primary/15 text-primary" : "bg-white/[0.03] text-slate-200 hover:bg-white/[0.06]"
+                      isActive ? "bg-primary/12 text-primary" : "bg-card/70 text-foreground hover:bg-accent"
                     )
                   }
                 >
@@ -194,16 +196,20 @@ export function AppLayout() {
               ))}
               {isAdmin && (
                 <>
-                  <div className="my-1 border-t border-white/[0.06]" />
+                  <div className="my-1 border-t border-border/70" />
                   <Link
                     to="/admin/overview"
-                    className="inline-flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-slate-400 transition-colors hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+                    className="inline-flex items-center gap-3 rounded-2xl border border-border bg-card/70 px-4 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   >
                     <Shield className="h-4 w-4" />
                     {t("navigation:admin")}
                   </Link>
                 </>
               )}
+              <div className="flex items-center justify-between gap-2 pt-1 sm:hidden">
+                <LanguageSwitcher className="w-full justify-center" />
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         </>

@@ -16,7 +16,7 @@ export function AdminQnaModerationPage() {
           <CardTitle>Q&A Moderation</CardTitle>
           <CardDescription>Reveal anonymous identity, delete inappropriate items, pin important questions, create polls.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3 text-sm text-slate-700">
+        <CardContent className="space-y-3 text-sm text-foreground">
           <p>Questions loaded: {tableQuery.data?.data?.length ?? 0}</p>
           <Badge variant="secondary">🛡️ Admin badge enabled</Badge>
         </CardContent>

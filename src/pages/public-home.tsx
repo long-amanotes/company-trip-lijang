@@ -260,7 +260,7 @@ export function PublicHomePage() {
     "linear-gradient(180deg, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.86) 100%)";
 
   return (
-    <div className="signin-glass-theme relative min-h-screen overflow-hidden bg-black text-slate-100">
+    <div className="signin-glass-theme relative min-h-screen overflow-hidden bg-[#02060a] text-slate-100">
       <div className="absolute top-4 right-4 z-20">
         <LanguageSwitcher />
       </div>
@@ -303,7 +303,7 @@ export function PublicHomePage() {
           <div className="order-1 lg:order-2 lg:col-span-6 flex flex-col items-center justify-center text-center gap-10 py-12 lg:py-0">
             <div className="space-y-6">
               <motion.p
-                className="text-cta-gradient font-ui tracking-[0.3em] uppercase text-sm font-black"
+                className="typography-label text-cta-gradient tracking-[0.3em] font-black sm:text-xs"
                 initial={fadeUp.initial}
                 animate={fadeUp.animate}
                 transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 0 }}
@@ -311,7 +311,7 @@ export function PublicHomePage() {
                 {t("dashboard:tripTitle")}
               </motion.p>
               <motion.h1
-                className="font-display text-6xl md:text-8xl lg:text-9xl font-bold leading-[1.05] text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)]"
+                className="typography-hero-headline text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)] md:text-7xl lg:text-8xl xl:text-9xl"
                 initial={fadeUp.initial}
                 animate={fadeUp.animate}
                 transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 1 }}
@@ -330,7 +330,7 @@ export function PublicHomePage() {
                 transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 2 }}
               />
               <motion.p
-                className="font-ui text-lg md:text-xl text-slate-200/90 max-w-[520px] mx-auto leading-relaxed font-light"
+                className="typography-hero-subtitle mx-auto max-w-[520px] text-slate-100"
                 initial={fadeUp.initial}
                 animate={fadeUp.animate}
                 transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 3 }}
@@ -393,7 +393,7 @@ export function PublicHomePage() {
               </motion.button>
               <p
                 className={cn(
-                  "max-w-[360px] px-4 text-sm font-ui leading-relaxed text-slate-200/80 transition-all duration-300",
+                  "max-w-[360px] px-4 text-sm font-ui leading-relaxed text-slate-100/88 transition-all duration-300",
                   isLoginPromptActive && "text-white"
                 )}
                 role="status"
@@ -412,7 +412,7 @@ export function PublicHomePage() {
               >
                 <div className="flex items-center gap-3 w-full max-w-[400px]">
                   <div className="h-[1px] flex-1 bg-slate-500/30" />
-                  <span className="text-[10px] font-ui tracking-[0.2em] uppercase text-slate-400 font-semibold">
+                  <span className="typography-label text-slate-300">
                     {t("auth:devOnly")}
                   </span>
                   <div className="h-[1px] flex-1 bg-slate-500/30" />
@@ -423,7 +423,7 @@ export function PublicHomePage() {
                     type="button"
                     onClick={() => handleDebugEnter("admin")}
                     disabled={debugEntering}
-                    className="flex-1 px-4 py-3 rounded-lg border border-slate-500/40 bg-slate-800/40 text-slate-300 text-sm font-ui font-medium hover:bg-slate-700/50 hover:border-slate-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
+                    className="flex-1 rounded-lg border border-slate-500/40 bg-slate-800/40 px-4 py-3 text-sm font-ui font-medium text-slate-200 transition-colors hover:border-slate-300/70 hover:bg-slate-700/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/50 disabled:pointer-events-none disabled:opacity-50"
                   >
                     {debugEntering ? t("auth:signingIn") : t("auth:signInAsAdmin")}
                   </button>
@@ -432,7 +432,7 @@ export function PublicHomePage() {
                     type="button"
                     onClick={() => handleDebugEnter("user")}
                     disabled={debugEntering}
-                    className="flex-1 px-4 py-3 rounded-lg border border-slate-500/40 bg-slate-800/40 text-slate-300 text-sm font-ui font-medium hover:bg-slate-700/50 hover:border-slate-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
+                    className="flex-1 rounded-lg border border-slate-500/40 bg-slate-800/40 px-4 py-3 text-sm font-ui font-medium text-slate-200 transition-colors hover:border-slate-300/70 hover:bg-slate-700/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/50 disabled:pointer-events-none disabled:opacity-50"
                   >
                     {debugEntering ? t("auth:signingIn") : t("auth:signInAsLocalUser")}
                   </button>
@@ -453,7 +453,7 @@ export function PublicHomePage() {
         </div>
 
         {/* Bottom Decoration */}
-        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden lg:flex items-center gap-4 opacity-40 font-ui text-[10px] tracking-[0.5em] uppercase text-white whitespace-nowrap">
+        <div className="typography-label absolute bottom-12 left-1/2 hidden -translate-x-1/2 items-center gap-4 whitespace-nowrap text-slate-100 opacity-60 tracking-[0.5em] lg:flex">
           <span className="w-12 h-[1px] bg-cta-gradient"></span>
           {t("dashboard:exploreBeauty")}
           <span className="w-12 h-[1px] bg-cta-gradient"></span>

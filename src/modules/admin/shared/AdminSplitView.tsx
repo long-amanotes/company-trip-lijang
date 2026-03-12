@@ -17,15 +17,15 @@ export function AdminSplitView({
   rightWidth = "w-[480px]",
 }: AdminSplitViewProps) {
   return (
-    <div className="flex h-[calc(100vh-12rem)] gap-0 overflow-hidden rounded-lg border border-white/[0.06]">
-      <div className={cn("shrink-0 border-r border-white/[0.06] overflow-y-auto custom-scrollbar", leftWidth)}>
+    <div className="flex h-[calc(100vh-12rem)] gap-0 overflow-hidden rounded-lg border border-border/70">
+      <div className={cn("shrink-0 border-r border-border/70 overflow-y-auto custom-scrollbar", leftWidth)}>
         {leftPanel}
       </div>
       <div className="flex-1 overflow-y-auto custom-scrollbar">
         {centerPanel}
       </div>
       {rightPanel && (
-        <div className={cn("shrink-0 border-l border-white/[0.06] overflow-y-auto custom-scrollbar", rightWidth)}>
+        <div className={cn("shrink-0 border-l border-border/70 overflow-y-auto custom-scrollbar", rightWidth)}>
           {rightPanel}
         </div>
       )}

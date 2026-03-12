@@ -54,7 +54,7 @@ function AnonAvatar({ size = "md", id }: { size?: "sm" | "md"; id?: string }) {
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-slate-400 ring-1 ring-white/10",
+        "flex shrink-0 items-center justify-center rounded-full bg-accent/80 text-muted-foreground ring-1 ring-white/10",
         dim
       )}
       aria-label="Anonymous"
@@ -98,14 +98,14 @@ function ReplyComposer({
       ) : (
 <AnonAvatar size="sm" />
         )}
-      <div className="min-w-0 flex-1 rounded-[1.25rem] border border-white/10 bg-white/[0.03] px-4 py-3">
+      <div className="min-w-0 flex-1 rounded-[1.25rem] border border-border bg-card/70 px-4 py-3">
         <Textarea
           autoFocus
           rows={2}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={t("replyPlaceholder")}
-          className="min-h-[56px] resize-none border-0 bg-transparent px-0 py-0 text-sm leading-6 text-white placeholder:text-slate-500 focus-visible:ring-0"
+          className="min-h-[56px] resize-none border-0 bg-transparent px-0 py-0 text-sm leading-6 text-foreground placeholder:text-muted-foreground focus-visible:ring-0"
         />
         <div className="mt-2 flex items-center justify-end gap-2">
           <Button
@@ -113,7 +113,7 @@ function ReplyComposer({
             variant="ghost"
             size="sm"
             onClick={onCancel}
-            className="rounded-full text-slate-400 hover:text-white"
+            className="rounded-full text-muted-foreground hover:text-foreground"
           >
             {t("cancel")}
           </Button>
@@ -178,28 +178,28 @@ function ReplyItem({
           <AnonAvatar size="sm" id={reply.id} />
         )}
         {(reply.children.length > 0 || replyingTo) && (
-          <div className="mt-1.5 w-px flex-1 bg-white/10" />
+          <div className="mt-1.5 w-px flex-1 bg-accent/80" />
         )}
       </div>
 
       {/* Content */}
       <div className="min-w-0 flex-1 space-y-1.5 pb-2">
-        <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
+        <div className="flex flex-wrap items-center gap-1.5 text-sm">
           {reply.author.id ? (
             <Link
               to={getProfilePath(reply.author.id)}
-              className="font-semibold text-white transition-colors hover:text-slate-300"
+              className="font-semibold text-foreground transition-colors hover:text-foreground/85"
             >
               {reply.author.displayName}
             </Link>
           ) : (
-            <span className="font-semibold text-white">{reply.author.displayName}</span>
+            <span className="font-semibold text-foreground">{reply.author.displayName}</span>
           )}
-          <span className="text-slate-600">·</span>
-          <span className="text-slate-500">{formatRelativeTime(reply.createdAt)}</span>
+          <span className="text-muted-foreground/80">·</span>
+          <span className="text-muted-foreground">{formatRelativeTime(reply.createdAt)}</span>
         </div>
 
-        <p className="whitespace-pre-wrap text-sm leading-6 text-slate-200">
+        <p className="whitespace-pre-wrap text-sm leading-6 text-foreground/90">
           {reply.content}
         </p>
 
@@ -207,7 +207,7 @@ function ReplyItem({
           <button
             type="button"
             onClick={() => setReplyingTo((v) => !v)}
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition-colors hover:text-white"
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             <MessageCircle className="h-3.5 w-3.5" />
             {t("reply")}
@@ -225,7 +225,7 @@ function ReplyItem({
 
         {/* Nested children */}
         {reply.children.length > 0 && (
-          <div className="space-y-3 border-l border-white/8 pl-4 pt-2">
+          <div className="space-y-3 border-l border-border/60 pl-4 pt-2">
             {reply.children.map((child) => (
               <ReplyItem
                 key={child.id}
@@ -301,7 +301,7 @@ function QuestionThreadItem({
 
   return (
     <article
-      className="border-b border-white/8 px-5 py-5 last:border-b-0 md:px-6"
+      className="border-b border-border/60 px-5 py-5 last:border-b-0 md:px-6"
     >
       <div className="flex items-start gap-3">
         {/* Left: avatar column with vertical line if replies open */}
@@ -322,30 +322,30 @@ function QuestionThreadItem({
             <AnonAvatar size="md" id={question.id} />
           )}
           {(repliesOpen || replyComposerOpen) && (
-            <div className="mt-2 w-px flex-1 bg-white/10" />
+            <div className="mt-2 w-px flex-1 bg-accent/80" />
           )}
         </div>
 
         {/* Right: content */}
         <div className="min-w-0 flex-1 space-y-2.5">
           {/* Author + time + pinned */}
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
             {question.author.id && !question.isAnonymous ? (
               <Link
                 to={getProfilePath(question.author.id)}
-                className="font-semibold text-white transition-colors hover:text-slate-300"
+                className="font-semibold text-foreground transition-colors hover:text-foreground/85"
               >
                 {question.author.displayName}
               </Link>
             ) : (
-              <span className="font-semibold text-slate-300">{t("anonymous")}</span>
+              <span className="font-semibold text-foreground/85">{t("anonymous")}</span>
             )}
-            <span className="text-slate-600">·</span>
-            <span className="text-slate-500">{formatRelativeTime(question.createdAt)}</span>
+            <span className="text-muted-foreground/80">·</span>
+            <span className="text-muted-foreground">{formatRelativeTime(question.createdAt)}</span>
             {question.isPinned && (
               <>
-                <span className="text-slate-600">·</span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-primary">
+                <span className="text-muted-foreground/80">·</span>
+                <span className="inline-flex items-center gap-1 typography-metadata font-semibold uppercase tracking-wide text-primary">
                   <Pin className="h-3 w-3" />
                   {t("pinned")}
                 </span>
@@ -354,7 +354,7 @@ function QuestionThreadItem({
           </div>
 
           {/* Question body */}
-          <p className="whitespace-pre-wrap text-[15px] leading-7 text-slate-100">
+          <p className="whitespace-pre-wrap text-base leading-7 text-foreground">
             {question.content}
           </p>
 
@@ -368,8 +368,8 @@ function QuestionThreadItem({
               className={cn(
                 "inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm transition-colors",
                 identity
-                  ? "text-slate-400 hover:bg-white/[0.05] hover:text-rose-400"
-                  : "cursor-default text-slate-500",
+                  ? "text-muted-foreground hover:bg-accent/60 hover:text-rose-400"
+                  : "cursor-default text-muted-foreground",
                 liked && "text-rose-400"
               )}
             >
@@ -386,8 +386,8 @@ function QuestionThreadItem({
                 aria-label="Reply"
                 onClick={() => setReplyComposerOpen((v) => !v)}
                 className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white",
-                  replyComposerOpen && "text-white"
+                  "inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground",
+                  replyComposerOpen && "text-foreground"
                 )}
               >
                 <MessageCircle className="h-4 w-4" />
@@ -399,7 +399,7 @@ function QuestionThreadItem({
               <button
                 type="button"
                 onClick={handleToggleReplies}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-xs text-slate-500 transition-colors hover:bg-white/[0.05] hover:text-white"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
               >
                 {repliesOpen ? (
                   <ChevronUp className="h-3.5 w-3.5" />
@@ -432,16 +432,16 @@ function QuestionThreadItem({
             <div className="space-y-3">
               {[0, 1].map((i) => (
                 <div key={i} className="flex gap-3">
-                  <div className="h-8 w-8 shrink-0 rounded-full bg-white/[0.06]" />
+                  <div className="h-8 w-8 shrink-0 rounded-full bg-accent/70" />
                   <div className="min-w-0 flex-1 space-y-2 pt-1">
-                    <div className="h-3 w-24 rounded-full bg-white/[0.06]" />
-                    <div className="h-3 w-full rounded-full bg-white/[0.04]" />
+                    <div className="h-3 w-24 rounded-full bg-accent/70" />
+                    <div className="h-3 w-full rounded-full bg-card/80" />
                   </div>
                 </div>
               ))}
             </div>
           ) : replies.length > 0 ? (
-            <div className="space-y-4 border-l border-white/8 pl-4">
+            <div className="space-y-4 border-l border-border/60 pl-4">
               {replies.map((reply) => (
                 <ReplyItem
                   key={reply.id}
@@ -483,7 +483,7 @@ function QnaComposer({
   };
 
   return (
-    <div className="border-b border-white/8 px-5 pb-5 pt-4 md:px-6">
+    <div className="border-b border-border/60 px-5 pb-5 pt-4 md:px-6">
       <div className="flex items-start gap-3">
         {/* Avatar */}
         <div className="w-10 shrink-0">
@@ -506,7 +506,7 @@ function QnaComposer({
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder={t("askPlaceholder")}
-            className="min-h-[64px] resize-none border-0 bg-transparent px-0 py-0 text-[15px] leading-7 text-white placeholder:text-slate-500 focus-visible:ring-0"
+            className="min-h-[64px] resize-none border-0 bg-transparent px-0 py-0 text-base leading-7 text-foreground placeholder:text-muted-foreground focus-visible:ring-0"
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
                 void handleSubmit();
@@ -515,15 +515,15 @@ function QnaComposer({
           />
 
           {question.trim() && (
-            <div className="mt-3 flex items-center justify-between border-t border-white/8 pt-3">
+            <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-3">
               <label className="flex cursor-pointer items-center gap-2 group">
                 <input
                   type="checkbox"
-                  className="rounded border-white/20 bg-transparent text-primary focus:ring-primary"
+                  className="rounded border-border bg-transparent text-primary focus:ring-primary"
                   checked={isAnonymous}
                   onChange={(e) => setIsAnonymous(e.target.checked)}
                 />
-                <span className="text-xs text-slate-400 transition-colors group-hover:text-slate-200">
+                <span className="text-xs text-muted-foreground transition-colors group-hover:text-foreground/90">
                   {t("postAnonymously")}
                 </span>
               </label>
@@ -551,10 +551,10 @@ function QnaEmptyState() {
   const { t } = useTranslation("qna");
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-      <MessageCircle className="h-10 w-10 text-white/20" strokeWidth={1.25} />
+      <MessageCircle className="h-10 w-10 text-foreground/20" strokeWidth={1.25} />
       <div className="space-y-1">
-        <p className="text-sm font-medium text-slate-300">{t("noQuestions")}</p>
-        <p className="text-xs text-slate-500">{t("noQuestionsSub")}</p>
+        <p className="text-sm font-medium text-foreground/85">{t("noQuestions")}</p>
+        <p className="text-xs text-muted-foreground">{t("noQuestionsSub")}</p>
       </div>
     </div>
   );
@@ -567,19 +567,19 @@ function QnaFeedSkeleton() {
     <div className="divide-y divide-white/8">
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex items-start gap-3 px-5 py-5 md:px-6">
-          <div className="h-10 w-10 shrink-0 rounded-full bg-white/[0.06]" />
+          <div className="h-10 w-10 shrink-0 rounded-full bg-accent/70" />
           <div className="min-w-0 flex-1 space-y-2.5 pt-1">
             <div className="flex items-center gap-2">
-              <div className="h-3.5 w-20 rounded-full bg-white/[0.06]" />
-              <div className="h-3 w-6 rounded-full bg-white/[0.04]" />
+              <div className="h-3.5 w-20 rounded-full bg-accent/70" />
+              <div className="h-3 w-6 rounded-full bg-card/80" />
             </div>
             <div className="space-y-1.5">
-              <div className="h-4 w-full rounded-full bg-white/[0.05]" />
-              <div className="h-4 w-4/5 rounded-full bg-white/[0.04]" />
+              <div className="h-4 w-full rounded-full bg-accent/60" />
+              <div className="h-4 w-4/5 rounded-full bg-card/80" />
             </div>
             <div className="flex items-center gap-3">
-              <div className="h-3 w-8 rounded-full bg-white/[0.04]" />
-              <div className="h-3 w-8 rounded-full bg-white/[0.04]" />
+              <div className="h-3 w-8 rounded-full bg-card/80" />
+              <div className="h-3 w-8 rounded-full bg-card/80" />
             </div>
           </div>
         </div>
@@ -595,22 +595,22 @@ function LivePollPanel({ poll }: { poll: QnaPollItem }) {
   const total = poll.totalVotes || 1;
 
   return (
-    <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.03] p-5">
+    <div className="rounded-[1.5rem] border border-border bg-card/70 p-5">
       <div className="mb-4 flex items-center gap-2">
         <BarChart3 className="h-4 w-4 text-primary" />
-        <h3 className="text-sm font-semibold text-white">{t("livePoll")}</h3>
+        <h3 className="text-sm font-semibold text-foreground">{t("livePoll")}</h3>
       </div>
-      <p className="mb-4 text-sm font-medium text-slate-200">{poll.question}</p>
+      <p className="mb-4 text-sm font-medium text-foreground/90">{poll.question}</p>
       <div className="space-y-2.5">
         {poll.options.map((opt) => {
           const pct = Math.round((opt.voteCount / total) * 100);
           return (
             <div key={opt.id} className="space-y-1">
-              <div className="flex items-center justify-between text-[13px]">
-                <span className="text-slate-300">{opt.text}</span>
-                <span className="text-slate-500">{pct}%</span>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-foreground/85">{opt.text}</span>
+                <span className="text-muted-foreground">{pct}%</span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-accent/70">
                 <div
                   className="h-full rounded-full bg-primary/60 transition-all duration-500"
                   style={{ width: `${pct}%` }}
@@ -620,7 +620,7 @@ function LivePollPanel({ poll }: { poll: QnaPollItem }) {
           );
         })}
       </div>
-      <p className="mt-4 text-[11px] text-slate-600">
+      <p className="mt-4 typography-metadata text-muted-foreground/80">
         {poll.totalVotes} {t("votes")}
       </p>
     </div>
@@ -654,7 +654,7 @@ export function QnaPage() {
         {/* ── Main feed column ── */}
         <div className="min-w-0 flex-1">
           {/* Feed container — Threads-like bordered box */}
-          <div className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.05),transparent_55%),linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.015))] backdrop-blur-sm">
+          <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card/75 backdrop-blur-sm">
             {/* Composer */}
             <QnaComposer
               identity={identity}

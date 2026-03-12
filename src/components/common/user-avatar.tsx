@@ -54,7 +54,7 @@ export function UserAvatar({
         src={avatarUrl}
         alt={alt ?? `${name} avatar`}
         referrerPolicy="no-referrer"
-        className={cn("aspect-square shrink-0 rounded-full object-cover ring-1 ring-white/10 shadow-inner", className)}
+        className={cn("aspect-square shrink-0 rounded-full object-cover ring-1 ring-border shadow-inner", className)}
         onError={() => setImageFailed(true)}
       />
     );
@@ -66,7 +66,7 @@ export function UserAvatar({
         src={poolUrl}
         alt={alt ?? `${name} avatar`}
         referrerPolicy="no-referrer"
-        className={cn("aspect-square shrink-0 rounded-full object-cover ring-1 ring-white/10 shadow-inner", className)}
+        className={cn("aspect-square shrink-0 rounded-full object-cover ring-1 ring-border shadow-inner", className)}
         onError={() => setPoolImageFailed(true)}
       />
     );
@@ -75,7 +75,7 @@ export function UserAvatar({
   return (
     <div
       className={cn(
-        "flex aspect-square shrink-0 items-center justify-center rounded-full bg-white/[0.08] font-semibold text-white ring-1 ring-white/10 shadow-inner",
+        "flex aspect-square shrink-0 items-center justify-center rounded-full bg-card font-semibold text-foreground ring-1 ring-border shadow-inner",
         className,
         fallbackClassName
       )}

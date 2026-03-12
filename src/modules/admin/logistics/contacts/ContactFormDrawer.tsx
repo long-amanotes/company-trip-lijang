@@ -79,8 +79,8 @@ export function ContactFormDrawer({ open, onClose, contact, onCreate, onUpdate }
     }
   };
 
-  const inputCls = "h-8 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-white/15";
-  const labelCls = "text-[10px] font-semibold uppercase tracking-wider text-slate-500";
+  const inputCls = "h-8 w-full rounded-lg border border-border/70 bg-card/70 px-3 text-xs text-foreground/90 outline-none placeholder:text-muted-foreground/80 focus:border-border";
+  const labelCls = "typography-label font-semibold uppercase tracking-wider text-muted-foreground";
 
   return (
     <AdminDrawer open={open} onClose={onClose} title={contact ? "Edit Contact" : "Add Contact"}>
@@ -117,17 +117,17 @@ export function ContactFormDrawer({ open, onClose, contact, onCreate, onUpdate }
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs text-slate-300">
+          <label className="flex items-center gap-2 rounded-lg border border-border/70 bg-card/70 px-3 py-2 text-xs text-foreground/85">
             <input type="checkbox" checked={form.is_hotline} onChange={(event) => setForm((current) => ({ ...current, is_hotline: event.target.checked }))} />
             Hotline
           </label>
-          <label className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs text-slate-300">
+          <label className="flex items-center gap-2 rounded-lg border border-border/70 bg-card/70 px-3 py-2 text-xs text-foreground/85">
             <input type="checkbox" checked={form.is_active} onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))} />
             Active
           </label>
         </div>
 
-        <button type="submit" disabled={saving} className="w-full rounded-lg bg-white py-2.5 text-xs font-semibold text-black hover:bg-slate-200 disabled:opacity-50">
+        <button type="submit" disabled={saving} className="w-full rounded-lg bg-primary py-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
           {saving ? "Saving..." : contact ? "Update Contact" : "Create Contact"}
         </button>
       </form>

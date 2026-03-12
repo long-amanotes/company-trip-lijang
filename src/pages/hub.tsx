@@ -24,7 +24,7 @@ export function HubPage() {
                 <Button variant="outline" size="sm"><MapPin className="mr-1 h-4 w-4" /> Check-in</Button>
                 <Button variant="outline" size="sm"><Smile className="mr-1 h-4 w-4" /> Mention</Button>
               </div>
-              <p className="text-xs text-slate-500">Media upload dùng bucket `social-media`, resumable upload cho file lớn &gt; 6MB.</p>
+              <p className="text-xs text-muted-foreground">Media upload dùng bucket `social-media`, resumable upload cho file lớn &gt; 6MB.</p>
             </CardContent>
           </Card>
 
@@ -34,16 +34,16 @@ export function HubPage() {
                 <CardTitle className="text-lg">Nguyen Anh • {item}h ago</CardTitle>
                 <CardDescription>Check-in tại phố cổ Lijiang với team content.</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm text-slate-700">
+              <CardContent className="space-y-3 text-sm text-foreground">
                 <p>Không khí rất đẹp và lạnh nhẹ buổi tối. Recommend jacket mỏng.</p>
                 <div className="flex gap-2">
                   <Badge>Like</Badge>
                   <Badge variant="secondary">Love</Badge>
                   <Badge variant="outline">Haha</Badge>
                 </div>
-                <div className="rounded-lg border bg-white/70 p-3">
+                <div className="rounded-lg border bg-background/75 p-3">
                   <p className="font-medium">2-level comments</p>
-                  <p className="text-xs text-slate-500">Comment → Reply depth max = 2.</p>
+                  <p className="text-xs text-muted-foreground">Comment → Reply depth max = 2.</p>
                 </div>
               </CardContent>
             </Card>
@@ -55,7 +55,7 @@ export function HubPage() {
             <CardTitle>Realtime Activity</CardTitle>
             <CardDescription>Feed updates sẽ chạy realtime qua Supabase `postgres_changes`.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3 text-sm text-slate-700">
+          <CardContent className="space-y-3 text-sm text-foreground">
             <p>• New post</p>
             <p>• New comment/reply</p>
             <p>• Reaction changes</p>

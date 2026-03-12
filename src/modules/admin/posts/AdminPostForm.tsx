@@ -37,9 +37,9 @@ export function AdminPostForm({
       <CardContent className="grid gap-4">
         <div className="grid gap-4 md:grid-cols-2">
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-700">{t("postType")}</span>
+            <span className="font-medium text-foreground">{t("postType")}</span>
             <select
-              className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+              className="h-10 rounded-xl border border-slate-300 bg-background/80 px-3 text-sm text-foreground"
               value={value.postType}
               onChange={(event) => onChange({ ...value, postType: event.target.value as PostFormValues["postType"], isPinned: event.target.value === "announcement" ? value.isPinned : false })}
             >
@@ -51,9 +51,9 @@ export function AdminPostForm({
           </label>
 
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-700">{t("status")}</span>
+            <span className="font-medium text-foreground">{t("status")}</span>
             <select
-              className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+              className="h-10 rounded-xl border border-slate-300 bg-background/80 px-3 text-sm text-foreground"
               value={value.status}
               onChange={(event) => onChange({ ...value, status: event.target.value as PostFormValues["status"] })}
             >
@@ -65,14 +65,14 @@ export function AdminPostForm({
         </div>
 
         <label className="grid gap-2 text-sm">
-          <span className="font-medium text-slate-700">{t("title")}</span>
+          <span className="font-medium text-foreground">{t("title")}</span>
           <Input value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} placeholder={t("optionalTitle")} />
         </label>
 
         {value.postType === "announcement" && (
           <div className="grid gap-4 md:grid-cols-2">
             <label className="grid gap-2 text-sm">
-              <span className="font-medium text-slate-700">Author email</span>
+              <span className="font-medium text-foreground">Author email</span>
               <Input
                 value={value.authorEmail}
                 onChange={(event) => onChange({ ...value, authorEmail: event.target.value })}
@@ -86,13 +86,13 @@ export function AdminPostForm({
                 checked={value.preserveOriginalAuthor}
                 onChange={(event) => onChange({ ...value, preserveOriginalAuthor: event.target.checked })}
               />
-              <span className="font-medium text-slate-700">Preserve original author</span>
+              <span className="font-medium text-foreground">Preserve original author</span>
             </label>
           </div>
         )}
 
         <label className="grid gap-2 text-sm">
-          <span className="font-medium text-slate-700">{t("content")}</span>
+          <span className="font-medium text-foreground">{t("content")}</span>
           <Textarea
             rows={6}
             value={value.content}
@@ -103,9 +103,9 @@ export function AdminPostForm({
 
         <div className="grid gap-4 md:grid-cols-2">
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-700">Visibility</span>
+            <span className="font-medium text-foreground">Visibility</span>
             <select
-              className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+              className="h-10 rounded-xl border border-slate-300 bg-background/80 px-3 text-sm text-foreground"
               value={value.visibility}
               onChange={(event) => onChange({ ...value, visibility: event.target.value as PostFormValues["visibility"] })}
             >
@@ -115,7 +115,7 @@ export function AdminPostForm({
           </label>
 
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-700">Published at</span>
+            <span className="font-medium text-foreground">Published at</span>
             <Input
               type="datetime-local"
               value={value.publishedAt}
@@ -127,9 +127,9 @@ export function AdminPostForm({
         {value.postType === "announcement" && (
           <div className="grid gap-4 md:grid-cols-2">
             <label className="grid gap-2 text-sm">
-              <span className="font-medium text-slate-700">Content format</span>
+              <span className="font-medium text-foreground">Content format</span>
               <select
-                className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+                className="h-10 rounded-xl border border-slate-300 bg-background/80 px-3 text-sm text-foreground"
                 value={value.contentFormat}
                 onChange={(event) => onChange({ ...value, contentFormat: event.target.value as PostFormValues["contentFormat"] })}
               >
@@ -139,9 +139,9 @@ export function AdminPostForm({
             </label>
 
             <label className="grid gap-2 text-sm">
-              <span className="font-medium text-slate-700">Announcement severity</span>
+              <span className="font-medium text-foreground">Announcement severity</span>
               <select
-                className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+                className="h-10 rounded-xl border border-slate-300 bg-background/80 px-3 text-sm text-foreground"
                 value={value.announcementSeverity}
                 onChange={(event) => onChange({ ...value, announcementSeverity: event.target.value as PostFormValues["announcementSeverity"] })}
               >
@@ -161,11 +161,11 @@ export function AdminPostForm({
               disabled={value.postType !== "announcement"}
               onChange={(event) => onChange({ ...value, isPinned: event.target.checked })}
             />
-            <span className="font-medium text-slate-700">Pin announcement</span>
+            <span className="font-medium text-foreground">Pin announcement</span>
           </label>
 
           <label className="grid gap-2 text-sm">
-            <span className="font-medium text-slate-700">Pin priority</span>
+            <span className="font-medium text-foreground">Pin priority</span>
             <Input
               type="number"
               min={0}
@@ -184,7 +184,7 @@ export function AdminPostForm({
               disabled
               readOnly
             />
-            <span className="font-medium text-slate-700">Published non-admin announcements show on public landing automatically (max 3)</span>
+            <span className="font-medium text-foreground">Published non-admin announcements show on public landing automatically (max 3)</span>
           </label>
         )}
 

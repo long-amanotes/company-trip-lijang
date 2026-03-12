@@ -49,7 +49,7 @@ export function PresenceWidget({ pagePath, postId, profileId, questionId, classN
 
   return (
     <div className={className}>
-      <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
+      <p className="mb-1.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground/80">
         {viewers.length === 1 ? "1 person viewing" : `${viewers.length} people viewing`}
       </p>
       <div className="flex flex-wrap gap-1.5">

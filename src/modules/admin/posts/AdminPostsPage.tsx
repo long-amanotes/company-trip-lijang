@@ -160,9 +160,9 @@ export function AdminPostsPage() {
             <CardContent className="space-y-4">
               <div className="grid gap-3">
                 <label className="grid gap-2 text-sm">
-                  <span className="font-medium text-slate-700">Filter by type</span>
+                  <span className="font-medium text-foreground">Filter by type</span>
                   <select
-                    className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+                    className="h-10 rounded-xl border border-slate-300 bg-background/80 px-3 text-sm text-foreground"
                     value={postTypeFilter}
                     onChange={(event) => setPostTypeFilter(event.target.value as PostType | "all")}
                   >
@@ -175,9 +175,9 @@ export function AdminPostsPage() {
                 </label>
 
                 <label className="grid gap-2 text-sm">
-                  <span className="font-medium text-slate-700">Filter by status</span>
+                  <span className="font-medium text-foreground">Filter by status</span>
                   <select
-                    className="h-10 rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-slate-900"
+                    className="h-10 rounded-xl border border-slate-300 bg-background/80 px-3 text-sm text-foreground"
                     value={statusFilter}
                     onChange={(event) => setStatusFilter(event.target.value as PostStatus | "all")}
                   >
@@ -202,21 +202,21 @@ export function AdminPostsPage() {
               </Button>
 
               <div className="space-y-3">
-                {adminPostsQuery.isLoading && Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-24 rounded-2xl border border-white/60 bg-white/60" />)}
+                {adminPostsQuery.isLoading && Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-24 rounded-2xl border border-border/600 bg-background/65" />)}
                 {!adminPostsQuery.isLoading &&
                   filteredPosts.map((post) => (
                     <button
                       key={post.id}
                       type="button"
-                      className={`w-full rounded-[1.15rem] border p-4 text-left transition-colors ${post.id === selectedPostId ? "border-cyan-500 bg-cyan-50/70" : "border-white/70 bg-white/75 hover:bg-white"}`}
+                      className={`w-full rounded-[1.15rem] border p-4 text-left transition-colors ${post.id === selectedPostId ? "border-cyan-500 bg-cyan-50/70" : "border-border bg-background/78 hover:bg-primary"}`}
                       onClick={() => setSelectedPostId(post.id)}
                     >
-                      <p className="text-xs uppercase tracking-[0.18em] text-slate-500">{post.postType}</p>
-                      <p className="mt-2 font-semibold text-slate-900">{post.title || post.content.slice(0, 40)}</p>
-                      <p className="mt-2 text-sm text-slate-600">{post.status} · {post.isPinned ? `Pin ${post.pinPriority}` : "Not pinned"}</p>
+                      <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{post.postType}</p>
+                      <p className="mt-2 font-semibold text-foreground">{post.title || post.content.slice(0, 40)}</p>
+                      <p className="mt-2 text-sm text-muted-foreground/80">{post.status} · {post.isPinned ? `Pin ${post.pinPriority}` : "Not pinned"}</p>
                     </button>
                   ))}
-                {!adminPostsQuery.isLoading && filteredPosts.length === 0 && <p className="text-sm text-slate-500">No posts match the current filters.</p>}
+                {!adminPostsQuery.isLoading && filteredPosts.length === 0 && <p className="text-sm text-muted-foreground">No posts match the current filters.</p>}
               </div>
             </CardContent>
           </Card>

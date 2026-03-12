@@ -13,7 +13,7 @@ export function NotFoundPage() {
           <CardTitle className="text-3xl">404</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-slate-600">{t("notFoundDescription")}</p>
+          <p className="text-sm text-muted-foreground/80">{t("notFoundDescription")}</p>
           <Button asChild>
             <Link to="/">{t("common:actions.backToHome")}</Link>
           </Button>

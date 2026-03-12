@@ -14,22 +14,22 @@ interface HomeFeedProps {
 export function HomeFeed({ posts, loading = false, error = null }: HomeFeedProps) {
   const { t } = useTranslation("errors");
   return (
-    <div className="overflow-hidden rounded-[2rem] border border-white/8 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_45%),linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.015))] backdrop-blur-md">
+    <div className="overflow-hidden rounded-[2rem] border border-border/60 bg-card/75 backdrop-blur-md">
       <PostComposer />
 
-      <div className="border-t border-white/8">
+      <div className="border-t border-border/60">
         {loading &&
           Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="flex gap-4 border-b border-white/8 px-5 py-5 md:px-6">
-              <div className="h-10 w-10 shrink-0 rounded-full bg-white/[0.08]" />
+            <div key={index} className="flex gap-4 border-b border-border/60 px-5 py-5 md:px-6">
+              <div className="h-10 w-10 shrink-0 rounded-full bg-accent/80" />
               <div className="min-w-0 flex-1 space-y-3">
-                <div className="h-4 w-40 rounded-full bg-white/[0.08]" />
-                <div className="h-4 w-full rounded-full bg-white/[0.05]" />
-                <div className="h-4 w-4/5 rounded-full bg-white/[0.05]" />
+                <div className="h-4 w-40 rounded-full bg-accent/80" />
+                <div className="h-4 w-full rounded-full bg-accent/60" />
+                <div className="h-4 w-4/5 rounded-full bg-accent/60" />
                 <div className="flex gap-3 pt-2">
-                  <div className="h-8 w-8 rounded-full bg-white/[0.05]" />
-                  <div className="h-8 w-8 rounded-full bg-white/[0.05]" />
-                  <div className="h-8 w-8 rounded-full bg-white/[0.05]" />
+                  <div className="h-8 w-8 rounded-full bg-accent/60" />
+                  <div className="h-8 w-8 rounded-full bg-accent/60" />
+                  <div className="h-8 w-8 rounded-full bg-accent/60" />
                 </div>
               </div>
             </div>
@@ -48,7 +48,7 @@ export function HomeFeed({ posts, loading = false, error = null }: HomeFeedProps
         )}
 
         {!loading && !error && posts.length === 0 && (
-          <div className="px-5 py-8 text-sm text-slate-400 md:px-6">
+          <div className="px-5 py-8 text-sm text-muted-foreground md:px-6">
             {t("noPostsYet")}
           </div>
         )}

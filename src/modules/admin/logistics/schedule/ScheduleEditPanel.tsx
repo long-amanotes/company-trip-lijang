@@ -54,11 +54,11 @@ export function ScheduleEditPanel({ item, onUpdate, onDelete, onUploadImage, onD
     }
   };
 
-  const inputCls = "h-8 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-white/15";
-  const labelCls = "text-[10px] font-semibold uppercase tracking-wider text-slate-500";
+  const inputCls = "h-8 w-full rounded-lg border border-border/70 bg-card/70 px-3 text-xs text-foreground/90 outline-none placeholder:text-muted-foreground/80 focus:border-border";
+  const labelCls = "typography-label font-semibold uppercase tracking-wider text-muted-foreground";
 
   return (
-    <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
+    <div className="rounded-lg border border-border/70 bg-card/60 p-4">
       <div className="space-y-3">
         <div>
           <label className={labelCls}>Title</label>
@@ -75,7 +75,7 @@ export function ScheduleEditPanel({ item, onUpdate, onDelete, onUploadImage, onD
                   time_block: e.target.value as "morning" | "afternoon" | "evening",
                 }))
               }
-              className={inputCls + " [&>option]:bg-slate-900"}
+              className={inputCls + " [&>option]:bg-background"}
             >
               <option value="morning">Morning</option>
               <option value="afternoon">Afternoon</option>
@@ -115,7 +115,7 @@ export function ScheduleEditPanel({ item, onUpdate, onDelete, onUploadImage, onD
         <button type="button" onClick={() => setConfirmDelete(true)} className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs text-red-400 hover:bg-red-500/10">
           <Trash2 className="h-3.5 w-3.5" /> Delete
         </button>
-        <button type="button" onClick={handleSave} disabled={saving} className="flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-slate-200 disabled:opacity-50">
+        <button type="button" onClick={handleSave} disabled={saving} className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
           <Save className="h-3.5 w-3.5" /> {saving ? "Saving..." : "Save Changes"}
         </button>
       </div>

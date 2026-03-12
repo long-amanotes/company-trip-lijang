@@ -101,7 +101,7 @@ function Avatar({
 function PostTypeLabel({ post }: { post: FeedPost }) {
   if (post.postType === "announcement") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/[0.08] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+      <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/[0.08] px-2.5 py-1 typography-label font-semibold uppercase tracking-[0.16em] text-primary">
         <Pin className="h-3 w-3" />
         {post.isPinned ? "Pinned announcement" : "Announcement"}
       </span>
@@ -110,7 +110,7 @@ function PostTypeLabel({ post }: { post: FeedPost }) {
 
   if (post.postType === "photo") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+      <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card/70 px-2.5 py-1 typography-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">
         <ImageIcon className="h-3 w-3" />
         Photo update
       </span>
@@ -154,7 +154,7 @@ function PostMediaGrid({ post, onOpen }: { post: FeedPost; onOpen: (index: numbe
             className="h-40 w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
           />
           {index === previewMedia.length - 1 && post.media.length > previewMedia.length && (
-            <div className="absolute inset-0 flex items-center justify-center bg-slate-950/45 text-xl font-semibold text-white">
+            <div className="absolute inset-0 flex items-center justify-center bg-background/45 text-xl font-semibold text-foreground">
               +{post.media.length - previewMedia.length}
             </div>
           )}
@@ -184,14 +184,14 @@ function CommentComposer({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="rounded-[1.25rem] border border-white/8 bg-white/[0.02] px-4 py-3">
+    <div className="rounded-[1.25rem] border border-border/60 bg-card/60 px-4 py-3">
       <Textarea
         autoFocus={autoFocus}
         rows={2}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="min-h-[74px] resize-none border-0 bg-transparent px-0 py-0 text-sm leading-6 text-white placeholder:text-slate-500 focus-visible:ring-0"
+        className="min-h-[74px] resize-none border-0 bg-transparent px-0 py-0 text-sm leading-6 text-foreground placeholder:text-muted-foreground focus-visible:ring-0"
       />
       <div className="mt-3 flex items-center justify-end gap-2">
         {onCancel && (
@@ -233,10 +233,10 @@ function ThreadedComments({
       <div className="space-y-4">
         {Array.from({ length: 2 }).map((_, index) => (
           <div key={index} className="flex gap-3">
-            <div className="h-8 w-8 rounded-full bg-white/[0.08]" />
+            <div className="h-8 w-8 rounded-full bg-accent/80" />
             <div className="min-w-0 flex-1 space-y-2">
-              <div className="h-4 w-24 rounded-full bg-white/[0.08]" />
-              <div className="h-4 w-full rounded-full bg-white/[0.05]" />
+              <div className="h-4 w-24 rounded-full bg-accent/80" />
+              <div className="h-4 w-full rounded-full bg-accent/60" />
             </div>
           </div>
         ))}
@@ -245,7 +245,7 @@ function ThreadedComments({
   }
 
   if (threads.length === 0) {
-    return <p className="text-sm text-slate-500">No replies yet. Start the thread.</p>;
+    return <p className="text-sm text-muted-foreground">No replies yet. Start the thread.</p>;
   }
 
   return (
@@ -256,24 +256,24 @@ function ThreadedComments({
             <Link to={getProfilePath(comment.author.id)} className="transition-transform hover:scale-[1.03]">
               <Avatar avatarUrl={comment.author.avatarUrl} name={comment.author.name} fallbackSeed={comment.author.id} size="sm" />
             </Link>
-            {comment.replies.length > 0 && <div className="mt-2 w-px flex-1 bg-white/10" />}
+            {comment.replies.length > 0 && <div className="mt-2 w-px flex-1 bg-accent/80" />}
           </div>
 
           <div className="min-w-0 flex-1 space-y-2">
             <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                <Link to={getProfilePath(comment.author.id)} className="font-semibold text-white transition-colors hover:text-slate-300">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <Link to={getProfilePath(comment.author.id)} className="font-semibold text-foreground transition-colors hover:text-foreground/85">
                   {comment.author.name}
                 </Link>
-                <span className="text-slate-600">·</span>
-                <span className="text-slate-500">{formatRelativeTime(comment.created_at, comment.created_at)}</span>
+                <span className="text-muted-foreground/80">·</span>
+                <span className="text-muted-foreground">{formatRelativeTime(comment.created_at, comment.created_at)}</span>
               </div>
-              <p className="whitespace-pre-wrap text-sm leading-6 text-slate-300">{comment.content}</p>
+              <p className="whitespace-pre-wrap text-sm leading-6 text-foreground/85">{comment.content}</p>
             </div>
 
             <button
               type="button"
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition-colors hover:text-white"
+              className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
               onClick={() => onReply(comment.id)}
             >
               <Reply className="h-3.5 w-3.5" />
@@ -294,21 +294,21 @@ function ThreadedComments({
             )}
 
             {comment.replies.length > 0 && (
-              <div className="space-y-4 border-l border-white/8 pl-4">
+              <div className="space-y-4 border-l border-border/60 pl-4">
                 {comment.replies.map((reply) => (
                   <div key={reply.id} className="flex items-start gap-3">
                     <Link to={getProfilePath(reply.author.id)} className="transition-transform hover:scale-[1.03]">
                       <Avatar avatarUrl={reply.author.avatarUrl} name={reply.author.name} fallbackSeed={reply.author.id} size="sm" />
                     </Link>
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                        <Link to={getProfilePath(reply.author.id)} className="font-semibold text-white transition-colors hover:text-slate-300">
+                      <div className="flex flex-wrap items-center gap-2 text-sm">
+                        <Link to={getProfilePath(reply.author.id)} className="font-semibold text-foreground transition-colors hover:text-foreground/85">
                           {reply.author.name}
                         </Link>
-                        <span className="text-slate-600">·</span>
-                        <span className="text-slate-500">{formatRelativeTime(reply.created_at, reply.created_at)}</span>
+                        <span className="text-muted-foreground/80">·</span>
+                        <span className="text-muted-foreground">{formatRelativeTime(reply.created_at, reply.created_at)}</span>
                       </div>
-                      <p className="whitespace-pre-wrap text-sm leading-6 text-slate-300">{reply.content}</p>
+                      <p className="whitespace-pre-wrap text-sm leading-6 text-foreground/85">{reply.content}</p>
                     </div>
                   </div>
                 ))}
@@ -339,8 +339,8 @@ function ActionButton({
       type="button"
       aria-label={label}
       className={cn(
-        "inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white disabled:cursor-not-allowed disabled:opacity-50",
-        active && "text-white"
+        "inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50",
+        active && "text-foreground"
       )}
       onClick={onClick}
       disabled={disabled}
@@ -366,7 +366,7 @@ function ActionLink({
       to={to}
       aria-label={label}
       onClick={onClick}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
     >
       {children}
     </Link>
@@ -529,18 +529,18 @@ export function PostCard({
 
   if (post.postType === "system") {
     return (
-      <article id={`post-${post.id}`} className="border-b border-white/8 px-5 py-5 last:border-b-0 md:px-6">
+      <article id={`post-${post.id}`} className="border-b border-border/60 px-5 py-5 last:border-b-0 md:px-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-slate-400 ring-1 ring-white/10">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/70 text-muted-foreground ring-1 ring-white/10">
             <BellRing className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-[13px]">
-              <span className="font-semibold text-white">Trip system</span>
-              <span className="text-slate-600">·</span>
-              <span className="text-slate-500">{relativeTime}</span>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-semibold text-foreground">Trip system</span>
+              <span className="text-muted-foreground/80">·</span>
+              <span className="text-muted-foreground">{relativeTime}</span>
             </div>
-            <p className="text-sm leading-6 text-slate-300">{post.title || post.content}</p>
+            <p className="text-sm leading-6 text-foreground/85">{post.title || post.content}</p>
           </div>
         </div>
       </article>
@@ -549,8 +549,8 @@ export function PostCard({
 
   const articleClasses = cn(
     detailMode
-      ? "overflow-hidden rounded-[2rem] border border-white/8 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_45%),linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.015))] backdrop-blur-md"
-      : "border-b border-white/8 px-5 py-5 last:border-b-0 md:px-6"
+      ? "overflow-hidden rounded-[2rem] border border-border/60 bg-card/75 backdrop-blur-md"
+      : "border-b border-border/60 px-5 py-5 last:border-b-0 md:px-6"
   );
 
   const articleBodyClasses = cn("flex items-start gap-3", detailMode && "px-5 py-5 md:px-6");
@@ -573,8 +573,8 @@ export function PostCard({
       <AnnouncementContentBlock post={post} dense={!detailMode} />
     ) : (
       <div className="space-y-3">
-        {post.title && <h3 className="whitespace-pre-wrap text-base font-semibold text-white">{post.title}</h3>}
-        <p className="whitespace-pre-wrap text-[15px] leading-7 text-slate-200">{post.content}</p>
+        {post.title && <h3 className="whitespace-pre-wrap text-base font-semibold text-foreground">{post.title}</h3>}
+        <p className="whitespace-pre-wrap text-base leading-7 text-foreground/90">{post.content}</p>
       </div>
     )
   );
@@ -587,22 +587,22 @@ export function PostCard({
             <Link to={getProfilePath(post.author.id, identity?.id)} className="transition-transform hover:scale-[1.03]">
               <Avatar avatarUrl={post.author.avatarUrl} name={post.author.name} fallbackSeed={post.author.id} />
             </Link>
-            {(post.media.length > 0 || commentsOpen) && <div className="mt-2 w-px flex-1 bg-white/10" />}
+            {(post.media.length > 0 || commentsOpen) && <div className="mt-2 w-px flex-1 bg-accent/80" />}
           </div>
 
           <div className="min-w-0 flex-1 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-2">
-                <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                  <Link to={getProfilePath(post.author.id, identity?.id)} className="font-semibold text-white transition-colors hover:text-slate-300">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <Link to={getProfilePath(post.author.id, identity?.id)} className="font-semibold text-foreground transition-colors hover:text-foreground/85">
                     {post.author.name}
                   </Link>
-                  {isOwnPost && <span className="text-slate-500">you</span>}
-                  <span className="text-slate-600">·</span>
+                  {isOwnPost && <span className="text-muted-foreground">you</span>}
+                  <span className="text-muted-foreground/80">·</span>
                   {detailMode ? (
-                    <span className="text-slate-500">{relativeTime}</span>
+                    <span className="text-muted-foreground">{relativeTime}</span>
                   ) : (
-                    <Link to={postPath} className="text-slate-500 transition-colors hover:text-white" onClick={handleAnnouncementOpen}>
+                    <Link to={postPath} className="text-muted-foreground transition-colors hover:text-foreground" onClick={handleAnnouncementOpen}>
                       {relativeTime}
                     </Link>
                   )}
@@ -652,11 +652,11 @@ export function PostCard({
 
             {engagementLine &&
               (detailMode ? (
-                <p className="text-[13px] text-slate-500">{engagementLine}</p>
+                <p className="text-sm text-muted-foreground">{engagementLine}</p>
               ) : (
                 <Link
                   to={postPath}
-                  className="inline-flex text-[13px] text-slate-500 transition-colors hover:text-white"
+                  className="inline-flex text-sm text-muted-foreground transition-colors hover:text-foreground"
                   onClick={handleAnnouncementOpen}
                 >
                   {engagementLine}
@@ -664,7 +664,7 @@ export function PostCard({
               ))}
 
             {interactive && commentsOpen && (
-              <div className="space-y-4 border-t border-white/8 pt-4">
+              <div className="space-y-4 border-t border-border/60 pt-4">
                 <div className="flex items-start gap-3">
                   <Avatar avatarUrl={viewerAvatarUrl} name={viewerName} fallbackSeed={identity?.id} size="sm" />
                   <div className="min-w-0 flex-1">

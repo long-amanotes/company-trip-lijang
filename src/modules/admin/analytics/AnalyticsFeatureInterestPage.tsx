@@ -48,9 +48,9 @@ export function AnalyticsFeatureInterestPage() {
         }
       />
 
-      <div className="overflow-hidden rounded-[1.8rem] border border-white/10">
+      <div className="overflow-hidden rounded-[1.8rem] border border-border">
         <table className="w-full text-left text-sm">
-          <thead className="bg-white/[0.04] text-slate-400">
+          <thead className="bg-card/80 text-muted-foreground">
             <tr>
               <th className="px-4 py-3">Module</th>
               <th className="px-4 py-3">Unique viewers</th>
@@ -63,14 +63,14 @@ export function AnalyticsFeatureInterestPage() {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.moduleName} className="border-t border-white/8">
-                <td className="px-4 py-3 font-medium text-white">{row.moduleName}</td>
-                <td className="px-4 py-3 text-slate-300">{row.uniqueViewers}</td>
-                <td className="px-4 py-3 text-slate-300">{row.totalOpens}</td>
-                <td className="px-4 py-3 text-slate-300">{row.repeatOpens}</td>
-                <td className="px-4 py-3 text-slate-300">{formatDurationMs(row.avgDwellMs)}</td>
-                <td className="px-4 py-3 text-slate-300">{formatPercent(row.ctaCtr)}</td>
-                <td className="px-4 py-3 text-white">{Math.round(row.interestScore)}</td>
+              <tr key={row.moduleName} className="border-t border-border/60">
+                <td className="px-4 py-3 font-medium text-foreground">{row.moduleName}</td>
+                <td className="px-4 py-3 text-foreground/85">{row.uniqueViewers}</td>
+                <td className="px-4 py-3 text-foreground/85">{row.totalOpens}</td>
+                <td className="px-4 py-3 text-foreground/85">{row.repeatOpens}</td>
+                <td className="px-4 py-3 text-foreground/85">{formatDurationMs(row.avgDwellMs)}</td>
+                <td className="px-4 py-3 text-foreground/85">{formatPercent(row.ctaCtr)}</td>
+                <td className="px-4 py-3 text-foreground">{Math.round(row.interestScore)}</td>
               </tr>
             ))}
           </tbody>

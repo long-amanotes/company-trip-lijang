@@ -28,11 +28,11 @@ export function AdminAlertCard({ title, count, severity, href, icon: Icon }: Adm
   return (
     <Link
       to={href}
-      className={cn("flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors hover:bg-white/[0.03]", severityStyles[severity])}
+      className={cn("flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors hover:bg-card/70", severityStyles[severity])}
     >
       <Icon className="h-4 w-4 shrink-0" />
-      <span className="flex-1 text-xs font-medium text-slate-300">{title}</span>
-      <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", badgeStyles[severity])}>{count}</span>
+      <span className="flex-1 text-xs font-medium text-foreground/85">{title}</span>
+      <span className={cn("rounded-full px-2 py-0.5 typography-label font-bold", badgeStyles[severity])}>{count}</span>
     </Link>
   );
 }

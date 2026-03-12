@@ -41,9 +41,9 @@ export function AnalyticsContentInterestPage() {
         }
       />
 
-      <div className="overflow-hidden rounded-[1.8rem] border border-white/10">
+      <div className="overflow-hidden rounded-[1.8rem] border border-border">
         <table className="w-full text-left text-sm">
-          <thead className="bg-white/[0.04] text-slate-400">
+          <thead className="bg-card/80 text-muted-foreground">
             <tr>
               <th className="px-4 py-3">Content</th>
               <th className="px-4 py-3">Kind</th>
@@ -56,14 +56,14 @@ export function AnalyticsContentInterestPage() {
           </thead>
           <tbody>
             {query.data.data.content.map((row) => (
-              <tr key={row.id} className="border-t border-white/8">
-                <td className="px-4 py-3 font-medium text-white">{row.title}</td>
-                <td className="px-4 py-3 text-slate-300">{row.kind}</td>
-                <td className="px-4 py-3 text-slate-300">{row.uniqueOpens}</td>
-                <td className="px-4 py-3 text-slate-300">{row.repeatOpens}</td>
-                <td className="px-4 py-3 text-slate-300">{formatPercent(row.openRate)}</td>
-                <td className="px-4 py-3 text-slate-300">{formatPercent(row.downstreamActionRate)}</td>
-                <td className="px-4 py-3 text-white">{Math.round(row.score)}</td>
+              <tr key={row.id} className="border-t border-border/60">
+                <td className="px-4 py-3 font-medium text-foreground">{row.title}</td>
+                <td className="px-4 py-3 text-foreground/85">{row.kind}</td>
+                <td className="px-4 py-3 text-foreground/85">{row.uniqueOpens}</td>
+                <td className="px-4 py-3 text-foreground/85">{row.repeatOpens}</td>
+                <td className="px-4 py-3 text-foreground/85">{formatPercent(row.openRate)}</td>
+                <td className="px-4 py-3 text-foreground/85">{formatPercent(row.downstreamActionRate)}</td>
+                <td className="px-4 py-3 text-foreground">{Math.round(row.score)}</td>
               </tr>
             ))}
           </tbody>

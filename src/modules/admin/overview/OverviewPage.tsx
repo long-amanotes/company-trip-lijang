@@ -48,7 +48,7 @@ export function OverviewPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Alerts */}
         <div>
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Alerts & Exceptions</h3>
+          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Alerts & Exceptions</h3>
           {activeAlerts.length === 0 ? (
             <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.05] p-4 text-center">
               <p className="text-xs text-emerald-400">All clear — no exceptions found</p>
@@ -72,41 +72,41 @@ export function OverviewPage() {
         {/* Quick Actions + Recent Activity */}
         <div className="space-y-6">
           <div>
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Quick Actions</h3>
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Quick Actions</h3>
             <div className="grid grid-cols-2 gap-2">
               {quickActions.map(action => (
                 <button
                   key={action.label}
                   type="button"
                   onClick={() => navigate(action.href)}
-                  className="flex items-center gap-2.5 rounded-lg border border-white/[0.06] bg-white/[0.02] p-3 text-left transition-colors hover:bg-white/[0.05]"
+                  className="flex items-center gap-2.5 rounded-lg border border-border/70 bg-card/60 p-3 text-left transition-colors hover:bg-accent/60"
                 >
-                  <action.icon className="h-4 w-4 text-slate-500" />
-                  <span className="text-xs font-medium text-slate-300">{action.label}</span>
+                  <action.icon className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-xs font-medium text-foreground/85">{action.label}</span>
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Recent Activity</h3>
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
             {recentActivity.length === 0 ? (
-              <p className="text-xs text-slate-600">No recent activity</p>
+              <p className="text-xs text-muted-foreground/80">No recent activity</p>
             ) : (
               <div className="space-y-1">
                 {recentActivity.map((act, i) => {
                   const name = act.display_name || "Unknown";
                   return (
-                    <div key={i} className="flex items-center gap-2.5 rounded-md bg-white/[0.02] px-3 py-2">
+                    <div key={i} className="flex items-center gap-2.5 rounded-md bg-card/60 px-3 py-2">
                       <UserAvatar
                         avatarUrl={act.avatar_url}
                         name={name}
                         fallbackSeed={act.user_id ?? undefined}
-                        className="h-5 w-5 flex-shrink-0 text-[9px]"
+                        className="h-5 w-5 flex-shrink-0 text-[0.625rem]"
                       />
-                      <span className="min-w-0 flex-1 truncate text-xs font-medium text-slate-300">{name}</span>
-                      <span className="truncate text-xs text-slate-500" title={act.page_path}>{act.page_path}</span>
-                      <span className="flex-shrink-0 text-[10px] text-slate-600">{new Date(act.viewed_at).toLocaleTimeString()}</span>
+                      <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground/85">{name}</span>
+                      <span className="truncate text-xs text-muted-foreground" title={act.page_path}>{act.page_path}</span>
+                      <span className="flex-shrink-0 typography-label text-muted-foreground/80">{new Date(act.viewed_at).toLocaleTimeString()}</span>
                     </div>
                   );
                 })}

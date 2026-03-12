@@ -25,26 +25,26 @@ export function AnnouncementsTable({
             "w-full rounded-[1.25rem] border p-4 text-left transition-colors",
             selectedAnnouncementId === announcement.id
               ? "border-primary/40 bg-primary/10"
-              : "border-white/10 bg-white/[0.04] hover:bg-white/[0.06]"
+              : "border-border bg-card/80 hover:bg-accent/70"
           )}
         >
-          <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+          <div className="flex items-center gap-2 typography-label font-semibold uppercase tracking-[0.18em] text-primary">
             <Pin className={cn("h-3.5 w-3.5", !announcement.isPinned && "opacity-40")} />
             {announcement.announcementSeverity}
-            <span className="text-slate-600">•</span>
+            <span className="text-muted-foreground/80">•</span>
             {announcement.visibility === "admin" ? "admin only" : "public teaser auto"}
           </div>
-          <p className="mt-2 text-sm font-semibold text-white">{announcement.title || "Untitled announcement"}</p>
-          <p className="mt-2 line-clamp-3 text-sm text-slate-400">{announcement.content}</p>
+          <p className="mt-2 text-sm font-semibold text-foreground">{announcement.title || "Untitled announcement"}</p>
+          <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{announcement.content}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {announcement.mentions.map((mention) => (
-              <span key={mention} className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
+              <span key={mention} className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 typography-metadata text-primary">
                 {mention}
               </span>
             ))}
-            {announcement.mentions.length === 0 && <span className="text-xs text-slate-500">No mentions</span>}
+            {announcement.mentions.length === 0 && <span className="text-xs text-muted-foreground">No mentions</span>}
           </div>
-          <p className="mt-3 text-[11px] uppercase tracking-[0.16em] text-slate-500">
+          <p className="mt-3 typography-metadata uppercase tracking-[0.16em] text-muted-foreground">
             {announcement.author.email ?? announcement.author.name} • {announcement.status}
           </p>
         </button>

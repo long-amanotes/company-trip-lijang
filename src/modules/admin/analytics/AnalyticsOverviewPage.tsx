@@ -66,17 +66,17 @@ export function AnalyticsOverviewPage() {
       <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-white">Trend</CardTitle>
+            <CardTitle className="text-foreground">Trend</CardTitle>
             <CardDescription>Module viewers over the selected period.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {report.trend.map((point) => (
               <div key={point.label} className="space-y-1">
-                <div className="flex items-center justify-between text-sm text-slate-300">
+                <div className="flex items-center justify-between text-sm text-foreground/85">
                   <span>{point.label}</span>
                   <span>{point.value}</span>
                 </div>
-                <div className="h-2 rounded-full bg-white/[0.05]">
+                <div className="h-2 rounded-full bg-accent/60">
                   <div className="h-2 rounded-full bg-primary" style={{ width: `${Math.max(point.value, 4)}%` }} />
                 </div>
               </div>
@@ -86,20 +86,20 @@ export function AnalyticsOverviewPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-white">Alerts</CardTitle>
+            <CardTitle className="text-foreground">Alerts</CardTitle>
             <CardDescription>Recent anomalies and tracking health signals.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {report.alerts.length === 0 && <p className="text-sm text-slate-500">No active anomalies for this range.</p>}
+            {report.alerts.length === 0 && <p className="text-sm text-muted-foreground">No active anomalies for this range.</p>}
             {report.alerts.map((alert) => (
-              <div key={alert.id} className="rounded-2xl border border-white/8 bg-white/[0.02] p-4">
+              <div key={alert.id} className="rounded-2xl border border-border/60 bg-card/60 p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-white">{alert.label}</p>
-                  <span className="rounded-full bg-white/[0.06] px-2 py-1 text-[11px] uppercase tracking-[0.16em] text-slate-300">
+                  <p className="text-sm font-semibold text-foreground">{alert.label}</p>
+                  <span className="rounded-full bg-accent/70 px-2 py-1 typography-metadata uppercase tracking-[0.16em] text-foreground/85">
                     {alert.metric}
                   </span>
                 </div>
-                <p className="mt-2 text-sm text-slate-400">{alert.description}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{alert.description}</p>
               </div>
             ))}
           </CardContent>
@@ -109,18 +109,18 @@ export function AnalyticsOverviewPage() {
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-white">Module Interest</CardTitle>
+            <CardTitle className="text-foreground">Module Interest</CardTitle>
             <CardDescription>Weighted score across unique viewers, repeat opens, dwell, and CTA click-through.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {report.moduleInterest.map((row) => (
               <div key={row.moduleName} className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-white">{row.moduleName}</span>
-                  <span className="text-slate-400">{formatPercent(row.interestScore / 100)}</span>
+                  <span className="font-medium text-foreground">{row.moduleName}</span>
+                  <span className="text-muted-foreground">{formatPercent(row.interestScore / 100)}</span>
                 </div>
-                <div className="h-2 rounded-full bg-white/[0.05]">
-                  <div className="h-2 rounded-full bg-white" style={{ width: `${Math.min(row.interestScore, 100)}%` }} />
+                <div className="h-2 rounded-full bg-accent/60">
+                  <div className="h-2 rounded-full bg-primary" style={{ width: `${Math.min(row.interestScore, 100)}%` }} />
                 </div>
               </div>
             ))}
@@ -129,19 +129,19 @@ export function AnalyticsOverviewPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-white">Top Paths</CardTitle>
+            <CardTitle className="text-foreground">Top Paths</CardTitle>
             <CardDescription>Most common route-to-route transitions.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {report.topPaths.map((row) => (
-              <div key={row.id} className="rounded-2xl border border-white/8 bg-white/[0.02] p-4">
+              <div key={row.id} className="rounded-2xl border border-border/60 bg-card/60 p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold text-foreground">
                     {row.source} to {row.destination}
                   </p>
-                  <span className="text-sm text-slate-400">{row.count}</span>
+                  <span className="text-sm text-muted-foreground">{row.count}</span>
                 </div>
-                <p className="mt-2 text-sm text-slate-400">{formatPercent(row.conversionRate)} conversion</p>
+                <p className="mt-2 text-sm text-muted-foreground">{formatPercent(row.conversionRate)} conversion</p>
               </div>
             ))}
           </CardContent>
@@ -150,15 +150,15 @@ export function AnalyticsOverviewPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-white">Top Content</CardTitle>
+          <CardTitle className="text-foreground">Top Content</CardTitle>
           <CardDescription>Ranked by unique opens, repeat opens, and downstream action rate.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {report.topContent.map((content) => (
-            <div key={content.id} className="rounded-2xl border border-white/8 bg-white/[0.02] p-4">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{content.kind}</p>
-              <p className="mt-2 text-sm font-semibold text-white">{content.title}</p>
-              <p className="mt-3 text-sm text-slate-400">
+            <div key={content.id} className="rounded-2xl border border-border/60 bg-card/60 p-4">
+              <p className="typography-metadata uppercase tracking-[0.18em] text-muted-foreground">{content.kind}</p>
+              <p className="mt-2 text-sm font-semibold text-foreground">{content.title}</p>
+              <p className="mt-3 text-sm text-muted-foreground">
                 Score {Math.round(content.score)}. Open rate {formatPercent(content.openRate)}. Downstream {formatPercent(content.downstreamActionRate)}.
               </p>
             </div>

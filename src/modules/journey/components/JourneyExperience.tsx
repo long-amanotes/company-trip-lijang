@@ -323,8 +323,8 @@ function JourneyMapCanvas({
             >
               <Tooltip className="journey-map-tooltip" direction="top" offset={[0, -4]} opacity={1} permanent={isSelected}>
                 <div className="space-y-0.5">
-                  <div className="text-[11px] font-semibold text-slate-900">{item.title}</div>
-                  <div className="text-[10px] text-slate-600">
+                  <div className="typography-metadata font-semibold text-foreground">{item.title}</div>
+                  <div className="typography-label text-muted-foreground/80">
                     {getTypeMeta(item.type).label} • {getLocalizedLocationName(location)}
                   </div>
                 </div>
@@ -383,8 +383,8 @@ function JourneyMapCanvas({
                 permanent={markerState === "selected" || markerState === "route-endpoint"}
               >
                 <div className="space-y-0.5">
-                  <div className="text-[11px] font-semibold text-slate-900">{label}</div>
-                  <div className="text-[10px] text-slate-600">{getTypeMeta(marker.preferredItem.type).label}</div>
+                  <div className="typography-metadata font-semibold text-foreground">{label}</div>
+                  <div className="typography-label text-muted-foreground/80">{getTypeMeta(marker.preferredItem.type).label}</div>
                 </div>
               </Tooltip>
             </Marker>
@@ -399,9 +399,9 @@ function DetailMeta({ label, value }: { label: string; value: string | null | un
   const { t } = useTranslation("schedule");
 
   return (
-    <div className="rounded-2xl border border-white/8 bg-black/20 p-3">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{label}</p>
-      <p className="mt-2 text-sm font-medium text-white">{value || t("journey.detail.noValue")}</p>
+    <div className="rounded-2xl border border-border/60 bg-background/72 p-3">
+      <p className="typography-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
+      <p className="mt-2 text-sm font-medium text-foreground">{value || t("journey.detail.noValue")}</p>
     </div>
   );
 }
@@ -426,36 +426,36 @@ function TimelineCard({
       className={cn(
         "group w-full rounded-[1.15rem] border p-3 text-left transition-all",
         isSelected
-          ? "border-white/18 bg-white/[0.09] shadow-[0_14px_30px_rgba(0,0,0,0.28)]"
-          : "border-white/[0.06] bg-black/25 hover:bg-white/[0.05]",
+          ? "border-border bg-accent/80 shadow-[0_14px_30px_rgba(0,0,0,0.28)]"
+          : "border-border/70 bg-background/76 hover:bg-accent/60",
       )}
     >
       <div className="flex items-start gap-3">
         <div
           className={cn(
             "mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border",
-            isSelected ? "border-white/20 bg-white text-black" : "border-white/10 bg-white/[0.03] text-slate-300",
+            isSelected ? "border-border bg-primary text-primary-foreground" : "border-border bg-card/70 text-foreground/85",
           )}
         >
           <Icon className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">{meta.label}</p>
+            <p className="typography-metadata font-semibold uppercase tracking-[0.16em] text-muted-foreground">{meta.label}</p>
             {item.status && (
-              <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-300">
+              <span className="shrink-0 rounded-full border border-border bg-card/80 px-2 py-1 typography-label font-semibold uppercase tracking-[0.14em] text-foreground/85">
                 {getJourneyStatusLabel(item.status)}
               </span>
             )}
           </div>
-          <p className="mt-2 line-clamp-2 text-sm font-semibold leading-5 text-white">{item.title}</p>
-          <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-400">{getItemHeadlineRoute(item)}</p>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+          <p className="mt-2 line-clamp-2 text-sm font-semibold leading-5 text-foreground">{item.title}</p>
+          <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">{getItemHeadlineRoute(item)}</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 typography-metadata text-muted-foreground">
             <span className="inline-flex min-w-0 items-center gap-1">
               <Clock3 className="h-3 w-3" />
               <span className="truncate">{getItemTimeLabel(item)}</span>
             </span>
-            {item.viewerAssigned && <span className="text-white">{t("journey.detail.assigned")}</span>}
+            {item.viewerAssigned && <span className="text-foreground">{t("journey.detail.assigned")}</span>}
           </div>
         </div>
       </div>
@@ -482,11 +482,11 @@ function JourneyDetailPanel({
 
   if (!item) {
     return (
-      <div className="flex h-full items-center justify-center rounded-[1.75rem] border border-white/8 bg-[rgba(8,8,8,0.72)] p-6 text-center backdrop-blur-xl">
+      <div className="flex h-full items-center justify-center rounded-[1.75rem] border border-border/60 bg-card/80 p-6 text-center backdrop-blur-xl">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">{t("journey.detail.selected")}</p>
-          <h3 className="mt-3 text-2xl font-semibold text-white">{t("journey.detail.emptyTitle")}</h3>
-          <p className="mt-2 text-sm text-slate-400">{t("journey.detail.emptyDescription")}</p>
+          <p className="typography-metadata font-semibold uppercase tracking-[0.18em] text-muted-foreground">{t("journey.detail.selected")}</p>
+          <h3 className="mt-3 text-2xl font-semibold text-foreground">{t("journey.detail.emptyTitle")}</h3>
+          <p className="mt-2 text-sm text-muted-foreground">{t("journey.detail.emptyDescription")}</p>
         </div>
       </div>
     );
@@ -501,37 +501,37 @@ function JourneyDetailPanel({
   const contactPhoneHref = item.contact?.phone ? `tel:${item.contact.phone.replace(/[^\d+]/g, "")}` : null;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-white/8 bg-[rgba(8,8,8,0.78)] backdrop-blur-xl">
-      <div className="relative h-52 w-full overflow-hidden border-b border-white/6">
+    <div className="flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border/60 bg-card/80 backdrop-blur-xl">
+      <div className="relative h-52 w-full overflow-hidden border-b border-border/60">
         {heroImage ? (
           <button type="button" onClick={() => onOpenImage(heroImage, item)} className="h-full w-full text-left">
             <img src={heroImage} alt={item.title} className="h-full w-full object-cover" />
           </button>
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_45%),linear-gradient(180deg,#111827,#020617)]">
-            <meta.icon className="h-10 w-10 text-white/70" />
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-card via-card to-background">
+            <meta.icon className="h-10 w-10 text-foreground/70" />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/10 to-transparent" />
         <button
           type="button"
           onClick={onClearSelection}
-          className="absolute right-4 top-4 rounded-full border border-white/12 bg-black/45 p-2 text-white transition-colors hover:bg-black/70"
+          className="absolute right-4 top-4 rounded-full border border-border bg-background/82 p-2 text-foreground transition-colors hover:bg-background"
           aria-label={t("journey.detail.closePanel")}
         >
           <X className="h-4 w-4" />
         </button>
         <div className="absolute bottom-4 left-5 right-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-black">{meta.label}</span>
+            <span className="rounded-full bg-primary px-3 py-1 typography-label font-semibold uppercase tracking-[0.18em] text-primary-foreground">{meta.label}</span>
             {item.viewerAssigned && (
-              <span className="rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
+              <span className="rounded-full border border-border bg-accent/60 px-3 py-1 typography-label font-semibold uppercase tracking-[0.18em] text-foreground">
                 {t("journey.detail.assigned")}
               </span>
             )}
           </div>
-          <h2 className="mt-3 text-3xl font-semibold text-white">{item.title}</h2>
-          <p className="mt-2 text-sm text-slate-300">{getItemHeadlineRoute(item)}</p>
+          <h2 className="mt-3 text-3xl font-semibold text-foreground">{item.title}</h2>
+          <p className="mt-2 text-sm text-foreground/85">{getItemHeadlineRoute(item)}</p>
         </div>
       </div>
 
@@ -562,7 +562,7 @@ function JourneyDetailPanel({
 
             <div className="flex flex-col gap-3">
               {seatMapUrl && (
-                <Button asChild className="h-11 rounded-2xl bg-white text-black hover:bg-white/90">
+                <Button asChild className="h-11 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90">
                   <a
                     href={seatMapUrl}
                     target="_blank"
@@ -622,19 +622,19 @@ function JourneyDetailPanel({
         )}
 
         {item.contact && (
-          <div className="rounded-[1.35rem] border border-white/8 bg-white/[0.03] p-4">
+          <div className="rounded-[1.35rem] border border-border/60 bg-card/70 p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-border bg-card/80 text-foreground">
                   <UserRound className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-white">{item.contact.name}</p>
-                  <p className="text-xs text-slate-400">{item.contact.role || t("journey.detail.contactFallback")} • {item.contact.phone}</p>
+                  <p className="text-sm font-semibold text-foreground">{item.contact.name}</p>
+                  <p className="text-xs text-muted-foreground">{item.contact.role || t("journey.detail.contactFallback")} • {item.contact.phone}</p>
                 </div>
               </div>
               {contactPhoneHref && (
-                <Button asChild variant="outline" className="h-10 rounded-full border-white/12 bg-transparent px-4 text-xs text-white hover:bg-white/[0.06]">
+                <Button asChild variant="outline" className="h-10 rounded-full border-border bg-transparent px-4 text-xs text-foreground hover:bg-accent/70">
                   <a href={contactPhoneHref} onClick={() => onHotlineClick(item)}>
                     <Phone className="mr-2 h-3.5 w-3.5" />
                     {t("journey.actions.call")}
@@ -646,18 +646,18 @@ function JourneyDetailPanel({
         )}
 
         {description && (
-          <div className="rounded-[1.35rem] border border-white/8 bg-white/[0.03] p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t("journey.detail.notes")}</p>
-            <p className="mt-3 text-sm leading-6 text-slate-300">{description}</p>
+          <div className="rounded-[1.35rem] border border-border/60 bg-card/70 p-4">
+            <p className="typography-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t("journey.detail.notes")}</p>
+            <p className="mt-3 text-sm leading-6 text-foreground/85">{description}</p>
           </div>
         )}
 
         {(item.imageUrls.length > 0 || fallbackImages.length > 0) && (
-          <div className="rounded-[1.35rem] border border-white/8 bg-white/[0.03] p-4">
+          <div className="rounded-[1.35rem] border border-border/60 bg-card/70 p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t("journey.detail.imageLibrary")}</p>
-                <p className="mt-1 text-sm text-slate-300">{t("journey.detail.imageLibraryDescription")}</p>
+                <p className="typography-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t("journey.detail.imageLibrary")}</p>
+                <p className="mt-1 text-sm text-foreground/85">{t("journey.detail.imageLibraryDescription")}</p>
               </div>
               <Button
                 variant="ghost"
@@ -685,14 +685,14 @@ function JourneyLoadingState({ mode }: { mode: "standalone" | "embedded" }) {
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[1.75rem] border border-white/8 bg-[rgba(8,8,8,0.82)]",
+        "relative overflow-hidden rounded-[1.75rem] border border-border/60 bg-card/85",
         mode === "standalone" ? "h-[calc(100vh_-_7.5rem)]" : "h-full min-h-[680px]",
       )}
     >
-      <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_40%),linear-gradient(180deg,#020617,#0f172a)]" />
-      <div className="absolute left-5 top-5 h-36 w-80 rounded-[1.5rem] border border-white/8 bg-white/[0.04]" />
-      <div className="absolute bottom-5 left-5 h-72 w-[22rem] rounded-[1.5rem] border border-white/8 bg-white/[0.04]" />
-      <div className="absolute right-5 top-5 h-[calc(100%_-_2.5rem)] w-[24rem] rounded-[1.5rem] border border-white/8 bg-white/[0.04]" />
+      <div className="absolute inset-0 animate-pulse bg-card/80" />
+      <div className="absolute left-5 top-5 h-36 w-80 rounded-[1.5rem] border border-border/60 bg-card/80" />
+      <div className="absolute bottom-5 left-5 h-72 w-[22rem] rounded-[1.5rem] border border-border/60 bg-card/80" />
+      <div className="absolute right-5 top-5 h-[calc(100%_-_2.5rem)] w-[24rem] rounded-[1.5rem] border border-border/60 bg-card/80" />
     </div>
   );
 }
@@ -820,7 +820,7 @@ export function JourneyExperience({
     return (
       <div
         className={cn(
-          "relative overflow-hidden rounded-[1.75rem] border border-white/8 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_40%),linear-gradient(180deg,#030712,#0f172a)]",
+          "relative overflow-hidden rounded-[1.75rem] border border-border/60 bg-card/80",
           mode === "standalone" ? "h-[calc(100vh_-_7.5rem)]" : "h-full min-h-[680px]",
         )}
       >
@@ -828,10 +828,10 @@ export function JourneyExperience({
           <JourneyMapCanvas items={[]} selectedItem={null} onSelect={() => undefined} />
         </div>
         <div className="absolute inset-0 flex items-center justify-center p-6">
-          <div className="max-w-lg rounded-[1.75rem] border border-white/10 bg-[rgba(8,8,8,0.74)] p-8 text-center backdrop-blur-xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">{t("journey.title")}</p>
-            <h2 className="mt-3 text-4xl font-semibold text-white">{t("journey.empty.title")}</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-400">
+          <div className="max-w-lg rounded-[1.75rem] border border-border bg-card/80 p-8 text-center backdrop-blur-xl">
+            <p className="typography-metadata font-semibold uppercase tracking-[0.18em] text-muted-foreground">{t("journey.title")}</p>
+            <h2 className="mt-3 text-4xl font-semibold text-foreground">{t("journey.empty.title")}</h2>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
               {t("journey.empty.description")}
             </p>
           </div>
@@ -862,13 +862,13 @@ export function JourneyExperience({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[1.75rem] border border-white/8 bg-[#020617]",
+        "relative overflow-hidden rounded-[1.75rem] border border-border/60 bg-background",
         mode === "standalone" ? "h-[calc(100vh_-_7.5rem)]" : "h-full min-h-[680px]",
       )}
     >
       <div className="absolute inset-0">
         <JourneyMapCanvas items={visibleItems} selectedItem={selectedItem} onSelect={handleMapSelect} />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(2,6,23,0.55),transparent_30%,rgba(2,6,23,0.7))]" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/55 via-transparent to-background/70" />
       </div>
 
       <div className="absolute right-4 top-4 z-[560] md:right-6 md:top-6">
@@ -876,7 +876,7 @@ export function JourneyExperience({
           type="button"
           variant="outline"
           onClick={() => setIsMapFocusMode((current) => !current)}
-          className="h-10 rounded-full border border-white/10 bg-[rgba(8,8,8,0.76)] px-4 text-xs font-semibold text-white shadow-[0_18px_40px_rgba(0,0,0,0.28)] backdrop-blur-xl hover:bg-[rgba(15,23,42,0.92)]"
+          className="h-10 rounded-full border border-border bg-card/80 px-4 text-xs font-semibold text-foreground shadow-[0_18px_40px_rgba(0,0,0,0.28)] backdrop-blur-xl hover:bg-card"
         >
           <MapPinned className="mr-2 h-4 w-4" />
           {isMapFocusMode ? t("journey.actions.showPanels") : t("journey.actions.fullMap")}
@@ -889,14 +889,14 @@ export function JourneyExperience({
           isMapFocusMode && "pointer-events-none -translate-y-3 opacity-0",
         )}
       >
-        <div ref={summaryPanelRef} className="rounded-[1.6rem] border border-white/10 bg-[rgba(8,8,8,0.76)] p-5 backdrop-blur-xl">
+        <div ref={summaryPanelRef} className="rounded-[1.6rem] border border-border bg-card/80 p-5 backdrop-blur-xl">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-500">{t("journey.title")}</p>
-              <h1 className="mt-2 text-[1.7rem] font-semibold leading-tight text-white 2xl:text-3xl">{t("journey.title")}</h1>
-              <p className="mt-1 text-sm text-slate-400">{routeSummary}</p>
+              <p className="typography-label font-semibold uppercase tracking-[0.24em] text-muted-foreground">{t("journey.title")}</p>
+              <h1 className="mt-2 text-[1.7rem] font-semibold leading-tight text-foreground 2xl:text-3xl">{t("journey.title")}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{routeSummary}</p>
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-border bg-card/80 text-foreground">
               <Route className="h-4 w-4" />
             </div>
           </div>
@@ -911,8 +911,8 @@ export function JourneyExperience({
                   onFilterChange?.(entry.key);
                 }}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors",
-                  filter === entry.key ? "bg-white text-black" : "bg-white/[0.05] text-slate-300 hover:bg-white/[0.08]",
+                  "rounded-full px-3 py-1.5 typography-metadata font-semibold transition-colors",
+                  filter === entry.key ? "bg-primary text-primary-foreground" : "bg-accent/60 text-foreground/85 hover:bg-accent/80",
                 )}
               >
                 {entry.label}
@@ -930,10 +930,10 @@ export function JourneyExperience({
                   onScopeChange?.(entry.key);
                 }}
                 className={cn(
-                  "rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors",
+                  "rounded-full border px-3 py-1.5 typography-metadata font-semibold transition-colors",
                   scope === entry.key
-                    ? "border-white bg-white/[0.08] text-white"
-                    : "border-white/10 bg-transparent text-slate-400 hover:border-white/20 hover:text-white",
+                    ? "border-white bg-accent/80 text-foreground"
+                    : "border-border bg-transparent text-muted-foreground hover:border-border hover:text-foreground",
                 )}
               >
                 {entry.label}
@@ -942,21 +942,21 @@ export function JourneyExperience({
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-2 text-left">
-            <div className="rounded-2xl border border-white/8 bg-black/20 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t("journey.labels.tripDays")}</p>
-              <p className="mt-2 text-sm font-semibold text-white">{summaryTripDays || payload.summary.tripDays}</p>
+            <div className="rounded-2xl border border-border/60 bg-background/72 p-3">
+              <p className="typography-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t("journey.labels.tripDays")}</p>
+              <p className="mt-2 text-sm font-semibold text-foreground">{summaryTripDays || payload.summary.tripDays}</p>
             </div>
-            <div className="rounded-2xl border border-white/8 bg-black/20 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t("journey.labels.totalLegs")}</p>
-              <p className="mt-2 text-sm font-semibold text-white">{summaryLegs || payload.summary.totalLegs}</p>
+            <div className="rounded-2xl border border-border/60 bg-background/72 p-3">
+              <p className="typography-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t("journey.labels.totalLegs")}</p>
+              <p className="mt-2 text-sm font-semibold text-foreground">{summaryLegs || payload.summary.totalLegs}</p>
             </div>
-            <div className="rounded-2xl border border-white/8 bg-black/20 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t("journey.labels.selected")}</p>
-              <p className="mt-2 text-sm font-semibold text-white">{selectedTypeLabel}</p>
+            <div className="rounded-2xl border border-border/60 bg-background/72 p-3">
+              <p className="typography-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t("journey.labels.selected")}</p>
+              <p className="mt-2 text-sm font-semibold text-foreground">{selectedTypeLabel}</p>
             </div>
-            <div className="rounded-2xl border border-white/8 bg-black/20 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t("journey.labels.status")}</p>
-              <p className="mt-2 text-sm font-semibold text-white">{getJourneyStatusLabel(selectedItem?.status || null)}</p>
+            <div className="rounded-2xl border border-border/60 bg-background/72 p-3">
+              <p className="typography-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t("journey.labels.status")}</p>
+              <p className="mt-2 text-sm font-semibold text-foreground">{getJourneyStatusLabel(selectedItem?.status || null)}</p>
             </div>
           </div>
         </div>
@@ -969,13 +969,13 @@ export function JourneyExperience({
         )}
         style={{ top: desktopTimelineTop }}
       >
-        <div className="flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-white/10 bg-[rgba(8,8,8,0.76)] backdrop-blur-xl">
-          <div className="flex items-center justify-between border-b border-white/6 px-5 py-4">
+        <div className="flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-border bg-card/80 backdrop-blur-xl">
+          <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">{t("journey.timeline.title")}</p>
-              <p className="mt-1 text-sm text-slate-300">{t("journey.timeline.itemsVisible", { count: visibleItems.length })}</p>
+              <p className="typography-label font-semibold uppercase tracking-[0.22em] text-muted-foreground">{t("journey.timeline.title")}</p>
+              <p className="mt-1 text-sm text-foreground/85">{t("journey.timeline.itemsVisible", { count: visibleItems.length })}</p>
             </div>
-            <MapPinned className="h-4 w-4 text-slate-400" />
+            <MapPinned className="h-4 w-4 text-muted-foreground" />
           </div>
           <div className="custom-scrollbar flex-1 space-y-2 overflow-y-auto overscroll-y-contain p-3">
             {visibleItems.map((item) => (
@@ -1012,14 +1012,14 @@ export function JourneyExperience({
       >
         <div
           className={cn(
-            "rounded-t-[1.75rem] border border-white/10 bg-[rgba(8,8,8,0.82)] backdrop-blur-xl transition-[height] duration-300",
+            "rounded-t-[1.75rem] border border-border bg-card/85 backdrop-blur-xl transition-[height] duration-300",
             mobileExpanded ? "h-[72vh]" : "h-[11.5rem]",
           )}
         >
           <button
             type="button"
             onClick={() => setMobileExpanded((current) => !current)}
-            className="mx-auto mt-3 flex h-8 w-12 items-center justify-center rounded-full bg-white/[0.08] text-slate-300"
+            className="mx-auto mt-3 flex h-8 w-12 items-center justify-center rounded-full bg-accent/80 text-foreground/85"
             aria-label={mobileExpanded ? t("journey.mobile.collapse") : t("journey.mobile.expand")}
           >
             <ChevronUp className={cn("h-4 w-4 transition-transform", mobileExpanded && "rotate-180")} />
@@ -1027,14 +1027,14 @@ export function JourneyExperience({
 
           <div className="custom-scrollbar h-[calc(100%_-_3rem)] overflow-y-auto overscroll-y-contain px-4 pb-5">
             {selectedItem && (
-              <div className="mb-4 rounded-[1.35rem] border border-white/8 bg-white/[0.03] p-4">
+              <div className="mb-4 rounded-[1.35rem] border border-border/60 bg-card/70 p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{getTypeMeta(selectedItem.type).label}</p>
-                    <p className="mt-2 text-lg font-semibold text-white">{selectedItem.title}</p>
-                    <p className="mt-1 text-sm text-slate-400">{getItemHeadlineRoute(selectedItem)}</p>
+                    <p className="typography-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">{getTypeMeta(selectedItem.type).label}</p>
+                    <p className="mt-2 text-lg font-semibold text-foreground">{selectedItem.title}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{getItemHeadlineRoute(selectedItem)}</p>
                   </div>
-                  <span className="rounded-full border border-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-300">
+                  <span className="rounded-full border border-border px-3 py-1 typography-label font-semibold uppercase tracking-[0.16em] text-foreground/85">
                     {getJourneyStatusLabel(selectedItem.status)}
                   </span>
                 </div>
@@ -1067,11 +1067,11 @@ export function JourneyExperience({
       </div>
 
       {lightboxImage && (
-        <div className="absolute inset-0 z-[600] flex items-center justify-center bg-black/80 p-6">
+        <div className="absolute inset-0 z-[600] flex items-center justify-center bg-background/88 p-6">
           <button
             type="button"
             onClick={() => setLightboxImage(null)}
-            className="absolute right-5 top-5 rounded-full border border-white/15 bg-black/35 p-2 text-white"
+            className="absolute right-5 top-5 rounded-full border border-border bg-background/78 p-2 text-foreground"
             aria-label={t("journey.lightbox.close")}
           >
             <X className="h-4 w-4" />
@@ -1086,7 +1086,7 @@ export function JourneyExperience({
           isMapFocusMode && "pointer-events-none translate-y-3 opacity-0",
         )}
       >
-        <div className="rounded-full border border-white/10 bg-[rgba(8,8,8,0.72)] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400 backdrop-blur-xl">
+        <div className="rounded-full border border-border bg-card/80 px-3 py-2 typography-metadata font-semibold uppercase tracking-[0.16em] text-muted-foreground backdrop-blur-xl">
           <CalendarDays className="mr-2 inline h-3.5 w-3.5" />
           {getJourneyVersionStatusLabel(payload.version?.status)}
         </div>

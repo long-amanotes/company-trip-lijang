@@ -86,8 +86,8 @@ export function LocationFormDrawer({ open, onClose, location, onCreate, onUpdate
     }
   };
 
-  const inputCls = "h-8 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-white/15";
-  const labelCls = "text-[10px] font-semibold uppercase tracking-wider text-slate-500";
+  const inputCls = "h-8 w-full rounded-lg border border-border/70 bg-card/70 px-3 text-xs text-foreground/90 outline-none placeholder:text-muted-foreground/80 focus:border-border";
+  const labelCls = "typography-label font-semibold uppercase tracking-wider text-muted-foreground";
 
   return (
     <AdminDrawer open={open} onClose={onClose} title={location ? "Edit Location" : "Add Location"}>
@@ -104,7 +104,7 @@ export function LocationFormDrawer({ open, onClose, location, onCreate, onUpdate
           </div>
           <div>
             <label className={labelCls}>Type</label>
-            <select value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as LocationType }))} className={inputCls + " [&>option]:bg-slate-900"}>
+            <select value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as LocationType }))} className={inputCls + " [&>option]:bg-background"}>
               <option value="airport">Airport</option>
               <option value="hotel">Hotel</option>
               <option value="attraction">Attraction</option>
@@ -151,7 +151,7 @@ export function LocationFormDrawer({ open, onClose, location, onCreate, onUpdate
           <input type="url" value={form.cover_image_url} onChange={(event) => setForm((current) => ({ ...current, cover_image_url: event.target.value }))} className={inputCls} placeholder="https://..." />
         </div>
 
-        <button type="submit" disabled={saving} className="w-full rounded-lg bg-white py-2.5 text-xs font-semibold text-black hover:bg-slate-200 disabled:opacity-50">
+        <button type="submit" disabled={saving} className="w-full rounded-lg bg-primary py-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
           {saving ? "Saving..." : location ? "Update Location" : "Create Location"}
         </button>
       </form>

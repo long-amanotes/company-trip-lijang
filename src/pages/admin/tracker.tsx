@@ -17,7 +17,7 @@ export function AdminTrackerPage() {
           <CardTitle>User Tracker</CardTitle>
           <CardDescription>Who logged in, page views, most viewed content, submission status.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3 text-sm text-slate-700">
+        <CardContent className="space-y-3 text-sm text-foreground">
           <p>Rows fetched: {rows.length}</p>
           <p>Data source: `page_views`</p>
         </CardContent>

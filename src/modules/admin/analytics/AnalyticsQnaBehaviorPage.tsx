@@ -52,18 +52,18 @@ export function AnalyticsQnaBehaviorPage() {
         <AnalyticsMetricCard title="Peak hour" value={report.peakUsageHour} />
       </div>
 
-      <div className="rounded-[1.8rem] border border-white/10 bg-white/[0.03] p-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+      <div className="rounded-[1.8rem] border border-border bg-card/70 p-6">
+        <p className="typography-metadata font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           Anonymous ratio {Math.round(report.anonymousRatio * 100)}%
         </p>
         <div className="mt-4 space-y-3">
           {report.hourlyActivity.map((row) => (
             <div key={row.hour} className="space-y-1">
-              <div className="flex items-center justify-between text-sm text-slate-300">
+              <div className="flex items-center justify-between text-sm text-foreground/85">
                 <span>{row.hour}</span>
                 <span>{row.interactions}</span>
               </div>
-              <div className="h-2 rounded-full bg-white/[0.05]">
+              <div className="h-2 rounded-full bg-accent/60">
                 <div className="h-2 rounded-full bg-primary" style={{ width: `${Math.max(row.interactions, 4)}%` }} />
               </div>
             </div>
