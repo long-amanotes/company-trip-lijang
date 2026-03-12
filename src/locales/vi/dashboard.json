@@ -24,6 +24,30 @@
     "welcomeToLijiang": "Chào mừng đến Lệ Giang"
   },
   "currentStop": "Điểm dừng hiện tại",
+  "weatherCard": {
+    "title": "Thời tiết theo khung giờ",
+    "timelineLabel": "Chọn khung giờ",
+    "forecastFor": "Dự báo cho {{when}}",
+    "updated": "Cập nhật lúc {{time}}",
+    "highLow": "Cao / thấp",
+    "rainProbability": "Khả năng mưa",
+    "wind": "Gió",
+    "bestWindow": "Phù hợp cho",
+    "guidance": "Chọn khung giờ sinh hoạt để xem điều kiện trước khi di chuyển.",
+    "emptyTimeline": "Dữ liệu theo giờ đang đồng bộ. Vui lòng thử lại sau ít phút.",
+    "now": "ngay lúc này",
+    "inHours": "sau {{count}}h",
+    "inMinutes": "sau {{count}}p",
+    "today": "Hôm nay",
+    "tomorrow": "Ngày mai",
+    "later": "Sắp tới",
+    "windows": {
+      "morning": "Sáng",
+      "lateMorning": "Cuối sáng",
+      "afternoon": "Chiều",
+      "evening": "Tối"
+    }
+  },
   "weatherStops": {
     "oldTown": "Phố cổ",
     "jadeDragon": "Ngọc Long",

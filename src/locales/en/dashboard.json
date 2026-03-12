@@ -24,6 +24,30 @@
     "welcomeToLijiang": "Welcome to Lijiang"
   },
   "currentStop": "Current stop",
+  "weatherCard": {
+    "title": "Weather outlook",
+    "timelineLabel": "Pick a time window",
+    "forecastFor": "Forecast for {{when}}",
+    "updated": "Updated {{time}}",
+    "highLow": "High / Low",
+    "rainProbability": "Rain probability",
+    "wind": "Wind",
+    "bestWindow": "Best for",
+    "guidance": "Pick a time window around your day to preview conditions before heading out.",
+    "emptyTimeline": "Hourly forecast is still syncing. Check again in a moment.",
+    "now": "now",
+    "inHours": "in {{count}}h",
+    "inMinutes": "in {{count}}m",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "later": "Later",
+    "windows": {
+      "morning": "Morning",
+      "lateMorning": "Late morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    }
+  },
   "weatherStops": {
     "oldTown": "Old Town",
     "jadeDragon": "Jade Dragon",
