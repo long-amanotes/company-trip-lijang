@@ -13,7 +13,7 @@ import { usePostDetail } from "@/modules/posts/hooks/usePosts";
 function DetailLoadingState() {
   return (
     <PageContainer className="pb-20">
-      <div className="mx-auto max-w-3xl space-y-5">
+      <div className="mx-auto max-w-[720px] space-y-4">
         <div className="h-10 w-32 rounded-full bg-accent/70" />
         <div className="rounded-[2rem] border border-border/60 bg-card/70 p-6">
           <div className="flex gap-4">
@@ -34,7 +34,7 @@ function DetailEmptyState({ label }: { label: string }) {
   const { t } = useTranslation("errors");
   return (
     <PageContainer className="pb-20">
-      <div className="mx-auto max-w-3xl rounded-[2rem] border border-border/60 bg-card/70 p-8 text-center">
+      <div className="mx-auto max-w-[720px] rounded-[1.75rem] border border-border/60 bg-card p-8 text-center">
         <p className="text-lg font-semibold text-foreground">{label}</p>
         <Button asChild className="mt-6 rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
           <Link to="/dashboard">{t("backToFeed")}</Link>
@@ -81,7 +81,7 @@ export function PostDetailPage() {
 
   return (
     <PageContainer className="pb-20">
-      <div className="mx-auto max-w-3xl space-y-5">
+      <div className="mx-auto max-w-[720px] space-y-4">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <Button asChild variant="ghost" className="rounded-full">
             <Link to="/dashboard">

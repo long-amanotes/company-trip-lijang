@@ -53,6 +53,7 @@ import { PostDetailPage } from "@/pages/post-detail";
 import { ProfilePage } from "@/pages/profile";
 import { PublicHomePage } from "@/pages/public-home";
 import { QnaPage } from "@/pages/qna";
+import { QnaDetailPage } from "@/pages/qna-detail";
 import { SchedulePage } from "@/pages/schedule";
 import { supabaseClient } from "@/utility/supabase-client";
 
@@ -287,6 +288,7 @@ function App() {
               <Route path="/schedule" element={<SchedulePage />} />
               <Route path="/info" element={<InfoPage />} />
               <Route path="/qna" element={<QnaPage />} />
+              <Route path="/qna/:questionId" element={<QnaDetailPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/profile/:profileId" element={<ProfilePage />} />
               <Route path="/posts/:postId" element={<PostDetailPage />} />

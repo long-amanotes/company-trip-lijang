@@ -23,5 +23,16 @@
   "hideReplies": "Ẩn trả lời",
   "replyingAs": "Đang trả lời với tư cách",
   "cancel": "Hủy",
-  "loadMore": "Tải thêm"
+  "loadMore": "Tải thêm",
+  "composerHint": "Hỏi nhanh điều bạn cần cả nhóm cùng biết hoặc cùng trả lời.",
+  "viewThread": "Xem thread",
+  "backToQna": "Về Hỏi đáp",
+  "noRepliesYet": "Chưa có trả lời nào. Hãy bắt đầu thread.",
+  "tapToVote": "Chạm vào một lựa chọn để bình chọn",
+  "changeVoteHint": "Chạm vào lựa chọn khác để đổi bình chọn",
+  "pollHistory": "Lịch sử bình chọn",
+  "yourVote": "Bạn đã chọn: {{option}}",
+  "noVoteOnThisPoll": "Bạn chưa bình chọn trong poll này",
+  "seeMorePolls": "Xem thêm ({{count}})",
+  "showLessPolls": "Thu gọn"
 }

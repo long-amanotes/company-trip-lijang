@@ -1,4 +1,4 @@
-import { ImagePlus, LoaderCircle, SendHorizontal, Sparkles, X } from "lucide-react";
+import { ImagePlus, LoaderCircle, SendHorizontal, X } from "lucide-react";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { useGetIdentity } from "@refinedev/core";
 import { useTranslation } from "react-i18next";
@@ -24,8 +24,10 @@ export function PostComposer() {
   const { data: identity } = useGetIdentity<AppIdentity>();
   const { createFeedPostMutation } = usePostFeedMutations();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const pendingMediaRef = useRef<PendingMedia[]>([]);
   const [content, setContent] = useState("");
+  const [isExpanded, setIsExpanded] = useState(false);
   const [pendingMedia, setPendingMedia] = useState<PendingMedia[]>([]);
 
   useEffect(() => {
@@ -38,9 +40,19 @@ export function PostComposer() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isExpanded) {
+      return;
+    }
+
+    textareaRef.current?.focus();
+  }, [isExpanded]);
+
   const displayName = identity?.displayName || identity?.email || t("common:app.traveler");
+  const hasDraft = content.trim().length > 0 || pendingMedia.length > 0;
 
   const handlePickMedia = () => {
+    setIsExpanded(true);
     fileInputRef.current?.click();
   };
 
@@ -73,15 +85,20 @@ export function PostComposer() {
     });
   };
 
+  const handleResetComposer = () => {
+    pendingMedia.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    setPendingMedia([]);
+    setContent("");
+    setIsExpanded(false);
+  };
+
   const handleSubmit = async () => {
     try {
       await createFeedPostMutation.mutateAsync({
         content,
         files: pendingMedia.map((item) => item.file)
       });
-      pendingMedia.forEach((item) => URL.revokeObjectURL(item.previewUrl));
-      setPendingMedia([]);
-      setContent("");
+      handleResetComposer();
       toast.success(t("errors:postLive"));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("errors:couldNotPublishPost"));
@@ -89,100 +106,133 @@ export function PostComposer() {
   };
 
   return (
-    <section className="px-5 py-5 md:px-6">
+    <section className="border-b border-border/60 px-4 py-3 md:px-5">
       <div className="flex items-start gap-3">
-        <Link to={getProfilePath(identity?.id, identity?.id)} className="shrink-0 transition-transform hover:scale-[1.02]">
-          <UserAvatar avatarUrl={identity?.avatarUrl} name={displayName} fallbackSeed={identity?.id} className="h-11 w-11 text-sm" />
+        <Link
+          to={getProfilePath(identity?.id, identity?.id)}
+          className={cn("shrink-0 transition-transform hover:scale-[1.02]", isExpanded && "pt-0.5")}
+        >
+          <UserAvatar avatarUrl={identity?.avatarUrl} name={displayName} fallbackSeed={identity?.id} className="h-10 w-10 text-sm" />
         </Link>
 
-        <div className="min-w-0 flex-1 space-y-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Link to={getProfilePath(identity?.id, identity?.id)} className="text-base font-semibold text-foreground transition-colors hover:text-foreground/85">
-                {displayName}
-              </Link>
-              <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-card/70 px-2.5 py-1 typography-label uppercase tracking-[0.16em] text-muted-foreground">
-                <Sparkles className="h-3 w-3" />
-                Trip feed
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">Drop a quick update, a photo, or a route note for everyone here.</p>
-          </div>
-
-          <Textarea
-            value={content}
-            onChange={(event) => setContent(event.target.value)}
-            rows={4}
-            placeholder="Start a thread..."
-            className="min-h-[108px] resize-none border-0 bg-transparent px-0 py-0 text-base leading-7 text-foreground placeholder:text-muted-foreground focus-visible:ring-0"
-          />
-
-          {pendingMedia.length > 0 && (
-            <div className={cn("grid gap-2", pendingMedia.length === 1 ? "grid-cols-1" : "grid-cols-2")}>
-              {pendingMedia.map((item) => (
-                <div
-                  key={item.id}
-                  className="relative overflow-hidden rounded-[1.5rem] border border-border/60 bg-card/70"
-                >
-                  <img
-                    src={item.previewUrl}
-                    alt=""
-                    className={cn("w-full object-cover", pendingMedia.length === 1 ? "h-72" : "h-40")}
-                  />
-                  <button
-                    type="button"
-                    className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/70 text-foreground transition-colors hover:bg-background"
-                    onClick={() => handleRemoveMedia(item.id)}
-                    aria-label="Remove attachment"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                className="hidden"
-                onChange={handleMediaChange}
-              />
+        <div className="min-w-0 flex-1">
+          {!isExpanded ? (
+            <div className="flex items-center gap-3 py-1">
               <button
                 type="button"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-foreground/90 transition-colors hover:border-border hover:bg-card/80 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                onClick={handlePickMedia}
-                disabled={createFeedPostMutation.isPending || pendingMedia.length >= 4}
+                onClick={() => setIsExpanded(true)}
+                className="min-w-0 flex-1 text-left text-[15px] font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
-                <ImagePlus className="h-4 w-4" />
-                Add photo
+                Start a thread...
               </button>
-              <span>{pendingMedia.length > 0 ? `${pendingMedia.length}/4 photos attached` : "Anyone on this trip can reply"}</span>
+              <span className="inline-flex h-8 min-w-[72px] items-center justify-center rounded-full bg-foreground/8 px-4 text-sm font-semibold text-muted-foreground">
+                Post
+              </span>
             </div>
+          ) : (
+            <div className="space-y-4 pb-1">
+              <div className="space-y-1">
+                <Link
+                  to={getProfilePath(identity?.id, identity?.id)}
+                  className="text-sm font-semibold text-foreground transition-colors hover:text-foreground/85"
+                >
+                  {displayName}
+                </Link>
+              </div>
 
-            <Button
-              type="button"
-              className="h-10 rounded-full bg-primary px-5 text-primary-foreground hover:bg-primary/90"
-              onClick={handleSubmit}
-              disabled={createFeedPostMutation.isPending || (!content.trim() && pendingMedia.length === 0)}
-            >
-              {createFeedPostMutation.isPending ? (
-                <>
-                  <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-                  Posting...
-                </>
-              ) : (
-                <>
-                  <SendHorizontal className="mr-2 h-4 w-4" />
-                  Post
-                </>
+              <Textarea
+                ref={textareaRef}
+                value={content}
+                onChange={(event) => setContent(event.target.value)}
+                rows={3}
+                placeholder="Start a thread..."
+                className="min-h-[86px] resize-none rounded-none border-0 bg-transparent px-0 py-0 text-[15px] leading-7 text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0"
+              />
+
+              {pendingMedia.length > 0 && (
+                <div className={cn("grid gap-2", pendingMedia.length === 1 ? "grid-cols-1" : "grid-cols-2")}>
+                  {pendingMedia.map((item) => (
+                    <div
+                      key={item.id}
+                      className="relative overflow-hidden rounded-[1.1rem] border border-border/60 bg-muted/20"
+                    >
+                      <img
+                        src={item.previewUrl}
+                        alt=""
+                        className={cn("w-full object-cover", pendingMedia.length === 1 ? "h-72" : "h-40")}
+                      />
+                      <button
+                        type="button"
+                        className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/70 text-foreground transition-colors hover:bg-background"
+                        onClick={() => handleRemoveMedia(item.id)}
+                        aria-label="Remove attachment"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               )}
-            </Button>
-          </div>
+
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={handleMediaChange}
+                />
+                <button
+                  type="button"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  onClick={handlePickMedia}
+                  disabled={createFeedPostMutation.isPending || pendingMedia.length >= 4}
+                  aria-label="Add photo"
+                >
+                  <ImagePlus className="h-4 w-4" />
+                </button>
+                <span className="text-xs text-muted-foreground">
+                  {pendingMedia.length > 0 ? `${pendingMedia.length}/4 photos attached` : "Add a photo"}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
+                <p className="text-sm text-muted-foreground">Anyone on this trip can reply</p>
+
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-9 rounded-full px-4"
+                    onClick={handleResetComposer}
+                    disabled={createFeedPostMutation.isPending}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    className="h-9 min-w-[78px] rounded-full bg-foreground px-5 text-background shadow-none hover:bg-foreground/90 disabled:bg-foreground/10 disabled:text-muted-foreground"
+                    onClick={handleSubmit}
+                    disabled={createFeedPostMutation.isPending || !hasDraft}
+                  >
+                    {createFeedPostMutation.isPending ? (
+                      <>
+                        <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                        Posting...
+                      </>
+                    ) : (
+                      <>
+                        <SendHorizontal className="mr-2 h-4 w-4" />
+                        Post
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

@@ -67,4 +67,26 @@ describe("PinnedAnnouncements", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/:camera_with_flash:|:airplane:/)).not.toBeInTheDocument();
   });
+
+  it("condenses sidebar mode so the rail stays scannable when many posts are pinned", () => {
+    render(
+      <MemoryRouter>
+        <PinnedAnnouncements
+          sidebar
+          posts={[
+            createAnnouncement({ id: "a1", title: "Pinned 1" }),
+            createAnnouncement({ id: "a2", title: "Pinned 2" }),
+            createAnnouncement({ id: "a3", title: "Pinned 3" }),
+            createAnnouncement({ id: "a4", title: "Pinned 4" }),
+          ]}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText("Pinned 1")).toBeInTheDocument();
+    expect(screen.getByText("Pinned 2")).toBeInTheDocument();
+    expect(screen.getByText("Pinned 3")).toBeInTheDocument();
+    expect(screen.queryByText("Pinned 4")).not.toBeInTheDocument();
+    expect(screen.getByText("+1 more pinned update")).toBeInTheDocument();
+  });
 });

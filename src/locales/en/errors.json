@@ -20,5 +20,10 @@
   "unableToReorderMedia": "Unable to reorder media.",
   "feedUnavailable": "Feed unavailable",
   "noPostsYet": "No posts yet. Trip updates, quick notes, and photo threads will appear here.",
-  "backToFeed": "Back to feed"
+  "backToFeed": "Back to feed",
+  "qnaNotFound": "This question could not be loaded.",
+  "qnaLikeUpdateFailed": "Could not update like.",
+  "qnaReplyCreateFailed": "Could not send reply.",
+  "qnaQuestionCreateFailed": "Could not post question.",
+  "qnaPollVoteFailed": "Could not submit vote."
 }

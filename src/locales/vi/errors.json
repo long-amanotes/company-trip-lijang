@@ -20,5 +20,10 @@
   "unableToReorderMedia": "Không thể sắp xếp lại media.",
   "feedUnavailable": "Không thể tải bảng tin",
   "noPostsYet": "Chưa có bài viết. Cập nhật chuyến đi, ghi chú và bài ảnh sẽ hiển thị tại đây.",
-  "backToFeed": "Về bảng tin"
+  "backToFeed": "Về bảng tin",
+  "qnaNotFound": "Không thể tải câu hỏi này.",
+  "qnaLikeUpdateFailed": "Không thể cập nhật lượt thích.",
+  "qnaReplyCreateFailed": "Không thể gửi trả lời.",
+  "qnaQuestionCreateFailed": "Không thể đăng câu hỏi.",
+  "qnaPollVoteFailed": "Không thể gửi bình chọn."
 }

@@ -45,8 +45,13 @@ export function HomePage() {
         />
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 }}>
+      <div className="space-y-6 xl:grid xl:grid-cols-[minmax(0,720px)_minmax(260px,300px)] xl:items-start xl:gap-6 xl:space-y-0 2xl:gap-8">
+        <motion.div
+          className="min-w-0 lg:mx-auto lg:w-full lg:max-w-[720px] xl:mx-0 xl:max-w-none"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.04 }}
+        >
           <HomeFeed
             posts={feedQuery.data ?? []}
             loading={feedQuery.isLoading}
@@ -55,12 +60,12 @@ export function HomePage() {
         </motion.div>
 
         <motion.aside
-          className="hidden space-y-4 lg:sticky lg:top-[6.5rem] lg:block"
+          className="hidden gap-4 lg:grid lg:grid-cols-2 lg:items-start xl:sticky xl:top-[6.5rem] xl:block xl:space-y-4"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.08 }}
         >
-          <PinnedAnnouncements posts={pinnedQuery.data ?? []} loading={pinnedQuery.isLoading} />
+          <PinnedAnnouncements posts={pinnedQuery.data ?? []} loading={pinnedQuery.isLoading} sidebar />
           <WeatherWidget
             weather={weatherQuery.data}
             selectedStopId={selectedWeatherStopId}

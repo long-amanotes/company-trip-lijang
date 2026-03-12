@@ -478,6 +478,14 @@ export function trackQuestionCreated(questionId: string) {
   return captureAnalyticsEvent("question_created", { question_id: questionId });
 }
 
+export function trackPollViewed(pollId: string) {
+  return captureAnalyticsEvent("poll_viewed", { poll_id: pollId });
+}
+
+export function trackPollVoted(pollId: string) {
+  return captureAnalyticsEvent("poll_voted", { poll_id: pollId });
+}
+
 export function trackInfoViewed() {
   return captureAnalyticsEvent("info_viewed", {});
 }

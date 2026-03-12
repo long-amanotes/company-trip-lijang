@@ -85,4 +85,12 @@ describe("analytics utils", () => {
       screenName: "session_explorer_v2",
     });
   });
+
+  it("maps qna detail routes to the qna detail context", () => {
+    expect(inferRouteContext("/qna/question-123")).toEqual({
+      moduleName: "qna",
+      pageName: "qna_detail",
+      screenName: "qna_detail",
+    });
+  });
 });

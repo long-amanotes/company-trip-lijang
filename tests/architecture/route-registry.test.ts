@@ -17,6 +17,7 @@ describe("route registry", () => {
       'path="/schedule"',
       'path="/info"',
       'path="/qna"',
+      'path="/qna/:questionId"',
       'path="/admin"'
     ];
 

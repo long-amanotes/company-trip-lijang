@@ -66,7 +66,7 @@ export function AppLayout() {
             <Link to="/dashboard" className="flex min-w-0 items-center gap-2 sm:gap-3">
               <div
                 className={cn(
-                  "flex shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-all duration-300",
+                  "flex shrink-0 items-center justify-center transition-all duration-300",
                   scrolled ? "h-8 w-8 sm:h-9 sm:w-9" : "h-9 w-9 sm:h-10 sm:w-10"
                 )}
               >
@@ -75,7 +75,7 @@ export function AppLayout() {
                   alt="Amanotes logo"
                   className={cn(
                     "shrink-0 rounded-lg object-cover transition-all duration-300",
-                    scrolled ? "h-7 w-7 sm:h-8 sm:w-8" : "h-8 w-8 sm:h-9 sm:w-9"
+                    scrolled ? "h-8 w-8 sm:h-9 sm:w-9" : "h-9 w-9 sm:h-10 sm:w-10"
                   )}
                 />
               </div>

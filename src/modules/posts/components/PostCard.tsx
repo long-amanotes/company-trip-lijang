@@ -184,14 +184,14 @@ function CommentComposer({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="rounded-[1.25rem] border border-border/60 bg-card/60 px-4 py-3">
+    <div className="rounded-[1.1rem] border border-border/60 bg-muted/20 px-4 py-3">
       <Textarea
         autoFocus={autoFocus}
         rows={2}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="min-h-[74px] resize-none border-0 bg-transparent px-0 py-0 text-sm leading-6 text-foreground placeholder:text-muted-foreground focus-visible:ring-0"
+        className="min-h-[74px] resize-none rounded-none border-0 bg-transparent px-0 py-0 text-sm leading-6 text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0"
       />
       <div className="mt-3 flex items-center justify-end gap-2">
         {onCancel && (
@@ -324,12 +324,14 @@ function ThreadedComments({
 function ActionButton({
   active = false,
   children,
+  count,
   disabled = false,
   label,
   onClick
 }: {
   active?: boolean;
   children: React.ReactNode;
+  count?: number;
   disabled?: boolean;
   label: string;
   onClick: () => void;
@@ -339,13 +341,14 @@ function ActionButton({
       type="button"
       aria-label={label}
       className={cn(
-        "inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50",
         active && "text-foreground"
       )}
       onClick={onClick}
       disabled={disabled}
     >
       {children}
+      {count && count > 0 ? <span className="text-xs">{count}</span> : null}
     </button>
   );
 }
@@ -366,7 +369,7 @@ function ActionLink({
       to={to}
       aria-label={label}
       onClick={onClick}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+      className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
     >
       {children}
     </Link>
@@ -529,9 +532,9 @@ export function PostCard({
 
   if (post.postType === "system") {
     return (
-      <article id={`post-${post.id}`} className="border-b border-border/60 px-5 py-5 last:border-b-0 md:px-6">
+      <article id={`post-${post.id}`} className="border-b border-border/60 px-4 py-4 last:border-b-0 md:px-5">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/70 text-muted-foreground ring-1 ring-white/10">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <BellRing className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1 space-y-2">
@@ -549,11 +552,11 @@ export function PostCard({
 
   const articleClasses = cn(
     detailMode
-      ? "overflow-hidden rounded-[2rem] border border-border/60 bg-card/75 backdrop-blur-md"
-      : "border-b border-border/60 px-5 py-5 last:border-b-0 md:px-6"
+      ? "overflow-hidden rounded-[1.75rem] border border-border/60 bg-card"
+      : "border-b border-border/60 px-4 py-4 last:border-b-0 md:px-5"
   );
 
-  const articleBodyClasses = cn("flex items-start gap-3", detailMode && "px-5 py-5 md:px-6");
+  const articleBodyClasses = cn("flex items-start gap-3", detailMode && "px-4 py-4 md:px-5");
   const handleAnnouncementOpen = () => {
     if (post.postType === "announcement") {
       void trackAnnouncementOpened(post.id, detailMode ? "announcement_detail" : "announcement_card");
@@ -572,9 +575,9 @@ export function PostCard({
     post.postType === "announcement" ? (
       <AnnouncementContentBlock post={post} dense={!detailMode} />
     ) : (
-      <div className="space-y-3">
-        {post.title && <h3 className="whitespace-pre-wrap text-base font-semibold text-foreground">{post.title}</h3>}
-        <p className="whitespace-pre-wrap text-base leading-7 text-foreground/90">{post.content}</p>
+      <div className="space-y-2">
+        {post.title && <h3 className="whitespace-pre-wrap text-[15px] font-semibold text-foreground">{post.title}</h3>}
+        <p className="whitespace-pre-wrap text-[15px] leading-7 text-foreground/90">{post.content}</p>
       </div>
     )
   );
@@ -584,10 +587,10 @@ export function PostCard({
       <article id={`post-${post.id}`} className={articleClasses}>
         <div className={articleBodyClasses}>
           <div className="flex w-10 shrink-0 flex-col items-center">
-            <Link to={getProfilePath(post.author.id, identity?.id)} className="transition-transform hover:scale-[1.03]">
+            <Link to={getProfilePath(post.author.id, identity?.id)} className="transition-transform hover:scale-[1.02]">
               <Avatar avatarUrl={post.author.avatarUrl} name={post.author.name} fallbackSeed={post.author.id} />
             </Link>
-            {(post.media.length > 0 || commentsOpen) && <div className="mt-2 w-px flex-1 bg-accent/80" />}
+            {(post.media.length > 0 || commentsOpen) && <div className="mt-2 w-px flex-1 bg-border/80" />}
           </div>
 
           <div className="min-w-0 flex-1 space-y-3">
@@ -626,6 +629,7 @@ export function PostCard({
                 label={liked ? "Unlike post" : "Like post"}
                 onClick={handleToggleLike}
                 active={liked}
+                count={reactionCount}
                 disabled={!interactive || toggleLikeMutation.isPending}
               >
                 {toggleLikeMutation.isPending ? (
@@ -635,13 +639,14 @@ export function PostCard({
                 )}
               </ActionButton>
 
-              <ActionButton label="Reply to post" onClick={toggleComments} disabled={!interactive}>
+              <ActionButton label="Reply to post" onClick={toggleComments} count={commentCount} disabled={!interactive}>
                 <MessageCircle className="h-4 w-4" />
               </ActionButton>
 
               {!detailMode && (
                 <ActionLink label="Open thread" to={postPath} onClick={handleAnnouncementOpen}>
                   <ArrowUpRight className="h-4 w-4" />
+                  <span className="text-xs">Thread</span>
                 </ActionLink>
               )}
 

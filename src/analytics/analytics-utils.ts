@@ -322,6 +322,9 @@ export function inferRouteContext(pathname: string) {
   if (normalizedPath.startsWith("/info")) {
     return { moduleName: "info", pageName: "info", screenName: "info" };
   }
+  if (normalizedPath.startsWith("/qna/")) {
+    return { moduleName: "qna", pageName: "qna_detail", screenName: "qna_detail" };
+  }
   if (normalizedPath.startsWith("/qna")) {
     return { moduleName: "qna", pageName: "qna", screenName: "qna" };
   }

@@ -23,5 +23,16 @@
   "hideReplies": "Hide replies",
   "replyingAs": "Replying as",
   "cancel": "Cancel",
-  "loadMore": "Load more"
+  "loadMore": "Load more",
+  "composerHint": "Ask the group something useful, fast, or specific.",
+  "viewThread": "View thread",
+  "backToQna": "Back to Q&A",
+  "noRepliesYet": "No replies yet. Start the thread.",
+  "tapToVote": "Tap an option to vote",
+  "changeVoteHint": "Tap another option to change your vote",
+  "pollHistory": "Poll history",
+  "yourVote": "You voted: {{option}}",
+  "noVoteOnThisPoll": "You didn't vote in this poll",
+  "seeMorePolls": "See more ({{count}})",
+  "showLessPolls": "Show less"
 }
