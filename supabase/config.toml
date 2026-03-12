@@ -52,3 +52,6 @@ enable_signup = true
 
 [auth.email]
 enable_confirmations = false
+
+[functions.weather-snapshot]
+verify_jwt = false
