@@ -66,6 +66,10 @@ export function parsePresenceContext(pathname: string): {
     return { page_path: pathname, page_label: "Journey", context: {} };
   }
 
+  if (pathname.startsWith("/weather")) {
+    return { page_path: pathname, page_label: "Weather", context: {} };
+  }
+
   if (pathname.startsWith("/flights")) {
     return { page_path: pathname, page_label: "Flights", context: {} };
   }

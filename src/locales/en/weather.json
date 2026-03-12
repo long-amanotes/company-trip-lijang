@@ -1,0 +1,55 @@
+{
+  "title": "Weather",
+  "activityWindows": {
+    "morning": "Morning",
+    "lateMorning": "Late morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening"
+  },
+  "labels": {
+    "bestWindow": "Best window",
+    "highLow": "High / Low",
+    "rain": "Rain chance",
+    "wind": "Wind"
+  },
+  "page": {
+    "currentAt": "{{location}} · {{when}}",
+    "dailyDescription": "A quick read on the next few days before you lock your plans.",
+    "dailyHeadline": "Next days",
+    "dailyTitle": "Daily outlook",
+    "emptyDaily": "Daily forecast is still syncing. Please check again shortly.",
+    "emptyTimeline": "Hourly forecast is still syncing. Please check again shortly.",
+    "forecastFor": "Forecast focus",
+    "guidanceTitle": "Travel guidance",
+    "heroEyebrow": "Lijiang in motion",
+    "heroLocationLabel": "Forecast focus",
+    "heroTag": "Live forecast",
+    "locationMetric": "Stop",
+    "metricsHeadline": "Quick read",
+    "metricsTitle": "Highlights",
+    "noBestWindow": "Choose an activity window",
+    "sectionDescription": "A weather-first view of Lijiang, rebuilt around the moments people actually move through the trip.",
+    "sectionLabel": "Trip weather",
+    "selectedHour": "Selected: {{when}}",
+    "stopDescription": "Switch between the main stops of the trip and compare conditions instantly.",
+    "stopHeadline": "Pick your stop",
+    "stopTitle": "Trip stops",
+    "timelineDescription": "Scroll through the next 60 hours with clear day and time markers.",
+    "timelineHeadline": "Hourly timeline",
+    "timelineTitle": "By the hour",
+    "updated": "Updated {{time}}"
+  },
+  "relative": {
+    "inHours": "in {{count}}h",
+    "inMinutes": "in {{count}}m",
+    "now": "now",
+    "today": "Today",
+    "tomorrow": "Tomorrow"
+  },
+  "status": {
+    "errorTitle": "Forecast unavailable",
+    "loadingBody": "Syncing the latest forecast for this stop.",
+    "loadingTitle": "Fetching weather",
+    "retry": "Retry"
+  }
+}

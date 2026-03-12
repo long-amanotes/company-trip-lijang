@@ -1,5 +1,5 @@
 import { useGetIdentity, useLogout } from "@refinedev/core";
-import { FileText, Home, LogOut, MapPinned, Menu, MessageCircleQuestion, Search, Shield, X } from "lucide-react";
+import { CloudSun, FileText, Home, LogOut, MapPinned, Menu, MessageCircleQuestion, Search, Shield, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
@@ -22,6 +22,7 @@ import type { AppIdentity } from "@/types/app";
 
 const navConfig = [
   { to: "/dashboard", labelKey: "navigation:home" as const, icon: Home },
+  { to: "/weather", labelKey: "navigation:weather" as const, icon: CloudSun },
   { to: "/journey", labelKey: "navigation:journey" as const, icon: MapPinned },
   { to: "/info", labelKey: "navigation:tripGuide" as const, icon: FileText },
   { to: "/qna", labelKey: "navigation:qna" as const, icon: MessageCircleQuestion },

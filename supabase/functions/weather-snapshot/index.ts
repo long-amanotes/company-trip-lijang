@@ -13,6 +13,7 @@ type WeatherCodeMap = {
 };
 
 type OpenMeteoResponse = {
+  utc_offset_seconds?: number;
   current?: {
     time?: number;
     temperature_2m?: number;
@@ -29,9 +30,12 @@ type OpenMeteoResponse = {
     is_day?: number[];
   };
   daily?: {
+    time?: number[];
     temperature_2m_min?: number[];
     temperature_2m_max?: number[];
+    weather_code?: number[];
     precipitation_probability_max?: number[];
+    wind_speed_10m_max?: number[];
   };
 };
 
@@ -87,9 +91,9 @@ serve(async (req) => {
       longitude: String(longitude),
       current: "temperature_2m,weather_code,wind_speed_10m,is_day",
       hourly: "temperature_2m,weather_code,precipitation_probability,wind_speed_10m,is_day",
-      daily: "temperature_2m_min,temperature_2m_max,precipitation_probability_max",
+      daily: "weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max",
       timezone: "Asia/Shanghai",
-      forecast_days: "2",
+      forecast_days: "5",
       timeformat: "unixtime"
     });
 
@@ -110,6 +114,7 @@ serve(async (req) => {
       suggestion: "Check conditions before heading out"
     };
     const currentTimestampMs = payload.current?.time ? payload.current.time * 1000 : Date.now();
+    const utcOffsetSeconds = payload.utc_offset_seconds ?? 8 * 60 * 60;
     const hourlyForecast = (payload.hourly?.time ?? [])
       .map((timestamp, index) => {
         const hourlyCode = payload.hourly?.weather_code?.[index] ?? 0;
@@ -131,8 +136,26 @@ serve(async (req) => {
       })
       .filter((entry) => {
         const entryTime = Date.parse(entry.time);
-        return Number.isFinite(entryTime) && entryTime >= currentTimestampMs - 60 * 60 * 1000 && entryTime <= currentTimestampMs + 36 * 60 * 60 * 1000;
+        return Number.isFinite(entryTime) && entryTime >= currentTimestampMs - 60 * 60 * 1000 && entryTime <= currentTimestampMs + 60 * 60 * 60 * 1000;
       });
+    const dailyForecast = (payload.daily?.time ?? []).map((timestamp, index) => {
+      const dailyCode = payload.daily?.weather_code?.[index] ?? 0;
+      const dailyInfo = WEATHER_CODE_MAP[dailyCode] ?? {
+        label: "Weather update",
+        suggestion: "Check conditions before heading out"
+      };
+
+      return {
+        date: new Date((timestamp + utcOffsetSeconds) * 1000).toISOString().slice(0, 10),
+        temperatureMinC: payload.daily?.temperature_2m_min?.[index] ?? null,
+        temperatureMaxC: payload.daily?.temperature_2m_max?.[index] ?? null,
+        weatherCode: dailyCode,
+        weatherLabel: dailyInfo.label,
+        precipitationProbabilityMax: payload.daily?.precipitation_probability_max?.[index] ?? null,
+        windSpeedKmhMax: payload.daily?.wind_speed_10m_max?.[index] ?? null,
+        suggestion: dailyInfo.suggestion
+      };
+    });
 
     const normalized = {
       locationLabel,
@@ -140,12 +163,13 @@ serve(async (req) => {
       weatherCode,
       weatherLabel: weatherInfo.label,
       windSpeedKmh: payload.current?.wind_speed_10m ?? null,
-      tempMinC: payload.daily?.temperature_2m_min?.[0] ?? null,
-      tempMaxC: payload.daily?.temperature_2m_max?.[0] ?? null,
-      precipitationProbabilityMax: payload.daily?.precipitation_probability_max?.[0] ?? null,
+      tempMinC: dailyForecast[0]?.temperatureMinC ?? null,
+      tempMaxC: dailyForecast[0]?.temperatureMaxC ?? null,
+      precipitationProbabilityMax: dailyForecast[0]?.precipitationProbabilityMax ?? null,
       suggestion: weatherInfo.suggestion,
       updatedAt: payload.current?.time ? new Date(payload.current.time * 1000).toISOString() : new Date().toISOString(),
-      hourlyForecast
+      hourlyForecast,
+      dailyForecast
     };
 
     return new Response(JSON.stringify(normalized), {

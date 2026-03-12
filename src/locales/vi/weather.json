@@ -1,0 +1,55 @@
+{
+  "title": "Thời tiết",
+  "activityWindows": {
+    "morning": "Sáng",
+    "lateMorning": "Cuối sáng",
+    "afternoon": "Chiều",
+    "evening": "Tối"
+  },
+  "labels": {
+    "bestWindow": "Khung phù hợp",
+    "highLow": "Cao / thấp",
+    "rain": "Khả năng mưa",
+    "wind": "Gió"
+  },
+  "page": {
+    "currentAt": "{{location}} · {{when}}",
+    "dailyDescription": "Nhìn nhanh vài ngày tới trước khi chốt kế hoạch di chuyển.",
+    "dailyHeadline": "Những ngày tới",
+    "dailyTitle": "Xu hướng theo ngày",
+    "emptyDaily": "Dự báo theo ngày đang đồng bộ. Vui lòng thử lại sau ít phút.",
+    "emptyTimeline": "Dự báo theo giờ đang đồng bộ. Vui lòng thử lại sau ít phút.",
+    "forecastFor": "Mốc đang xem",
+    "guidanceTitle": "Gợi ý di chuyển",
+    "heroEyebrow": "Nhịp trời Lệ Giang",
+    "heroLocationLabel": "Điểm đang xem",
+    "heroTag": "Dự báo trực tiếp",
+    "locationMetric": "Điểm dừng",
+    "metricsHeadline": "Nhìn nhanh",
+    "metricsTitle": "Tóm tắt",
+    "noBestWindow": "Hãy chọn một khung giờ",
+    "sectionDescription": "Màn thời tiết riêng cho chuyến đi Lệ Giang, tập trung vào những thời điểm bạn thực sự cần di chuyển.",
+    "sectionLabel": "Thời tiết chuyến đi",
+    "selectedHour": "Đang chọn: {{when}}",
+    "stopDescription": "Đổi giữa các điểm dừng quan trọng trong hành trình để so sánh điều kiện ngay lập tức.",
+    "stopHeadline": "Chọn điểm dừng",
+    "stopTitle": "Điểm trong chuyến đi",
+    "timelineDescription": "Cuộn qua 60 giờ tới với mốc ngày và giờ rõ ràng.",
+    "timelineHeadline": "Dòng thời tiết theo giờ",
+    "timelineTitle": "Theo từng giờ",
+    "updated": "Cập nhật lúc {{time}}"
+  },
+  "relative": {
+    "inHours": "sau {{count}}h",
+    "inMinutes": "sau {{count}}p",
+    "now": "ngay bây giờ",
+    "today": "Hôm nay",
+    "tomorrow": "Ngày mai"
+  },
+  "status": {
+    "errorTitle": "Không tải được dự báo",
+    "loadingBody": "Đang đồng bộ dữ liệu thời tiết mới nhất cho điểm này.",
+    "loadingTitle": "Đang tải thời tiết",
+    "retry": "Thử lại"
+  }
+}

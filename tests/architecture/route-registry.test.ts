@@ -13,6 +13,7 @@ describe("route registry", () => {
       'path="/dashboard"',
       'path="/hub"',
       'path="/journey"',
+      'path="/weather"',
       'path="/flights"',
       'path="/schedule"',
       'path="/info"',

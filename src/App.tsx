@@ -55,6 +55,7 @@ import { PublicHomePage } from "@/pages/public-home";
 import { QnaPage } from "@/pages/qna";
 import { QnaDetailPage } from "@/pages/qna-detail";
 import { SchedulePage } from "@/pages/schedule";
+import { WeatherPage } from "@/pages/weather";
 import { supabaseClient } from "@/utility/supabase-client";
 
 const queryClientConfig = {
@@ -102,6 +103,10 @@ function App() {
           {
             name: "journey",
             list: "/journey"
+          },
+          {
+            name: "weather",
+            list: "/weather"
           },
           {
             name: "info",
@@ -284,6 +289,7 @@ function App() {
               <Route path="/announcements" element={<AnnouncementsPage />} />
               <Route path="/hub" element={<Navigate to="/dashboard" replace />} />
               <Route path="/journey" element={<JourneyPage />} />
+              <Route path="/weather" element={<WeatherPage />} />
               <Route path="/flights" element={<FlightsPage />} />
               <Route path="/schedule" element={<SchedulePage />} />
               <Route path="/info" element={<InfoPage />} />

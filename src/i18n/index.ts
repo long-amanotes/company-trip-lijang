@@ -12,6 +12,7 @@ import enProfile from "@/locales/en/profile.json";
 import enQna from "@/locales/en/qna.json";
 import enInfo from "@/locales/en/info.json";
 import enAnnouncements from "@/locales/en/announcements.json";
+import enWeather from "@/locales/en/weather.json";
 import enAdmin from "@/locales/en/admin.json";
 import enAnalytics from "@/locales/en/analytics.json";
 import enForms from "@/locales/en/forms.json";
@@ -28,6 +29,7 @@ import viProfile from "@/locales/vi/profile.json";
 import viQna from "@/locales/vi/qna.json";
 import viInfo from "@/locales/vi/info.json";
 import viAnnouncements from "@/locales/vi/announcements.json";
+import viWeather from "@/locales/vi/weather.json";
 import viAdmin from "@/locales/vi/admin.json";
 import viAnalytics from "@/locales/vi/analytics.json";
 import viForms from "@/locales/vi/forms.json";
@@ -46,6 +48,7 @@ const resources = {
     qna: enQna,
     info: enInfo,
     announcements: enAnnouncements,
+    weather: enWeather,
     admin: enAdmin,
     analytics: enAnalytics,
     forms: enForms,
@@ -63,6 +66,7 @@ const resources = {
     qna: viQna,
     info: viInfo,
     announcements: viAnnouncements,
+    weather: viWeather,
     admin: viAdmin,
     analytics: viAnalytics,
     forms: viForms,
@@ -90,6 +94,7 @@ i18n
       "qna",
       "info",
       "announcements",
+      "weather",
       "admin",
       "analytics",
       "forms",

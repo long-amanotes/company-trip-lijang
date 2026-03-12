@@ -319,6 +319,9 @@ export function inferRouteContext(pathname: string) {
   if (normalizedPath.startsWith("/journey")) {
     return { moduleName: "journey", pageName: "journey", screenName: "journey" };
   }
+  if (normalizedPath.startsWith("/weather")) {
+    return { moduleName: "weather", pageName: "weather", screenName: "weather" };
+  }
   if (normalizedPath.startsWith("/info")) {
     return { moduleName: "info", pageName: "info", screenName: "info" };
   }

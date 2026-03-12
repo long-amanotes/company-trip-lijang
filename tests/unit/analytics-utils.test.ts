@@ -93,4 +93,12 @@ describe("analytics utils", () => {
       screenName: "qna_detail",
     });
   });
+
+  it("maps weather routes to the weather module context", () => {
+    expect(inferRouteContext("/weather?stop=jade-dragon")).toEqual({
+      moduleName: "weather",
+      pageName: "weather",
+      screenName: "weather",
+    });
+  });
 });
