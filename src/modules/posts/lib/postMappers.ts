@@ -1,5 +1,6 @@
 import { extractAnnouncementMentions } from "@/modules/posts/lib/announcement-utils";
 import type { FeedPost, FeedPostAuthor, PostFormValues } from "@/modules/posts/types/post.types";
+import type { RichTextDocument } from "@/lib/rich-text";
 
 type CountRelation = Array<{ count: number | null }>;
 type RawPostRecord = {
@@ -9,6 +10,7 @@ type RawPostRecord = {
   post_type: FeedPost["postType"];
   title: string | null;
   content: string;
+  content_rich_text?: RichTextDocument | null;
   content_format?: FeedPost["contentFormat"];
   visibility: FeedPost["visibility"];
   is_pinned: boolean;
@@ -56,6 +58,7 @@ export function mapPostRecord(record: RawPostRecord): FeedPost {
     postType: record.post_type,
     title: record.title,
     content: record.content,
+    contentRichText: record.content_rich_text ?? null,
     contentFormat: record.content_format ?? (record.post_type === "announcement" ? "mrkdwn" : "plain_text"),
     mentions: record.mentions ?? [],
     announcementSeverity: record.announcement_severity ?? "info",
@@ -114,6 +117,7 @@ export function buildPreviewPost(values: PostFormValues, media: FeedPost["media"
     postType: values.postType,
     title,
     content,
+    contentRichText: values.contentRichText ?? null,
     contentFormat: values.contentFormat,
     mentions,
     announcementSeverity: values.announcementSeverity,

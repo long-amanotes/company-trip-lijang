@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 
 import { AdminDrawer } from "@/modules/admin/shared/AdminDrawer";
+import { AdminRichTextEditor } from "@/modules/admin/shared/AdminRichTextEditor";
+import type { RichTextDocument } from "@/lib/rich-text";
 import type { Database } from "@/types/database";
 
 type ScheduleInsert = Database["public"]["Tables"]["schedule_items"]["Insert"];
@@ -21,6 +23,7 @@ export function ScheduleCreateDrawer({ open, onClose, defaultDay, defaultSortOrd
     time_range: "",
     location: "",
     description: "",
+    descriptionRichText: null as RichTextDocument | null,
     sort_order: defaultSortOrder,
   });
   const [saving, setSaving] = useState(false);
@@ -37,6 +40,7 @@ export function ScheduleCreateDrawer({ open, onClose, defaultDay, defaultSortOrd
       time_range: "",
       location: "",
       description: "",
+      descriptionRichText: null,
       sort_order: defaultSortOrder,
     });
   }, [defaultDay, defaultSortOrder, open]);
@@ -52,6 +56,7 @@ export function ScheduleCreateDrawer({ open, onClose, defaultDay, defaultSortOrd
         time_range: form.time_range || null,
         location: form.location || null,
         description: form.description || null,
+        description_rich_text: form.descriptionRichText,
         sort_order: form.sort_order,
       });
       onClose();
@@ -143,13 +148,21 @@ export function ScheduleCreateDrawer({ open, onClose, defaultDay, defaultSortOrd
           />
         </div>
 
-        <div>
+        <div className="grid gap-2">
           <label className={labelCls}>Description</label>
-          <textarea
-            value={form.description}
-            onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
-            className={inputCls + " h-24 resize-none py-2"}
+          <AdminRichTextEditor
+            value={form.descriptionRichText}
+            fallback={form.description}
+            compactToolbar
+            minHeightClassName="min-h-[180px]"
             placeholder="Optional notes for admin or Journey composition."
+            onChange={(nextValue) =>
+              setForm((current) => ({
+                ...current,
+                description: nextValue.plainText,
+                descriptionRichText: nextValue.document,
+              }))
+            }
           />
         </div>
 

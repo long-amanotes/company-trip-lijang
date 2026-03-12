@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Save, Trash2 } from "lucide-react";
 import { AdminConfirmDialog } from "@/modules/admin/shared/AdminConfirmDialog";
+import { AdminRichTextEditor } from "@/modules/admin/shared/AdminRichTextEditor";
+import { isRichTextDocument, type RichTextDocument } from "@/lib/rich-text";
 import { ScheduleImageGrid } from "./ScheduleImageGrid";
 import type { ScheduleItemWithImages } from "./hooks/useScheduleAdmin";
 import type { Database } from "@/types/database";
@@ -22,6 +24,7 @@ export function ScheduleEditPanel({ item, onUpdate, onDelete, onUploadImage, onD
     time_range: item.time_range || "",
     location: item.location || "",
     description: item.description || "",
+    descriptionRichText: isRichTextDocument(item.description_rich_text) ? (item.description_rich_text as RichTextDocument) : null,
     sort_order: item.sort_order,
   });
   const [saving, setSaving] = useState(false);
@@ -34,6 +37,7 @@ export function ScheduleEditPanel({ item, onUpdate, onDelete, onUploadImage, onD
       time_range: item.time_range || "",
       location: item.location || "",
       description: item.description || "",
+      descriptionRichText: isRichTextDocument(item.description_rich_text) ? (item.description_rich_text as RichTextDocument) : null,
       sort_order: item.sort_order,
     });
   }, [item.id]);
@@ -47,6 +51,7 @@ export function ScheduleEditPanel({ item, onUpdate, onDelete, onUploadImage, onD
         time_range: form.time_range || null,
         location: form.location || null,
         description: form.description || null,
+        description_rich_text: form.descriptionRichText,
         sort_order: form.sort_order,
       });
     } finally {
@@ -101,9 +106,22 @@ export function ScheduleEditPanel({ item, onUpdate, onDelete, onUploadImage, onD
           <label className={labelCls}>Location</label>
           <input type="text" value={form.location} onChange={e => setForm(p => ({ ...p, location: e.target.value }))} className={inputCls} placeholder="Hotel Lobby" />
         </div>
-        <div>
+        <div className="grid gap-2">
           <label className={labelCls}>Description</label>
-          <textarea value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} className={inputCls + " h-24 resize-none py-2"} placeholder="Activity description..." />
+          <AdminRichTextEditor
+            value={form.descriptionRichText}
+            fallback={form.description}
+            minHeightClassName="min-h-[180px]"
+            compactToolbar
+            placeholder="Activity description..."
+            onChange={(nextValue) =>
+              setForm((current) => ({
+                ...current,
+                description: nextValue.plainText,
+                descriptionRichText: nextValue.document,
+              }))
+            }
+          />
         </div>
       </div>
 

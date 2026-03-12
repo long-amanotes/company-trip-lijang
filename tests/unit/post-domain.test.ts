@@ -12,6 +12,7 @@ function createPost(overrides: Partial<FeedPost>): FeedPost {
     postType: overrides.postType ?? "announcement",
     title: overrides.title ?? "Title",
     content: overrides.content ?? "Content",
+    contentRichText: overrides.contentRichText ?? null,
     contentFormat: overrides.contentFormat ?? "mrkdwn",
     mentions: overrides.mentions ?? [],
     announcementSeverity: overrides.announcementSeverity ?? "info",
@@ -63,6 +64,7 @@ describe("post domain helpers", () => {
     expect(payload.is_pinned).toBe(false);
     expect(payload.pin_priority).toBe(0);
     expect(payload.public_preview_enabled).toBe(false);
+    expect(payload.content_rich_text).toBeTruthy();
   });
 
   it("stores normalized mentions on announcement payloads", async () => {
@@ -104,5 +106,6 @@ describe("post domain helpers", () => {
     });
 
     expect(payload.public_preview_enabled).toBe(false);
+    expect(payload.content_rich_text).toBeNull();
   });
 });

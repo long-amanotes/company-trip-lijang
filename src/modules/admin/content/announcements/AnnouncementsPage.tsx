@@ -3,16 +3,15 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AnnouncementEditorForm } from "@/modules/admin/content/announcements/AnnouncementEditorForm";
 import { AnnouncementImportDrawer } from "@/modules/admin/content/announcements/AnnouncementImportDrawer";
 import { AnnouncementMentionDirectoryCard } from "@/modules/admin/content/announcements/AnnouncementMentionDirectoryCard";
 import { AnnouncementMentionFormDrawer } from "@/modules/admin/content/announcements/AnnouncementMentionFormDrawer";
 import { AnnouncementsTable } from "@/modules/admin/content/announcements/AnnouncementsTable";
+import { AdminEditorWorkspace } from "@/modules/admin/shared/AdminEditorWorkspace";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { AdminFilterBar } from "@/modules/admin/shared/AdminFilterBar";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
-import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
 import { ADMIN_PAGE_SIZE, AdminPagination } from "@/modules/admin/shared/AdminPagination";
 import { AdminPostMediaManager } from "@/modules/admin/posts/AdminPostMediaManager";
 import { PostCard } from "@/modules/posts/components/PostCard";
@@ -24,6 +23,7 @@ const EMPTY_ANNOUNCEMENT_FORM: PostFormValues = {
   postType: "announcement",
   title: "",
   content: "",
+  contentRichText: null,
   contentFormat: "mrkdwn",
   announcementSeverity: "info",
   visibility: "authenticated",
@@ -73,6 +73,7 @@ function toFormValues(post: FeedPost): PostFormValues {
     postType: "announcement",
     title: post.title ?? "",
     content: post.content,
+    contentRichText: null,
     contentFormat: post.contentFormat,
     announcementSeverity: post.announcementSeverity,
     visibility: post.visibility,
@@ -218,11 +219,11 @@ export function AnnouncementsPage() {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader
+      <AdminEditorWorkspace
         title="Announcements"
         description="Manage authored announcement posts, preserve original Slack-style formatting, and automatically publish up to 3 recent titles on the landing page."
         actions={
-          <>
+          <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" onClick={() => setImportDrawerOpen(true)}>
               <Upload className="mr-2 h-4 w-4" />
               Import from Slack
@@ -237,132 +238,129 @@ export function AnnouncementsPage() {
               <Plus className="mr-2 h-4 w-4" />
               New announcement
             </Button>
-          </>
+          </div>
+        }
+        leftPanel={
+          <div className="space-y-4 p-4">
+            <AdminFilterBar
+              searchValue={search}
+              onSearch={setSearch}
+              searchPlaceholder="Search title, body, or author email..."
+              filters={[{ key: "severity", label: "Severity", options: SEVERITY_OPTIONS }]}
+              activeFilters={severityFilter ? { severity: severityFilter } : {}}
+              onFilterChange={(key, value) => {
+                if (key === "severity") {
+                  setSeverityFilter(value);
+                }
+              }}
+            />
+
+            {filteredAnnouncements.length === 0 ? (
+              <AdminEmptyState
+                icon={Bell}
+                title="No announcements yet"
+                description="Create or import a Slack announcement to populate the authenticated feed and the public title-only landing widget."
+                action={{ label: "Import from Slack", onClick: () => setImportDrawerOpen(true) }}
+              />
+            ) : (
+              <>
+                <AnnouncementsTable
+                  announcements={paginatedAnnouncements}
+                  selectedAnnouncementId={selectedPostId}
+                  onSelect={(postId) => setSelectedPostId(postId)}
+                />
+                <AdminPagination totalCount={filteredAnnouncements.length} page={page} pageSize={ADMIN_PAGE_SIZE} onPageChange={setPage} />
+              </>
+            )}
+          </div>
+        }
+        centerPanel={
+          <AnnouncementEditorForm
+            value={formValues}
+            onChange={setFormValues}
+            onSubmit={handleSave}
+            onDelete={handleDelete}
+            canDelete={Boolean(formValues.id)}
+            isSaving={savePostMutation.isPending}
+            isDeleting={deletePostMutation.isPending}
+            errorMessage={errorMessage}
+          />
+        }
+        rightPanel={
+          <div className="space-y-4 p-4">
+            <section className="rounded-[1.35rem] border border-border/70 bg-card/72 p-4">
+              <p className="typography-label text-muted-foreground/80">Live preview</p>
+              <div className="mt-4">
+                <PostCard post={previewPost} interactive={false} />
+              </div>
+            </section>
+
+            <AnnouncementMentionDirectoryCard
+              entries={mentionDirectoryQuery.data ?? []}
+              loading={mentionDirectoryQuery.isLoading}
+              onCreate={() => {
+                setMentionFormValues(EMPTY_MENTION_FORM);
+                setMentionDrawerOpen(true);
+              }}
+              onEdit={(entry) => {
+                setMentionFormValues({
+                  id: entry.id,
+                  handle: entry.handle,
+                  label: entry.label,
+                  entityType: entry.entityType,
+                  teamId: entry.teamId ?? "",
+                  profileEmail: entry.profile?.email ?? "",
+                  slackUserId: entry.slackUserId ?? "",
+                  slackSubteamId: entry.slackSubteamId ?? "",
+                  slackChannelId: entry.slackChannelId ?? "",
+                  title: entry.title ?? "",
+                  summary: entry.summary ?? "",
+                  canonicalEmail: entry.canonicalEmail ?? "",
+                  orgChartUrl: entry.orgChartUrl ?? "",
+                  sortOrder: entry.sortOrder,
+                  isActive: entry.isActive
+                });
+                setMentionDrawerOpen(true);
+              }}
+              onDelete={handleDeleteMention}
+            />
+
+            <AdminPostMediaManager
+              postId={selectedPost?.id}
+              media={selectedPost?.media ?? []}
+              onUpload={async (files) => {
+                if (!selectedPost?.id) {
+                  return;
+                }
+
+                try {
+                  await uploadMediaMutation.mutateAsync({ postId: selectedPost.id, files });
+                  toast.success("Media uploaded.");
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : "Unable to upload media.");
+                }
+              }}
+              onRemove={async (mediaId, mediaUrl) => {
+                try {
+                  await removeMediaMutation.mutateAsync({ mediaId, mediaUrl });
+                  toast.success("Media removed.");
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : "Unable to remove media.");
+                }
+              }}
+              onSortChange={async (mediaId, sortOrder) => {
+                try {
+                  await reorderMediaMutation.mutateAsync({ mediaId, sortOrder });
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : "Unable to reorder media.");
+                }
+              }}
+              isUploading={uploadMediaMutation.isPending}
+              isMutating={removeMediaMutation.isPending || reorderMediaMutation.isPending}
+            />
+          </div>
         }
       />
-
-      <AdminFilterBar
-        searchValue={search}
-        onSearch={setSearch}
-        searchPlaceholder="Search title, body, or author email..."
-        filters={[{ key: "severity", label: "Severity", options: SEVERITY_OPTIONS }]}
-        activeFilters={severityFilter ? { severity: severityFilter } : {}}
-        onFilterChange={(key, value) => {
-          if (key === "severity") {
-            setSeverityFilter(value);
-          }
-        }}
-      />
-
-      <div className="grid items-start gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-        <div className="space-y-4">
-          {filteredAnnouncements.length === 0 ? (
-            <AdminEmptyState
-              icon={Bell}
-              title="No announcements yet"
-              description="Create or import a Slack announcement to populate the authenticated feed and the public title-only landing widget."
-              action={{ label: "Import from Slack", onClick: () => setImportDrawerOpen(true) }}
-            />
-          ) : (
-            <>
-              <AnnouncementsTable
-                announcements={paginatedAnnouncements}
-                selectedAnnouncementId={selectedPostId}
-                onSelect={(postId) => setSelectedPostId(postId)}
-              />
-              <AdminPagination totalCount={filteredAnnouncements.length} page={page} pageSize={ADMIN_PAGE_SIZE} onPageChange={setPage} />
-            </>
-          )}
-        </div>
-
-        <div className="space-y-6">
-          <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_380px]">
-            <AnnouncementEditorForm
-              value={formValues}
-              onChange={setFormValues}
-              onSubmit={handleSave}
-              onDelete={handleDelete}
-              canDelete={Boolean(formValues.id)}
-              isSaving={savePostMutation.isPending}
-              isDeleting={deletePostMutation.isPending}
-              errorMessage={errorMessage}
-            />
-
-            <Card className="glass-card border-0">
-              <CardHeader>
-                <CardTitle>Live preview</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <PostCard post={previewPost} interactive={false} />
-              </CardContent>
-            </Card>
-          </div>
-
-          <AnnouncementMentionDirectoryCard
-            entries={mentionDirectoryQuery.data ?? []}
-            loading={mentionDirectoryQuery.isLoading}
-            onCreate={() => {
-              setMentionFormValues(EMPTY_MENTION_FORM);
-              setMentionDrawerOpen(true);
-            }}
-            onEdit={(entry) => {
-              setMentionFormValues({
-                id: entry.id,
-                handle: entry.handle,
-                label: entry.label,
-                entityType: entry.entityType,
-                teamId: entry.teamId ?? "",
-                profileEmail: entry.profile?.email ?? "",
-                slackUserId: entry.slackUserId ?? "",
-                slackSubteamId: entry.slackSubteamId ?? "",
-                slackChannelId: entry.slackChannelId ?? "",
-                title: entry.title ?? "",
-                summary: entry.summary ?? "",
-                canonicalEmail: entry.canonicalEmail ?? "",
-                orgChartUrl: entry.orgChartUrl ?? "",
-                sortOrder: entry.sortOrder,
-                isActive: entry.isActive
-              });
-              setMentionDrawerOpen(true);
-            }}
-            onDelete={handleDeleteMention}
-          />
-
-          <AdminPostMediaManager
-            postId={selectedPost?.id}
-            media={selectedPost?.media ?? []}
-            onUpload={async (files) => {
-              if (!selectedPost?.id) {
-                return;
-              }
-
-              try {
-                await uploadMediaMutation.mutateAsync({ postId: selectedPost.id, files });
-                toast.success("Media uploaded.");
-              } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Unable to upload media.");
-              }
-            }}
-            onRemove={async (mediaId, mediaUrl) => {
-              try {
-                await removeMediaMutation.mutateAsync({ mediaId, mediaUrl });
-                toast.success("Media removed.");
-              } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Unable to remove media.");
-              }
-            }}
-            onSortChange={async (mediaId, sortOrder) => {
-              try {
-                await reorderMediaMutation.mutateAsync({ mediaId, sortOrder });
-              } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Unable to reorder media.");
-              }
-            }}
-            isUploading={uploadMediaMutation.isPending}
-            isMutating={removeMediaMutation.isPending || reorderMediaMutation.isPending}
-          />
-        </div>
-      </div>
 
       <AnnouncementImportDrawer
         open={importDrawerOpen}

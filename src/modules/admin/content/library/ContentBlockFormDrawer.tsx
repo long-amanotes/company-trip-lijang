@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
-import { AdminContentEditorToolbar } from "@/modules/admin/shared/AdminContentEditorToolbar";
 import { AdminDrawer } from "@/modules/admin/shared/AdminDrawer";
+import { AdminRichTextEditor } from "@/modules/admin/shared/AdminRichTextEditor";
+import { isRichTextDocument, type RichTextDocument } from "@/lib/rich-text";
 import type { Database } from "@/types/database";
 
 type ContentBlockRow = Database["public"]["Tables"]["content_blocks"]["Row"];
@@ -29,11 +30,11 @@ export function ContentBlockFormDrawer({
   onCreate,
   onUpdate,
 }: ContentBlockFormDrawerProps) {
-  const contentTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [category, setCategory] = useState(defaultCategory);
   const [contentMarkdown, setContentMarkdown] = useState("");
+  const [contentRichText, setContentRichText] = useState<RichTextDocument | null>(null);
   const [sortOrder, setSortOrder] = useState(0);
   const [isPublished, setIsPublished] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -46,6 +47,7 @@ export function ContentBlockFormDrawer({
       setSlug(block.slug);
       setCategory(block.category ?? defaultCategory);
       setContentMarkdown(block.content_markdown);
+      setContentRichText(isRichTextDocument(block.content_rich_text) ? block.content_rich_text : null);
       setSortOrder(block.sort_order);
       setIsPublished(block.is_published ?? false);
       setSlugTouched(true);
@@ -54,6 +56,7 @@ export function ContentBlockFormDrawer({
       setSlug("");
       setCategory(defaultCategory);
       setContentMarkdown("");
+      setContentRichText(null);
       setSortOrder(nextSortOrder);
       setIsPublished(false);
       setSlugTouched(false);
@@ -91,6 +94,7 @@ export function ContentBlockFormDrawer({
         slug: trimmedSlug,
         category: category || null,
         content_markdown: contentMarkdown,
+        content_rich_text: contentRichText,
         sort_order: sortOrder,
         is_published: isPublished,
       };
@@ -161,24 +165,22 @@ export function ContentBlockFormDrawer({
           </div>
         </div>
 
-        <div>
-          <label className={labelCls}>Content (Markdown)</label>
-          <div className="mt-2">
-            <AdminContentEditorToolbar
-              mode="markdown"
-              textareaRef={contentTextareaRef}
-              value={contentMarkdown}
-              onChange={setContentMarkdown}
-            />
-          </div>
-          <textarea
-            ref={contentTextareaRef}
-            value={contentMarkdown}
-            onChange={(e) => setContentMarkdown(e.target.value)}
-            rows={12}
-            className="mt-2 min-h-[200px] w-full resize-y rounded-lg border border-border/70 bg-card/70 px-3 py-2 text-xs text-foreground/90 outline-none placeholder:text-muted-foreground/80 focus:border-border"
-            placeholder="## Heading&#10;Body text..."
+        <div className="grid gap-2">
+          <label className={labelCls}>Content</label>
+          <AdminRichTextEditor
+            value={contentRichText}
+            fallback={contentMarkdown}
+            fallbackMode="markdown"
+            minHeightClassName="min-h-[240px]"
+            placeholder="Write handbook copy, checklists, and support notes..."
+            onChange={(nextValue) => {
+              setContentMarkdown(nextValue.markdown);
+              setContentRichText(nextValue.document);
+            }}
           />
+          <p className="typography-metadata text-muted-foreground">
+            Rich-text JSON is canonical. Markdown stays in sync as the compatibility layer.
+          </p>
         </div>
 
         <div className="flex items-center gap-2">

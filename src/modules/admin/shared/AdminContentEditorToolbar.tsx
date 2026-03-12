@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { AtSign, Bold, Heading2, Italic, Link2, List, ListOrdered, Quote } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { AdminToolbarButton } from "@/modules/admin/shared/AdminToolbarButton";
 import {
   applyAdminContentEditorAction,
   type AdminContentEditorAction,
@@ -82,22 +82,20 @@ export function AdminContentEditorToolbar({
   value
 }: AdminContentEditorToolbarProps) {
   return (
-    <div className="rounded-[1.1rem] border border-border bg-card/80 p-2.5">
+    <div className="admin-toolbar-strip">
       <div className="flex flex-wrap gap-2">
         {TOOLBAR_GROUPS[mode].map((group, groupIndex) => (
-          <div key={`${mode}-${groupIndex}`} className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-accent/70 p-1">
+          <div key={`${mode}-${groupIndex}`} className="flex flex-wrap items-center gap-1 rounded-xl border border-border/70 bg-background/78 p-1">
             {group.map((item) => {
               const Icon = item.icon;
 
               return (
-                <Button
+                <AdminToolbarButton
                   key={item.action}
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 gap-1.5 px-2.5 text-xs"
                   title={item.hint}
-                  aria-label={item.label}
+                  icon={Icon}
+                  label={item.label}
+                  showLabel
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => {
                     const textarea = textareaRef.current;
@@ -116,10 +114,7 @@ export function AdminContentEditorToolbar({
                     onChange(result.value);
                     restoreSelection(textareaRef, result.selectionStart, result.selectionEnd);
                   }}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{item.label}</span>
-                </Button>
+                />
               );
             })}
           </div>

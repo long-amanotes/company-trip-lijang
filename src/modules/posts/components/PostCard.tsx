@@ -22,6 +22,7 @@ import { getPostPath } from "@/lib/post-paths";
 import { getProfilePath } from "@/lib/profile-paths";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { RichTextDocumentView } from "@/components/common/rich-text-document";
 import { AnnouncementContentBlock } from "@/modules/posts/components/AnnouncementContentBlock";
 import { PostLightbox } from "@/modules/posts/components/PostLightbox";
 import { usePostComments, usePostFeedMutations } from "@/modules/posts/hooks/usePosts";
@@ -543,7 +544,11 @@ export function PostCard({
               <span className="text-muted-foreground/80">·</span>
               <span className="text-muted-foreground">{relativeTime}</span>
             </div>
-            <p className="text-sm leading-6 text-foreground/85">{post.title || post.content}</p>
+            <RichTextDocumentView
+              className="text-sm leading-6 text-foreground/85"
+              document={post.contentRichText}
+              fallback={post.title || post.content}
+            />
           </div>
         </div>
       </article>
@@ -577,7 +582,11 @@ export function PostCard({
     ) : (
       <div className="space-y-2">
         {post.title && <h3 className="whitespace-pre-wrap text-[15px] font-semibold text-foreground">{post.title}</h3>}
-        <p className="whitespace-pre-wrap text-[15px] leading-7 text-foreground/90">{post.content}</p>
+        <RichTextDocumentView
+          className="text-[15px] leading-7 text-foreground/90"
+          document={post.contentRichText}
+          fallback={post.content}
+        />
       </div>
     )
   );

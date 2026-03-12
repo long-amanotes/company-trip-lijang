@@ -4,19 +4,21 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Layers3, MapPin, Phone, Plane, Plus, Save, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
+import { isRichTextDocument, type RichTextDocument } from "@/lib/rich-text";
+import { AdminEditorWorkspace } from "@/modules/admin/shared/AdminEditorWorkspace";
+import { AdminRichTextEditor } from "@/modules/admin/shared/AdminRichTextEditor";
+import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { JourneyExperience } from "@/modules/journey/components/JourneyExperience";
 import { trackJourneyEvent } from "@/modules/journey/lib/journeyAnalytics";
 import { getItemHeadlineRoute } from "@/modules/journey/lib/journeySelectors";
 import type { JourneyItemType, JourneyItemViewModel, TransportMode } from "@/modules/journey/types/journey.types";
-import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
-import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
-import { AdminSplitView } from "@/modules/admin/shared/AdminSplitView";
 import { useJourneyComposer } from "@/modules/admin/logistics/journey/hooks/useJourneyComposer";
 import { cn } from "@/lib/utils";
 import type { Database } from "@/types/database";
 
 type LocationRow = Database["public"]["Tables"]["locations"]["Row"];
 type ContactRow = Database["public"]["Tables"]["contacts"]["Row"];
+type JourneyRichTextField = "description" | "body" | "notes" | "adminNotes" | "checkInNote" | "checkOutNote";
 
 function toLocalDateTimeInput(value: string | null) {
   if (!value) {
@@ -30,6 +32,20 @@ function toLocalDateTimeInput(value: string | null) {
 
 function fromLocalDateTimeInput(value: string) {
   return value ? new Date(value).toISOString() : null;
+}
+
+function getJourneyRichTextRecord(metadata: Record<string, unknown>) {
+  const raw = metadata.richText;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return {} as Record<string, unknown>;
+  }
+
+  return raw as Record<string, unknown>;
+}
+
+function getJourneyRichTextValue(metadata: Record<string, unknown>, field: JourneyRichTextField) {
+  const value = getJourneyRichTextRecord(metadata)[field];
+  return isRichTextDocument(value) ? (value as RichTextDocument) : null;
 }
 
 function SortableJourneyItem({
@@ -119,16 +135,22 @@ export function JourneyComposerPage() {
     isVisible: true,
     isHighlight: false,
     notes: "",
+    notesRichText: null as RichTextDocument | null,
     adminNotes: "",
+    adminNotesRichText: null as RichTextDocument | null,
     description: "",
+    descriptionRichText: null as RichTextDocument | null,
     vehicleType: "",
     pickupPoint: "",
     dropoffPoint: "",
     estimatedArrival: "",
     room: "",
     checkInNote: "",
+    checkInNoteRichText: null as RichTextDocument | null,
     checkOutNote: "",
+    checkOutNoteRichText: null as RichTextDocument | null,
     body: "",
+    bodyRichText: null as RichTextDocument | null,
   });
 
   useEffect(() => {
@@ -158,16 +180,22 @@ export function JourneyComposerPage() {
       isVisible: selectedItem.isVisible,
       isHighlight: selectedItem.isHighlight,
       notes: selectedItem.notes || "",
+      notesRichText: getJourneyRichTextValue(selectedItem.metadata, "notes"),
       adminNotes: selectedItem.adminNotes || "",
+      adminNotesRichText: getJourneyRichTextValue(selectedItem.metadata, "adminNotes"),
       description: typeof selectedItem.metadata.description === "string" ? selectedItem.metadata.description : "",
+      descriptionRichText: getJourneyRichTextValue(selectedItem.metadata, "description"),
       vehicleType: typeof selectedItem.metadata.vehicle_type === "string" ? selectedItem.metadata.vehicle_type : "",
       pickupPoint: typeof selectedItem.metadata.pickup_point === "string" ? selectedItem.metadata.pickup_point : "",
       dropoffPoint: typeof selectedItem.metadata.dropoff_point === "string" ? selectedItem.metadata.dropoff_point : "",
       estimatedArrival: typeof selectedItem.metadata.estimated_arrival === "string" ? selectedItem.metadata.estimated_arrival : "",
       room: typeof selectedItem.metadata.room === "string" ? selectedItem.metadata.room : "",
       checkInNote: typeof selectedItem.metadata.check_in_note === "string" ? selectedItem.metadata.check_in_note : "",
+      checkInNoteRichText: getJourneyRichTextValue(selectedItem.metadata, "checkInNote"),
       checkOutNote: typeof selectedItem.metadata.check_out_note === "string" ? selectedItem.metadata.check_out_note : "",
+      checkOutNoteRichText: getJourneyRichTextValue(selectedItem.metadata, "checkOutNote"),
       body: typeof selectedItem.metadata.body === "string" ? selectedItem.metadata.body : "",
+      bodyRichText: getJourneyRichTextValue(selectedItem.metadata, "body"),
     });
   }, [selectedItem]);
 
@@ -194,6 +222,15 @@ export function JourneyComposerPage() {
 
     setSaving(true);
     try {
+      const nextMetadataRichText = {
+        ...getJourneyRichTextRecord(selectedItem.metadata),
+        description: form.descriptionRichText,
+        body: form.bodyRichText,
+        notes: form.notesRichText,
+        adminNotes: form.adminNotesRichText,
+        checkInNote: form.checkInNoteRichText,
+        checkOutNote: form.checkOutNoteRichText,
+      };
       const nextMetadata = {
         ...selectedItem.metadata,
         description: form.description || null,
@@ -205,6 +242,7 @@ export function JourneyComposerPage() {
         check_in_note: form.checkInNote || null,
         check_out_note: form.checkOutNote || null,
         body: form.body || null,
+        richText: nextMetadataRichText,
       };
 
       await updateItem(selectedItem.id, {
@@ -268,7 +306,7 @@ export function JourneyComposerPage() {
 
   return (
     <div>
-      <AdminPageHeader
+      <AdminEditorWorkspace
         title="Journey Composer"
         description="Compose the final user-facing Journey from Flights, Schedule Items, Locations, and Contacts."
         actions={
@@ -277,9 +315,6 @@ export function JourneyComposerPage() {
             {publishing ? "Publishing..." : "Publish Journey"}
           </button>
         }
-      />
-
-      <AdminSplitView
         leftPanel={
           <div className="space-y-5 p-4">
             <section>
@@ -537,11 +572,37 @@ export function JourneyComposerPage() {
                 </div>
 
                 <InspectorField label="Notes">
-                  <textarea value={form.notes} onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} className={inputCls + " h-20 resize-none py-2"} />
+                  <AdminRichTextEditor
+                    value={form.notesRichText}
+                    fallback={form.notes}
+                    compactToolbar
+                    minHeightClassName="min-h-[150px]"
+                    placeholder="Internal travel notes for the client view..."
+                    onChange={(nextValue) =>
+                      setForm((current) => ({
+                        ...current,
+                        notes: nextValue.plainText,
+                        notesRichText: nextValue.document,
+                      }))
+                    }
+                  />
                 </InspectorField>
 
                 <InspectorField label="Admin notes">
-                  <textarea value={form.adminNotes} onChange={(event) => setForm((current) => ({ ...current, adminNotes: event.target.value }))} className={inputCls + " h-20 resize-none py-2"} />
+                  <AdminRichTextEditor
+                    value={form.adminNotesRichText}
+                    fallback={form.adminNotes}
+                    compactToolbar
+                    minHeightClassName="min-h-[150px]"
+                    placeholder="Private operator notes and backstage context..."
+                    onChange={(nextValue) =>
+                      setForm((current) => ({
+                        ...current,
+                        adminNotes: nextValue.plainText,
+                        adminNotesRichText: nextValue.document,
+                      }))
+                    }
+                  />
                 </InspectorField>
 
                 {form.type === "transfer" && (
@@ -563,7 +624,20 @@ export function JourneyComposerPage() {
 
                 {form.type === "activity" && (
                   <InspectorField label="Activity description">
-                    <textarea value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} className={inputCls + " h-24 resize-none py-2"} />
+                    <AdminRichTextEditor
+                      value={form.descriptionRichText}
+                      fallback={form.description}
+                      compactToolbar
+                      minHeightClassName="min-h-[180px]"
+                      placeholder="Describe the experience, meeting point, and what to expect..."
+                      onChange={(nextValue) =>
+                        setForm((current) => ({
+                          ...current,
+                          description: nextValue.plainText,
+                          descriptionRichText: nextValue.document,
+                        }))
+                      }
+                    />
                   </InspectorField>
                 )}
 
@@ -573,17 +647,56 @@ export function JourneyComposerPage() {
                       <input type="text" value={form.room} onChange={(event) => setForm((current) => ({ ...current, room: event.target.value }))} className={inputCls} />
                     </InspectorField>
                     <InspectorField label="Check-in note">
-                      <textarea value={form.checkInNote} onChange={(event) => setForm((current) => ({ ...current, checkInNote: event.target.value }))} className={inputCls + " h-20 resize-none py-2"} />
+                      <AdminRichTextEditor
+                        value={form.checkInNoteRichText}
+                        fallback={form.checkInNote}
+                        compactToolbar
+                        minHeightClassName="min-h-[150px]"
+                        placeholder="Arrival guidance, front desk details, or baggage notes..."
+                        onChange={(nextValue) =>
+                          setForm((current) => ({
+                            ...current,
+                            checkInNote: nextValue.plainText,
+                            checkInNoteRichText: nextValue.document,
+                          }))
+                        }
+                      />
                     </InspectorField>
                     <InspectorField label="Check-out note">
-                      <textarea value={form.checkOutNote} onChange={(event) => setForm((current) => ({ ...current, checkOutNote: event.target.value }))} className={inputCls + " h-20 resize-none py-2"} />
+                      <AdminRichTextEditor
+                        value={form.checkOutNoteRichText}
+                        fallback={form.checkOutNote}
+                        compactToolbar
+                        minHeightClassName="min-h-[150px]"
+                        placeholder="Departure timing, luggage storage, or late checkout details..."
+                        onChange={(nextValue) =>
+                          setForm((current) => ({
+                            ...current,
+                            checkOutNote: nextValue.plainText,
+                            checkOutNoteRichText: nextValue.document,
+                          }))
+                        }
+                      />
                     </InspectorField>
                   </div>
                 )}
 
                 {form.type === "note" && (
                   <InspectorField label="Note body">
-                    <textarea value={form.body} onChange={(event) => setForm((current) => ({ ...current, body: event.target.value }))} className={inputCls + " h-24 resize-none py-2"} />
+                    <AdminRichTextEditor
+                      value={form.bodyRichText}
+                      fallback={form.body}
+                      compactToolbar
+                      minHeightClassName="min-h-[180px]"
+                      placeholder="Compose a note card, briefing, or contextual message..."
+                      onChange={(nextValue) =>
+                        setForm((current) => ({
+                          ...current,
+                          body: nextValue.plainText,
+                          bodyRichText: nextValue.document,
+                        }))
+                      }
+                    />
                   </InspectorField>
                 )}
 

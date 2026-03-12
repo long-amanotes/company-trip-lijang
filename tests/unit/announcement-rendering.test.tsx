@@ -116,6 +116,7 @@ function createAnnouncement(overrides: Partial<FeedPost> = {}): FeedPost {
     content:
       overrides.content ??
       "Hi @pc_comm\n> Bring your passport.\nChi tiet khung gio: [LINK_INFO_DECK], https://docs.google.com/spreadsheets/d/abc123/edit#gid=1",
+    contentRichText: overrides.contentRichText ?? null,
     contentFormat: overrides.contentFormat ?? "mrkdwn",
     mentions: overrides.mentions ?? ["team:pc_comm"],
     announcementSeverity: overrides.announcementSeverity ?? "info",

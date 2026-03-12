@@ -1,4 +1,8 @@
 import i18n from "@/i18n";
+import {
+  resolveInitialRichTextDocument,
+  serializeRichTextBundle,
+} from "@/lib/rich-text";
 import { extractAnnouncementMentions } from "@/modules/posts/lib/announcement-utils";
 import { supabaseClient } from "@/utility/supabase-client";
 import type {
@@ -17,6 +21,7 @@ const MODERN_POST_SELECT = `
   post_type,
   title,
   content,
+  content_rich_text,
   content_format,
   announcement_severity,
   visibility,
@@ -54,6 +59,7 @@ const LEGACY_POST_SELECT = `
   post_type,
   title,
   content,
+  content_rich_text,
   visibility,
   is_pinned,
   pin_priority,
@@ -172,7 +178,8 @@ function isLegacyPostsSchemaError(error: SchemaCompatibilityError | null | undef
     error?.code === "42703" &&
     (message.includes("posts.content_format") ||
       message.includes("posts.announcement_severity") ||
-      message.includes("posts.public_preview_enabled"))
+      message.includes("posts.public_preview_enabled") ||
+      message.includes("posts.content_rich_text"))
   );
 }
 
@@ -204,6 +211,7 @@ function stripUnsupportedPostFields<T extends Record<string, unknown>>(payload: 
   delete legacyPayload.content_format;
   delete legacyPayload.announcement_severity;
   delete legacyPayload.public_preview_enabled;
+  delete legacyPayload.content_rich_text;
   return legacyPayload;
 }
 
@@ -764,7 +772,14 @@ export async function fetchPostById(postId: string) {
 }
 
 export async function sanitizePostInput(values: PostFormValues) {
-  const content = values.content.trim();
+  const richTextBundle =
+    values.postType === "announcement"
+      ? null
+      : serializeRichTextBundle(
+          resolveInitialRichTextDocument(values.contentRichText, values.content, "plain_text"),
+          "plain_text",
+        );
+  const content = (richTextBundle?.plainText ?? values.content).trim();
   if (!content) {
     throw new Error(i18n.t("validation:contentRequired"));
   }
@@ -783,6 +798,7 @@ export async function sanitizePostInput(values: PostFormValues) {
     post_type: postType,
     title,
     content,
+    content_rich_text: postType === "announcement" ? null : richTextBundle?.document ?? null,
     content_format: postType === "announcement" ? values.contentFormat : "plain_text",
     announcement_severity: postType === "announcement" ? values.announcementSeverity : "info",
     visibility: values.visibility,
@@ -1113,10 +1129,15 @@ export async function createFeedPost({
   const postsTable = supabaseClient.from("posts") as any;
   const postType = files.length > 0 ? "photo" : "normal";
   const publishedAt = new Date().toISOString();
+  const contentRichText = serializeRichTextBundle(
+    resolveInitialRichTextDocument(null, normalizedContent, "plain_text"),
+    "plain_text",
+  ).document;
   const data = (await runPostMutation(
     {
       author_id: userId,
       content: normalizedContent,
+      content_rich_text: contentRichText,
       content_format: "plain_text",
       announcement_severity: "info",
       is_pinned: false,

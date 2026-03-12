@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { AdminEditorWorkspace } from "@/modules/admin/shared/AdminEditorWorkspace";
 import { ScheduleCreateDrawer } from "@/modules/admin/logistics/schedule/ScheduleCreateDrawer";
 import { ScheduleDayNav } from "@/modules/admin/logistics/schedule/ScheduleDayNav";
 import { ScheduleEditPanel } from "@/modules/admin/logistics/schedule/ScheduleEditPanel";
@@ -8,8 +9,6 @@ import { ScheduleItemCard } from "@/modules/admin/logistics/schedule/ScheduleIte
 import { useScheduleAdmin } from "@/modules/admin/logistics/schedule/hooks/useScheduleAdmin";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
-import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
-import { AdminSplitView } from "@/modules/admin/shared/AdminSplitView";
 
 export function SchedulePage() {
   const {
@@ -39,7 +38,7 @@ export function SchedulePage() {
 
   return (
     <div>
-      <AdminPageHeader
+      <AdminEditorWorkspace
         title="Schedule"
         description="Manage source itinerary items and media before they are composed into the Journey."
         actions={
@@ -52,11 +51,7 @@ export function SchedulePage() {
             Add Schedule Item
           </button>
         }
-      >
-        <ScheduleDayNav selectedDay={selectedDay} onSelectDay={setSelectedDay} dayCounts={dayCounts} />
-      </AdminPageHeader>
-
-      <AdminSplitView
+        toolbar={<ScheduleDayNav selectedDay={selectedDay} onSelectDay={setSelectedDay} dayCounts={dayCounts} />}
         leftPanel={
           <div className="space-y-3 p-3">
             {dayItems.length === 0 ? (

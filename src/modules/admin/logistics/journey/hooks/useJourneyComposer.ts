@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { isRichTextDocument } from "@/lib/rich-text";
 import { journeyKeys, useJourneyData } from "@/modules/journey/hooks/useJourneyData";
 import { fetchJourneyPayload } from "@/modules/journey/lib/journeyApi";
 import type { JourneyItemType, TransportMode } from "@/modules/journey/types/journey.types";
@@ -217,6 +218,11 @@ export function useJourneyComposer() {
         time_block: scheduleItem.time_block,
         time_range: scheduleItem.time_range,
         description: scheduleItem.description,
+        richText: isRichTextDocument(scheduleItem.description_rich_text)
+          ? {
+              description: scheduleItem.description_rich_text,
+            }
+          : {},
       },
     });
   };

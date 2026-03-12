@@ -52,7 +52,7 @@ export function AdminPagination({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 bg-card/60 px-4 py-3">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[1.3rem] border border-border/70 bg-card/65 px-4 py-3">
       <span className="text-xs text-muted-foreground">{labelText}</span>
       <div className="flex items-center gap-1">
         <button
@@ -78,9 +78,9 @@ export function AdminPagination({
               type="button"
               onClick={() => onPageChange(n)}
               className={cn(
-                "flex h-8 min-w-[2rem] items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors",
+                "flex h-8 min-w-[2rem] items-center justify-center rounded-xl px-2 text-xs font-medium transition-colors",
                 n === safePage
-                  ? "bg-accent/90 text-foreground"
+                  ? "border border-border/70 bg-background/90 text-foreground shadow-sm"
                   : "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
               )}
             >

@@ -18,6 +18,7 @@ function createAnnouncement(overrides: Partial<FeedPost> = {}): FeedPost {
     postType: "announcement",
     title: overrides.title ?? "[Pinned update title]",
     content: overrides.content ?? "Long body content that should never appear inside the pinned teaser card.",
+    contentRichText: overrides.contentRichText ?? null,
     contentFormat: overrides.contentFormat ?? "mrkdwn",
     mentions: overrides.mentions ?? [],
     announcementSeverity: overrides.announcementSeverity ?? "info",

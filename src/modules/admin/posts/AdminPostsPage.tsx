@@ -6,9 +6,9 @@ import { toast } from "sonner";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdminPostForm } from "@/modules/admin/posts/AdminPostForm";
 import { AdminPostMediaManager } from "@/modules/admin/posts/AdminPostMediaManager";
+import { AdminEditorWorkspace } from "@/modules/admin/shared/AdminEditorWorkspace";
 import { PostCard } from "@/modules/posts/components/PostCard";
 import { useAdminPostMutations, useAdminPosts } from "@/modules/posts/hooks/usePosts";
 import { buildPreviewPost } from "@/modules/posts/lib/postMappers";
@@ -18,6 +18,7 @@ const EMPTY_FORM: PostFormValues = {
   postType: "normal",
   title: "",
   content: "",
+  contentRichText: null,
   contentFormat: "plain_text",
   announcementSeverity: "info",
   visibility: "authenticated",
@@ -44,6 +45,7 @@ function toFormValues(post: FeedPost): PostFormValues {
     postType: post.postType,
     title: post.title ?? "",
     content: post.content,
+    contentRichText: post.contentRichText,
     contentFormat: post.contentFormat,
     announcementSeverity: post.announcementSeverity,
     visibility: post.visibility,
@@ -133,36 +135,44 @@ export function AdminPostsPage() {
 
   return (
     <PageContainer className="space-y-6">
-      <Card className="glass-card border-0">
-        <CardHeader>
-          <CardTitle>Admin Posts</CardTitle>
-          <CardDescription>Create and curate the Home feed, pinned announcements, and photo updates.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-2 text-sm">
-          <Button asChild variant="outline" size="sm">
-            <Link to="/admin/tracker">Tracker</Link>
+      <AdminEditorWorkspace
+        title="Admin Posts"
+        description="Create and curate the Home feed, pinned announcements, and photo updates in a unified authoring workspace."
+        actions={
+          <Button
+            onClick={() => {
+              setSelectedPostId(null);
+              setFormValues(EMPTY_FORM);
+            }}
+          >
+            <PlusCircle className="mr-2 h-4 w-4" />
+            New Post
           </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/admin/content">Legacy Content</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/admin/qna">Q&amp;A Moderation</Link>
-          </Button>
-        </CardContent>
-      </Card>
-
-      <div className="grid items-start gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
-        <div className="space-y-4">
-          <Card className="glass-card border-0">
-            <CardHeader>
-              <CardTitle className="text-lg">Post Library</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-3">
+        }
+        toolbar={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link to="/admin/tracker">Tracker</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/admin/content">Legacy Content</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/admin/qna">Q&amp;A Moderation</Link>
+            </Button>
+          </div>
+        }
+        leftPanel={
+          <div className="space-y-4 p-4">
+            <section className="rounded-[1.35rem] border border-border/70 bg-card/72 p-4">
+              <p className="typography-label text-muted-foreground/80">Post library</p>
+              <h3 className="mt-2 text-lg font-semibold text-foreground">Browse authored feed items</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Filter by type and publication state before opening an editor canvas.</p>
+              <div className="mt-4 grid gap-3">
                 <label className="grid gap-2 text-sm">
                   <span className="font-medium text-foreground">Filter by type</span>
                   <select
-                    className="h-10 rounded-xl border border-slate-300 bg-background/80 px-3 text-sm text-foreground"
+                    className="h-10 rounded-xl border border-border/70 bg-background/90 px-3 text-sm text-foreground"
                     value={postTypeFilter}
                     onChange={(event) => setPostTypeFilter(event.target.value as PostType | "all")}
                   >
@@ -177,7 +187,7 @@ export function AdminPostsPage() {
                 <label className="grid gap-2 text-sm">
                   <span className="font-medium text-foreground">Filter by status</span>
                   <select
-                    className="h-10 rounded-xl border border-slate-300 bg-background/80 px-3 text-sm text-foreground"
+                    className="h-10 rounded-xl border border-border/70 bg-background/90 px-3 text-sm text-foreground"
                     value={statusFilter}
                     onChange={(event) => setStatusFilter(event.target.value as PostStatus | "all")}
                   >
@@ -188,95 +198,97 @@ export function AdminPostsPage() {
                   </select>
                 </label>
               </div>
+            </section>
 
-              <Button
-                className="w-full"
-                variant="outline"
-                onClick={() => {
-                  setSelectedPostId(null);
-                  setFormValues(EMPTY_FORM);
-                }}
-              >
-                <PlusCircle className="mr-1 h-4 w-4" />
-                New Post
-              </Button>
+            <section className="space-y-3 rounded-[1.35rem] border border-border/70 bg-card/72 p-4">
+              {adminPostsQuery.isLoading &&
+                Array.from({ length: 4 }).map((_, index) => (
+                  <div key={index} className="h-24 rounded-2xl border border-border/70 bg-background/65" />
+                ))}
 
-              <div className="space-y-3">
-                {adminPostsQuery.isLoading && Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-24 rounded-2xl border border-border/600 bg-background/65" />)}
-                {!adminPostsQuery.isLoading &&
-                  filteredPosts.map((post) => (
-                    <button
-                      key={post.id}
-                      type="button"
-                      className={`w-full rounded-[1.15rem] border p-4 text-left transition-colors ${post.id === selectedPostId ? "border-cyan-500 bg-cyan-50/70" : "border-border bg-background/78 hover:bg-primary"}`}
-                      onClick={() => setSelectedPostId(post.id)}
-                    >
-                      <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{post.postType}</p>
-                      <p className="mt-2 font-semibold text-foreground">{post.title || post.content.slice(0, 40)}</p>
-                      <p className="mt-2 text-sm text-muted-foreground/80">{post.status} · {post.isPinned ? `Pin ${post.pinPriority}` : "Not pinned"}</p>
-                    </button>
-                  ))}
-                {!adminPostsQuery.isLoading && filteredPosts.length === 0 && <p className="text-sm text-muted-foreground">No posts match the current filters.</p>}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              {!adminPostsQuery.isLoading &&
+                filteredPosts.map((post) => (
+                  <button
+                    key={post.id}
+                    type="button"
+                    className={`w-full rounded-[1.15rem] border p-4 text-left transition-colors ${
+                      post.id === selectedPostId
+                        ? "border-primary/30 bg-primary/[0.08]"
+                        : "border-border/70 bg-background/78 hover:bg-background/90"
+                    }`}
+                    onClick={() => setSelectedPostId(post.id)}
+                  >
+                    <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{post.postType}</p>
+                    <p className="mt-2 font-semibold text-foreground">{post.title || post.content.slice(0, 40)}</p>
+                    <p className="mt-2 text-sm text-muted-foreground/80">
+                      {post.status} · {post.isPinned ? `Pin ${post.pinPriority}` : "Not pinned"}
+                    </p>
+                  </button>
+                ))}
 
-        <div className="space-y-6">
-          <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_380px]">
-            <AdminPostForm
-              value={formValues}
-              onChange={setFormValues}
-              onSubmit={handleSave}
-              onDelete={handleDelete}
-              canDelete={!!formValues.id}
-              isSaving={savePostMutation.isPending}
-              isDeleting={deletePostMutation.isPending}
-              errorMessage={errorMessage}
-            />
-
-            <Card className="glass-card border-0">
-              <CardHeader>
-                <CardTitle>Preview</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <PostCard post={previewPost} interactive={false} />
-              </CardContent>
-            </Card>
+              {!adminPostsQuery.isLoading && filteredPosts.length === 0 && (
+                <p className="text-sm text-muted-foreground">No posts match the current filters.</p>
+              )}
+            </section>
           </div>
-
-          <AdminPostMediaManager
-            postId={selectedPost?.id}
-            media={selectedPost?.media ?? []}
-            onUpload={async (files) => {
-              if (!selectedPost?.id) return;
-              try {
-                await uploadMediaMutation.mutateAsync({ postId: selectedPost.id, files });
-toast.success(t("mediaUploaded"));
-                } catch (error) {
-                toast.error(error instanceof Error ? error.message : t("unableToUploadMedia"));
-              }
-            }}
-            onRemove={async (mediaId, mediaUrl) => {
-              try {
-                await removeMediaMutation.mutateAsync({ mediaId, mediaUrl });
-toast.success(t("mediaRemoved"));
-                } catch (error) {
-                toast.error(error instanceof Error ? error.message : t("unableToRemoveMedia"));
-              }
-            }}
-            onSortChange={async (mediaId, sortOrder) => {
-              try {
-                await reorderMediaMutation.mutateAsync({ mediaId, sortOrder });
-              } catch (error) {
-                toast.error(error instanceof Error ? error.message : t("unableToReorderMedia"));
-              }
-            }}
-            isUploading={uploadMediaMutation.isPending}
-            isMutating={removeMediaMutation.isPending || reorderMediaMutation.isPending}
+        }
+        centerPanel={
+          <AdminPostForm
+            value={formValues}
+            onChange={setFormValues}
+            onSubmit={handleSave}
+            onDelete={handleDelete}
+            canDelete={!!formValues.id}
+            isSaving={savePostMutation.isPending}
+            isDeleting={deletePostMutation.isPending}
+            errorMessage={errorMessage}
           />
-        </div>
-      </div>
+        }
+        rightPanel={
+          <div className="space-y-4 p-4">
+            <section className="rounded-[1.35rem] border border-border/70 bg-card/72 p-4">
+              <p className="typography-label text-muted-foreground/80">Live preview</p>
+              <div className="mt-4">
+                <PostCard post={previewPost} interactive={false} />
+              </div>
+            </section>
+
+            <AdminPostMediaManager
+              postId={selectedPost?.id}
+              media={selectedPost?.media ?? []}
+              onUpload={async (files) => {
+                if (!selectedPost?.id) {
+                  return;
+                }
+
+                try {
+                  await uploadMediaMutation.mutateAsync({ postId: selectedPost.id, files });
+                  toast.success(t("mediaUploaded"));
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : t("unableToUploadMedia"));
+                }
+              }}
+              onRemove={async (mediaId, mediaUrl) => {
+                try {
+                  await removeMediaMutation.mutateAsync({ mediaId, mediaUrl });
+                  toast.success(t("mediaRemoved"));
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : t("unableToRemoveMedia"));
+                }
+              }}
+              onSortChange={async (mediaId, sortOrder) => {
+                try {
+                  await reorderMediaMutation.mutateAsync({ mediaId, sortOrder });
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : t("unableToReorderMedia"));
+                }
+              }}
+              isUploading={uploadMediaMutation.isPending}
+              isMutating={removeMediaMutation.isPending || reorderMediaMutation.isPending}
+            />
+          </div>
+        }
+      />
     </PageContainer>
   );
 }

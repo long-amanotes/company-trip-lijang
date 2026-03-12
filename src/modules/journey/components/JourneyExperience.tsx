@@ -21,6 +21,8 @@ import "leaflet/dist/leaflet.css";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
+import { RichTextDocumentView } from "@/components/common/rich-text-document";
+import { isRichTextDocument, type RichTextDocument } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
 import { DEFAULT_TRIP_WEATHER_STOP } from "@/modules/home/lib/trip-config";
 import { useJourneyFallbackImages } from "@/modules/journey/hooks/useJourneyData";
@@ -74,6 +76,8 @@ type JourneyExperienceProps = {
   onHotlineClick?: (item: JourneyItemViewModel) => void;
 };
 
+type JourneyDetailRichTextField = "description" | "body" | "notes" | "adminNotes" | "checkInNote" | "checkOutNote";
+
 const TYPE_ICONS: Record<JourneyItemType, typeof Plane> = {
   activity: Camera,
   flight: Plane,
@@ -99,6 +103,48 @@ function formatDuration(value: number | null | undefined) {
 
 function getPrimaryDetailImage(item: JourneyItemViewModel, fallbackImages: string[]) {
   return item.imageUrls[0] || fallbackImages[0] || null;
+}
+
+function getJourneyDetailRichText(metadata: Record<string, unknown>, field: JourneyDetailRichTextField) {
+  const raw = metadata.richText;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return null;
+  }
+
+  const value = (raw as Record<string, unknown>)[field];
+  return isRichTextDocument(value) ? (value as RichTextDocument) : null;
+}
+
+function resolveJourneyDetailDocument(item: JourneyItemViewModel) {
+  if (item.type === "note") {
+    return getJourneyDetailRichText(item.metadata, "body") ?? getJourneyDetailRichText(item.metadata, "notes");
+  }
+
+  if (item.type === "stay") {
+    return (
+      getJourneyDetailRichText(item.metadata, "checkInNote") ??
+      getJourneyDetailRichText(item.metadata, "checkOutNote") ??
+      getJourneyDetailRichText(item.metadata, "notes")
+    );
+  }
+
+  return getJourneyDetailRichText(item.metadata, "description") ?? getJourneyDetailRichText(item.metadata, "notes");
+}
+
+function resolveJourneyDetailCopy(item: JourneyItemViewModel) {
+  if (item.type === "note") {
+    return typeof item.metadata.body === "string" ? item.metadata.body : item.notes;
+  }
+
+  if (item.type === "stay") {
+    return (
+      (typeof item.metadata.check_in_note === "string" && item.metadata.check_in_note) ||
+      (typeof item.metadata.check_out_note === "string" && item.metadata.check_out_note) ||
+      item.notes
+    );
+  }
+
+  return typeof item.metadata.description === "string" ? item.metadata.description : item.notes;
 }
 
 const JOURNEY_LIGHT_TILES = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
@@ -494,7 +540,8 @@ function JourneyDetailPanel({
 
   const meta = getTypeMeta(item.type);
   const heroImage = getPrimaryDetailImage(item, fallbackImages);
-  const description = typeof item.metadata.description === "string" ? item.metadata.description : item.notes;
+  const detailDocument = resolveJourneyDetailDocument(item);
+  const description = resolveJourneyDetailCopy(item);
   const seatMapUrl = typeof item.metadata.seat_map_url === "string" ? item.metadata.seat_map_url : item.flight?.seat_map_url;
   const seatNumber = typeof item.metadata.seat_number === "string" ? item.metadata.seat_number : item.flight?.seat_number;
   const previewImage = getPrimaryDetailImage(item, fallbackImages);
@@ -645,10 +692,14 @@ function JourneyDetailPanel({
           </div>
         )}
 
-        {description && (
+        {(detailDocument || description) && (
           <div className="rounded-[1.35rem] border border-border/60 bg-card/70 p-4">
             <p className="typography-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t("journey.detail.notes")}</p>
-            <p className="mt-3 text-sm leading-6 text-foreground/85">{description}</p>
+            {detailDocument ? (
+              <RichTextDocumentView document={detailDocument} fallback={description} className="mt-3" />
+            ) : (
+              <p className="mt-3 text-sm leading-6 text-foreground/85">{description}</p>
+            )}
           </div>
         )}
 

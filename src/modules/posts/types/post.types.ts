@@ -1,4 +1,5 @@
 import type { Database } from "@/types/database";
+import type { RichTextDocument } from "@/lib/rich-text";
 
 export type PostRow = Database["public"]["Tables"]["posts"]["Row"];
 export type PostMediaRow = Database["public"]["Tables"]["post_media"]["Row"];
@@ -84,6 +85,7 @@ export interface FeedPost {
   postType: PostType;
   title: string | null;
   content: string;
+  contentRichText: RichTextDocument | null;
   contentFormat: AnnouncementContentFormat;
   mentions: string[];
   announcementSeverity: AnnouncementSeverity;
@@ -107,6 +109,7 @@ export interface PostFormValues {
   postType: PostType;
   title: string;
   content: string;
+  contentRichText?: RichTextDocument | null;
   contentFormat: AnnouncementContentFormat;
   announcementSeverity: AnnouncementSeverity;
   visibility: PostVisibility;

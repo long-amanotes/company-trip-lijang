@@ -198,6 +198,7 @@ export type Database = {
         Row: {
           category: string | null
           content_markdown: string
+          content_rich_text: Json | null
           created_at: string
           id: string
           is_published: boolean | null
@@ -209,6 +210,7 @@ export type Database = {
         Insert: {
           category?: string | null
           content_markdown: string
+          content_rich_text?: Json | null
           created_at?: string
           id?: string
           is_published?: boolean | null
@@ -220,6 +222,7 @@ export type Database = {
         Update: {
           category?: string | null
           content_markdown?: string
+          content_rich_text?: Json | null
           created_at?: string
           id?: string
           is_published?: boolean | null
@@ -824,6 +827,7 @@ export type Database = {
           author_id: string
           checkin_location: string | null
           content: string
+          content_rich_text: Json | null
           content_format: Database["public"]["Enums"]["content_format"]
           created_at: string
           id: string
@@ -845,6 +849,7 @@ export type Database = {
           author_id: string
           checkin_location?: string | null
           content: string
+          content_rich_text?: Json | null
           content_format?: Database["public"]["Enums"]["content_format"]
           created_at?: string
           id?: string
@@ -866,6 +871,7 @@ export type Database = {
           author_id?: string
           checkin_location?: string | null
           content?: string
+          content_rich_text?: Json | null
           content_format?: Database["public"]["Enums"]["content_format"]
           created_at?: string
           id?: string
@@ -1373,6 +1379,7 @@ export type Database = {
           created_at: string
           day_number: number
           description: string | null
+          description_rich_text: Json | null
           id: string
           location: string | null
           sort_order: number
@@ -1385,6 +1392,7 @@ export type Database = {
           created_at?: string
           day_number: number
           description?: string | null
+          description_rich_text?: Json | null
           id?: string
           location?: string | null
           sort_order?: number
@@ -1397,6 +1405,7 @@ export type Database = {
           created_at?: string
           day_number?: number
           description?: string | null
+          description_rich_text?: Json | null
           id?: string
           location?: string | null
           sort_order?: number
