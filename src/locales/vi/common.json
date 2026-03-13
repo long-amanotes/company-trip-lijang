@@ -9,6 +9,7 @@
     "create": "Tạo",
     "add": "Thêm",
     "close": "Đóng",
+    "refresh": "Làm mới",
     "retry": "Thử lại",
     "backToHome": "Về trang chủ"
   },
@@ -33,5 +34,10 @@
     "selectTheme": "Chọn bảng màu giao diện",
     "palette": "bảng màu",
     "themeLabel": "giao diện"
+  },
+  "update": {
+    "title": "Đã có phiên bản mới",
+    "description": "Làm mới ngay để tải bản mới nhất của ứng dụng chuyến đi.",
+    "descriptionWithVersion": "Làm mới ngay để tải phiên bản {{version}}."
   }
 }

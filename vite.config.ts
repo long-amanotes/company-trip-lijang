@@ -10,7 +10,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: "autoUpdate",
+      injectRegister: false,
+      registerType: "prompt",
       includeAssets: ["favicon.ico"],
       manifest: {
         name: "Amanotes Lijiang Trip 2026",
@@ -28,7 +29,8 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        globPatterns: ["**/*.{js,css,ico,png,svg,woff2}"],
+        globIgnores: ["version.json"],
         navigateFallback: null,
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024
       }
@@ -69,6 +71,7 @@ export default defineConfig({
     exclude: ["@refinedev/devtools"]
   },
   build: {
+    outDir: "dist",
     target: "esnext",
     cssMinify: "lightningcss",
     cssCodeSplit: true,

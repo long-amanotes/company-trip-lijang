@@ -4,6 +4,7 @@ import type {
   AnalyticsEventName,
   AnalyticsRole,
 } from "@/analytics/analytics-events";
+import { getCurrentBuildInfo } from "@/lib/build-info";
 
 const CONSENT_KEY = "lijiang-analytics-consent";
 const ANONYMOUS_ID_KEY = "lijiang-analytics-anonymous-id";
@@ -434,6 +435,7 @@ export function buildBaseAnalyticsProps(
   userId: string | null,
   pagePath: string,
 ): AnalyticsBaseProps {
+  const buildInfo = getCurrentBuildInfo();
   const win = getWindow();
   const { browser, deviceType, os } = parseUserAgent();
   const attribution = getStoredAttribution();
@@ -443,7 +445,7 @@ export function buildBaseAnalyticsProps(
 
   return {
     anonymous_id: getOrCreateAnonymousId(),
-    app_version: import.meta.env.VITE_APP_VERSION || "0.1.0",
+    app_version: buildInfo.version,
     browser,
     build_env: import.meta.env.MODE,
     destination_tab: null,

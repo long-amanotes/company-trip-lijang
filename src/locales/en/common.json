@@ -9,6 +9,7 @@
     "create": "Create",
     "add": "Add",
     "close": "Close",
+    "refresh": "Refresh",
     "retry": "Try again",
     "backToHome": "Back to home"
   },
@@ -33,5 +34,10 @@
     "selectTheme": "Select theme palette",
     "palette": "palette",
     "themeLabel": "theme"
+  },
+  "update": {
+    "title": "A new version is available",
+    "description": "Refresh now to load the latest trip app.",
+    "descriptionWithVersion": "Refresh now to load version {{version}}."
   }
 }

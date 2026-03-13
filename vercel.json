@@ -22,6 +22,12 @@
       ]
     },
     {
+      "source": "/:path(sw.js|registerSW.js|manifest.webmanifest|version.json)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
       "source": "/:path(favicon.ico|robots.txt)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400" }

@@ -11,6 +11,7 @@ import { Toaster } from "sonner";
 
 import { AnalyticsProvider } from "@/analytics/analytics-provider";
 import { AdminGuard } from "@/components/common/admin-guard";
+import { BuildVersionMonitor } from "@/components/common/build-version-monitor";
 import { DocumentLangSync } from "@/components/common/document-lang-sync";
 import { LoadingScreen } from "@/components/common/loading-screen";
 import { AppLayout } from "@/components/layout/app-layout";
@@ -341,6 +342,7 @@ function App() {
           </Routes>
           <UnsavedChangesNotifier />
           <DocumentLangSync />
+          <BuildVersionMonitor />
           <Toaster richColors position="top-right" />
           </Refine>
           {import.meta.env.VITE_ENABLE_VERCEL_ANALYTICS !== "false" ? <Analytics /> : null}

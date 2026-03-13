@@ -1,12 +1,12 @@
 {
   "name": "amanotes-lijiang-trip-2026",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.0.1",
   "type": "module",
   "scripts": {
     "dev": "refine dev",
     "dev:port": "refine dev -- --port",
-    "build": "tsc && refine build",
+    "build": "node scripts/build-app-version.mjs",
     "start": "refine start",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -70,6 +70,7 @@
     "remark-gfm": "^4.0.1",
     "sonner": "^2.0.3",
     "tailwind-merge": "^3.2.0",
+    "workbox-window": "^7.4.0",
     "zod": "^3.24.3"
   },
   "devDependencies": {
