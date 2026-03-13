@@ -1,8 +1,10 @@
 import { Pin } from "lucide-react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 
 import { trackAnnouncementOpened } from "@/analytics/analytics-service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatDate } from "@/lib/format";
 import { getPostPath } from "@/lib/post-paths";
 import { cn } from "@/lib/utils";
 import { replaceEmojiShortcodes } from "@/modules/posts/lib/announcement-utils";
@@ -15,19 +17,19 @@ interface PinnedAnnouncementsProps {
   sidebar?: boolean;
 }
 
-function formatAnnouncementDate(value: string | null, fallbackValue: string) {
+function formatAnnouncementDate(value: string | null, fallbackValue: string, todayLabel: string) {
   const date = new Date(value ?? fallbackValue);
   const today = new Date();
   const isSameDay = date.toDateString() === today.toDateString();
 
   if (isSameDay) {
-    return "Today";
+    return todayLabel;
   }
 
-  return new Intl.DateTimeFormat("en-US", {
+  return formatDate(date, {
     month: "short",
     day: "numeric"
-  }).format(date);
+  });
 }
 
 function getPinnedAnnouncementTitle(post: FeedPost) {
@@ -44,6 +46,8 @@ function AnnouncementLink({
   mobile?: boolean;
   sidebar?: boolean;
 }) {
+  const { t } = useTranslation("dashboard");
+
   return (
     <div
       className={cn(
@@ -57,7 +61,7 @@ function AnnouncementLink({
     >
       <div className="flex items-center gap-2 typography-label font-bold uppercase tracking-[0.16em] text-primary">
         <Pin className="h-3.5 w-3.5" />
-        {formatAnnouncementDate(post.publishedAt, post.createdAt)}
+        {formatAnnouncementDate(post.publishedAt, post.createdAt, t("community.pinned.today"))}
       </div>
       <Link
         to={getPostPath(post.id)}
@@ -78,7 +82,7 @@ function AnnouncementLink({
           void trackAnnouncementOpened(post.id, mobile ? "pinned_mobile" : "pinned_desktop");
         }}
       >
-        Open announcement
+        {t("community.pinned.openCta")}
       </Link>
     </div>
   );
@@ -90,12 +94,14 @@ export function PinnedAnnouncements({
   mobile = false,
   sidebar = false
 }: PinnedAnnouncementsProps) {
+  const { t } = useTranslation("dashboard");
+
   if (mobile) {
     return (
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Pin className="h-4 w-4 text-primary" />
-          <h2 className="text-lg font-semibold text-foreground">Pinned Updates</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t("community.pinned.componentTitle")}</h2>
         </div>
         <div className="flex snap-x gap-3 overflow-x-auto pb-2">
           {loading &&
@@ -112,11 +118,13 @@ export function PinnedAnnouncements({
   const hiddenCount = Math.max(0, posts.length - visiblePosts.length);
 
   return (
-    <Card className="border border-border bg-card/70 shadow-sm">
+      <Card className="border border-border bg-card/70 shadow-sm">
       <CardHeader className={cn("border-b border-border/40", sidebar ? "px-4 pb-3 pt-4" : "pb-4")}>
         <CardTitle className="flex items-center gap-2 text-xl">
           <Pin className="h-5 w-5 text-primary" />
-          <span className="typography-metadata font-bold uppercase tracking-[0.22em] text-muted-foreground">Pinned Updates</span>
+          <span className="typography-metadata font-bold uppercase tracking-[0.22em] text-muted-foreground">
+            {t("community.pinned.componentTitle")}
+          </span>
         </CardTitle>
       </CardHeader>
       <CardContent className={cn(sidebar ? "p-1.5" : "p-2")}>
@@ -132,12 +140,12 @@ export function PinnedAnnouncements({
           ))}
         {!loading && posts.length === 0 && (
           <div className="rounded-xl border border-dashed border-border bg-card/70 px-4 py-5 text-sm text-muted-foreground">
-            No pinned announcements yet.
+            {t("community.pinned.empty")}
           </div>
         )}
         {!loading && hiddenCount > 0 && (
           <div className="border-t border-border/40 px-3 py-2 text-xs font-medium text-muted-foreground">
-            +{hiddenCount} more pinned update{hiddenCount === 1 ? "" : "s"}
+            {t("community.pinned.moreCount", { count: hiddenCount })}
           </div>
         )}
         {!loading && posts.length > 0 && (
@@ -149,7 +157,7 @@ export function PinnedAnnouncements({
                 void trackAnnouncementOpened("archive", "pinned_archive_cta");
               }}
             >
-              View All Archive
+              {t("community.pinned.archiveCta")}
             </Link>
           </div>
         )}

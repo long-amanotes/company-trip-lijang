@@ -1,5 +1,30 @@
 {
-  "title": "Hướng dẫn chuyến đi",
+  "title": "Trip Guide & Handbook",
   "guide": "Hướng dẫn",
-  "description": "Nội dung CMS dạng Markdown hiển thị dạng accordion."
+  "label": "Handbook chuyến đi",
+  "description": "Slide, trip info và handbook sections được render trực tiếp từ nguồn nội dung đã publish, để team nội dung có thể tự cập nhật mà không cần sửa code.",
+  "resources": {
+    "slides": "Mở Google Slides",
+    "tripInfo": "Mở trip info",
+    "map": "Mở bản đồ",
+    "reference": "Mở Power Of Unity"
+  },
+  "slide": {
+    "title": "Slide handbook",
+    "description": "Bản slide chính dùng cho handbook và hướng dẫn vận hành chuyến đi.",
+    "cta": "Mở slide ở tab mới"
+  },
+  "sections": {
+    "title": "Các mục handbook",
+    "description": "{{count}} mục được publish từ Content Library.",
+    "empty": "Chưa có block handbook nào được publish trong Content Library."
+  },
+  "meta": {
+    "publishedBlocks": "Handbook blocks",
+    "slide": "Slide embed",
+    "ready": "Đã sẵn sàng trong app",
+    "externalOnly": "Chỉ mở ngoài app",
+    "source": "Nguồn dữ liệu",
+    "sourceValue": "Content Library + Google Slides"
+  }
 }

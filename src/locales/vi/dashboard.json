@@ -23,6 +23,98 @@
     "tripStarted": "Chuyến đi đã bắt đầu",
     "welcomeToLijiang": "Chào mừng đến Lệ Giang"
   },
+  "community": {
+    "badge": "Community hub",
+    "title": "Cả chuyến đi trong một hub sáng, gọn và dễ bấm",
+    "description": "Theo dõi thời tiết, máy bay, phòng, lịch trình và handbook ngay trên một màn hình, rồi nhảy nhanh vào đúng trang khi cần chi tiết hơn.",
+    "mobileFirst": "Ưu tiên mobile",
+    "primaryCta": "Mở lịch trình",
+    "secondaryCta": "Mở Trip Guide",
+    "stats": {
+      "weather": "Thời tiết",
+      "weatherPending": "Đang cập nhật",
+      "journey": "Mục kế tiếp",
+      "journeyPending": "Chưa có lịch trình",
+      "handbook": "Handbook",
+      "handbookReady": "{{count}} mục sẵn sàng"
+    },
+    "weather": {
+      "title": "Thời tiết",
+      "description": "Xem nhanh điều kiện hiện tại trước khi di chuyển.",
+      "loading": "Đang lấy dự báo mới nhất",
+      "cta": "Xem thời tiết chi tiết"
+    },
+    "flight": {
+      "title": "Máy bay của bạn",
+      "description": "Tóm tắt chuyến đi và chuyến về từ phân bổ hiện tại.",
+      "outbound": "Chiều đi",
+      "return": "Chiều về",
+      "empty": "Chưa có chuyến bay",
+      "pending": "Đang chờ phân bổ",
+      "cta": "Mở hồ sơ của tôi"
+    },
+    "logistics": {
+      "title": "Phòng & xe",
+      "description": "Thông tin tìm team và di chuyển nhanh trong chuyến đi.",
+      "room": "Phòng",
+      "bus": "Xe",
+      "syncedAt": "Đồng bộ {{value}}",
+      "pending": "Chưa có cập nhật phân bổ",
+      "cta": "Xem phân bổ của tôi"
+    },
+    "journey": {
+      "title": "Lịch trình",
+      "description": "Journey là nguồn chính cho agenda chi tiết của cả chuyến.",
+      "nextUp": "Mục kế tiếp",
+      "empty": "Chưa có journey đã publish.",
+      "tripDays": "Các ngày chính",
+      "dayChip": "Ngày {{day}}",
+      "pending": "Đang chờ publish",
+      "routeSummary": "Tuyến chính",
+      "routeFallback": "Lịch trình tổng chưa sẵn sàng",
+      "daysAndLegs": "{{days}} ngày · {{legs}} chặng",
+      "cta": "Mở Journey"
+    },
+    "handbook": {
+      "title": "Handbook",
+      "description": "Slide và handbook block do team nội dung tự cập nhật.",
+      "sections": "Mục handbook",
+      "ready": "Nội dung handbook đang sẵn sàng để đọc trong app.",
+      "empty": "Chưa có block handbook nào được publish.",
+      "cta": "Mở Trip Guide",
+      "slideCta": "Mở slide"
+    },
+    "resources": {
+      "title": "Trip info / map",
+      "description": "Mở nhanh sheet điều hành, bản đồ và moodboard tham chiếu.",
+      "tripInfo": "Trip info",
+      "map": "Bản đồ",
+      "reference": "Power Of Unity"
+    },
+    "support": {
+      "title": "Q&A & hỗ trợ",
+      "description": "Nơi bắt đầu khi cần hỏi BTC hoặc tìm lại note quan trọng.",
+      "body": "Dùng Q&A cho câu hỏi mở, còn handbook và trip guide giữ các thông tin ổn định như lịch trình, lưu ý, link ngoài và slide.",
+      "qnaCta": "Mở Q&A",
+      "guideCta": "Mở Trip Guide"
+    },
+    "pinned": {
+      "label": "Thông báo ghim",
+      "title": "Cập nhật quan trọng từ BTC",
+      "description": "Các announcement ưu tiên cao được gom lên trước để cả đoàn nhìn thấy ngay.",
+      "componentTitle": "Thông báo ghim",
+      "empty": "Chưa có announcement ghim.",
+      "archiveCta": "Xem toàn bộ archive",
+      "openCta": "Mở announcement",
+      "today": "Hôm nay",
+      "moreCount": "+{{count}} cập nhật ghim khác"
+    },
+    "feed": {
+      "label": "Feed cộng đồng",
+      "title": "Nhịp cập nhật của cả đoàn",
+      "description": "Giữ nguyên luồng đăng bài, hỏi đáp nhanh và tương tác cộng đồng ngay trên hub mới."
+    }
+  },
   "weatherStops": {
     "oldTown": "Phố cổ",
     "jadeDragon": "Ngọc Long",

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 
-import { LanguageSwitcher } from "@/components/common/language-switcher";
 import { UserAvatar } from "@/components/common/user-avatar";
 import {
   getDesktopNavLinkClasses,
@@ -29,7 +28,7 @@ const navConfig = [
 ];
 
 export function AppLayout() {
-  const { t } = useTranslation(["common", "navigation"]);
+  const { t, i18n } = useTranslation(["common", "navigation"]);
   const { data: identity } = useGetIdentity<AppIdentity>();
   const { mutate: logout } = useLogout();
   const { pathname } = useLocation();
@@ -39,6 +38,13 @@ export function AppLayout() {
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const storedLanguage = window.localStorage.getItem("i18nextLng")?.split("-")[0];
+    if (!storedLanguage || !["vi", "en"].includes(storedLanguage)) {
+      void i18n.changeLanguage("vi");
+    }
+  }, [i18n]);
 
   const allNavItems = useMemo(() => {
     return navConfig.map((item) => ({ ...item, label: t(item.labelKey) }));
@@ -127,7 +133,6 @@ export function AppLayout() {
                 {t("navigation:admin")}
               </Link>
             )}
-            <LanguageSwitcher className="hidden sm:flex" />
             <ThemeToggle className="hidden sm:inline-flex" />
             <div className="hidden items-center gap-3 xl:flex">
               <div className={cn("relative", getHeaderSearchClasses(scrolled))}>
@@ -207,8 +212,7 @@ export function AppLayout() {
                   </Link>
                 </>
               )}
-              <div className="flex items-center justify-between gap-2 pt-1 sm:hidden">
-                <LanguageSwitcher className="w-full justify-center" />
+              <div className="flex justify-end pt-1 sm:hidden">
                 <ThemeToggle />
               </div>
             </div>

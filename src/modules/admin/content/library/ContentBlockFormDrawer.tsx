@@ -156,8 +156,11 @@ export function ContentBlockFormDrawer({
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               className={inputCls}
-              placeholder="general"
+              placeholder="handbook-general"
             />
+            <p className="mt-1 typography-metadata text-muted-foreground">
+              Published blocks with category or slug `handbook-*` appear in the Trip Guide.
+            </p>
           </div>
           <div>
             <label className={labelCls}>Sort order</label>

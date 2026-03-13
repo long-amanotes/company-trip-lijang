@@ -32,4 +32,6 @@ coverage
 .tmp/
 supabase/.branches/
 supabase/.temp/
-.cursor/hooks/
+.cursor/
+.serena/
+output/

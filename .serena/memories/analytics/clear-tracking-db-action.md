@@ -1,5 +1,0 @@
-Analytics admin now has a shared `AnalyticsClearDataButton` rendered from `AdminLayout` into `AdminSectionHeader` when `section === "analytics"`, so the button is visible across all analytics tabs. The button uses a 3-step confirmation flow via `AdminConfirmDialog` and calls `clearAnalyticsTrackingData()` in `src/modules/admin/analytics/lib/adminAnalyticsApi.ts`, which invokes the `posthog-query` edge function with `{ action: "clear_tracking_data" }`.
-
-Backend support lives in `supabase/functions/posthog-query/index.ts` with an admin-only action branch guarded by `requireAdmin()`. The action deletes only Supabase tracking tables: `page_views` and `user_active_views`. It intentionally does NOT delete PostHog history, and the UI copy explicitly warns about that to avoid confusion with V1 analytics reports that still read from PostHog.
-
-If this area changes later, preserve the distinction: `clear_tracking_data` is a database cleanup action for Supabase-backed tracking/presence, not a global analytics purge.

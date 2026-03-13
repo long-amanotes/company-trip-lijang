@@ -23,6 +23,98 @@
     "tripStarted": "The trip has started",
     "welcomeToLijiang": "Welcome to Lijiang"
   },
+  "community": {
+    "badge": "Community hub",
+    "title": "The whole trip in one lighter, faster community hub",
+    "description": "Track weather, flights, room assignments, itinerary, and handbook content on one screen, then jump into the right page when you need the full detail.",
+    "mobileFirst": "Mobile first",
+    "primaryCta": "Open journey",
+    "secondaryCta": "Open trip guide",
+    "stats": {
+      "weather": "Weather",
+      "weatherPending": "Updating",
+      "journey": "Next up",
+      "journeyPending": "Journey pending",
+      "handbook": "Handbook",
+      "handbookReady": "{{count}} sections ready"
+    },
+    "weather": {
+      "title": "Weather",
+      "description": "Check current conditions before moving across town.",
+      "loading": "Fetching the latest forecast",
+      "cta": "Open weather details"
+    },
+    "flight": {
+      "title": "Your flights",
+      "description": "Outbound and return snapshots from the latest allocation data.",
+      "outbound": "Outbound",
+      "return": "Return",
+      "empty": "No flight assigned yet",
+      "pending": "Waiting for allocation",
+      "cta": "Open my profile"
+    },
+    "logistics": {
+      "title": "Room & shuttle",
+      "description": "Quick access to the logistics your team will ask for most often.",
+      "room": "Room",
+      "bus": "Shuttle",
+      "syncedAt": "Synced {{value}}",
+      "pending": "No logistics update yet",
+      "cta": "View my allocation"
+    },
+    "journey": {
+      "title": "Journey",
+      "description": "Journey remains the source of truth for the detailed agenda.",
+      "nextUp": "Next item",
+      "empty": "No published journey yet.",
+      "tripDays": "Trip days",
+      "dayChip": "Day {{day}}",
+      "pending": "Awaiting publish",
+      "routeSummary": "Route summary",
+      "routeFallback": "Route summary pending",
+      "daysAndLegs": "{{days}} days · {{legs}} legs",
+      "cta": "Open journey"
+    },
+    "handbook": {
+      "title": "Handbook",
+      "description": "Slides and handbook blocks managed directly by the content team.",
+      "sections": "Handbook sections",
+      "ready": "Handbook content is ready to read inside the app.",
+      "empty": "No handbook blocks have been published yet.",
+      "cta": "Open trip guide",
+      "slideCta": "Open slides"
+    },
+    "resources": {
+      "title": "Trip info / map",
+      "description": "Fast links to the operating sheet, map, and visual reference.",
+      "tripInfo": "Trip info",
+      "map": "Map",
+      "reference": "Power Of Unity"
+    },
+    "support": {
+      "title": "Q&A & support",
+      "description": "Start here when you need the org team or a quick answer.",
+      "body": "Use Q&A for live questions. Use the guide and handbook for stable trip information, operating links, and the current slide deck.",
+      "qnaCta": "Open Q&A",
+      "guideCta": "Open trip guide"
+    },
+    "pinned": {
+      "label": "Pinned updates",
+      "title": "Priority announcements from the organizers",
+      "description": "The most important organizer updates stay visible before the main feed.",
+      "componentTitle": "Pinned updates",
+      "empty": "No pinned announcements yet.",
+      "archiveCta": "View archive",
+      "openCta": "Open announcement",
+      "today": "Today",
+      "moreCount": "+{{count}} more pinned updates"
+    },
+    "feed": {
+      "label": "Community feed",
+      "title": "The shared pulse of the trip",
+      "description": "The feed keeps the existing social flow while the dashboard becomes a true community home."
+    }
+  },
   "weatherStops": {
     "oldTown": "Old Town",
     "jadeDragon": "Jade Dragon",

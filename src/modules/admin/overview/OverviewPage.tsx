@@ -1,4 +1,4 @@
-import { Users, UserCheck, FileCheck, AlertTriangle, MessageCircle, ClipboardList, Bell, Calendar, Shield } from "lucide-react";
+import { Users, UserCheck, FileCheck, AlertTriangle, MessageCircle, ClipboardList, Bell, Calendar, Shield, ScrollText } from "lucide-react";
 import { useNavigate } from "react-router";
 import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
 import { AdminStatCard } from "@/modules/admin/shared/AdminStatCard";
@@ -27,6 +27,7 @@ export function OverviewPage() {
     { label: "Assign Allocations", icon: ClipboardList, href: "/admin/operations/allocations" },
     { label: "Create Announcement", icon: Bell, href: "/admin/content/announcements" },
     { label: "Add Schedule Item", icon: Calendar, href: "/admin/logistics/schedule" },
+    { label: "Edit Handbook", icon: ScrollText, href: "/admin/content/library" },
     { label: "Moderate Q&A", icon: MessageCircle, href: "/admin/community/questions" },
   ];
 

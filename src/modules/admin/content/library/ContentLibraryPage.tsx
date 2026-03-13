@@ -72,7 +72,7 @@ export function ContentLibraryPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Content Library"
-        description="Handbook content blocks stay on the list page until you need to edit. Long-form content opens in a larger popup instead of holding a permanent sidebar."
+        description="Handbook content blocks stay on the list page until you need to edit. Published blocks tagged with `handbook-*` become the Trip Guide sections in the authenticated app."
         actions={
           <Button
             onClick={() => {
@@ -162,7 +162,7 @@ export function ContentLibraryPage() {
           <section className="rounded-[1.5rem] border border-border/70 bg-card/65 p-4">
             <p className="typography-label text-muted-foreground/80">Categories</p>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Rich-text JSON is canonical for editing. `content_markdown` stays in sync for compatibility with existing handbook renderers.
+              Rich-text JSON is canonical for editing. `content_markdown` stays in sync for compatibility with existing handbook renderers. Use category or slug `handbook-*` to surface a block in the Trip Guide.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {categoryOptions.map((option) => (

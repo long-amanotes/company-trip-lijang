@@ -88,6 +88,6 @@ describe("PinnedAnnouncements", () => {
     expect(screen.getByText("Pinned 2")).toBeInTheDocument();
     expect(screen.getByText("Pinned 3")).toBeInTheDocument();
     expect(screen.queryByText("Pinned 4")).not.toBeInTheDocument();
-    expect(screen.getByText("+1 more pinned update")).toBeInTheDocument();
+    expect(screen.getByText("+1 more pinned updates")).toBeInTheDocument();
   });
 });

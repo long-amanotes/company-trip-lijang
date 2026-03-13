@@ -1,5 +1,30 @@
 {
-  "title": "Trip Guide",
+  "title": "Trip Guide & Handbook",
   "guide": "Guide",
-  "description": "Markdown-based CMS rendered in accordion layout."
+  "label": "Trip handbook",
+  "description": "Slides, trip info, and handbook sections are rendered directly from published content so the content team can update the experience without a code change.",
+  "resources": {
+    "slides": "Open Google Slides",
+    "tripInfo": "Open trip info",
+    "map": "Open map",
+    "reference": "Open Power Of Unity"
+  },
+  "slide": {
+    "title": "Handbook slides",
+    "description": "The main slide deck used as the operating handbook for the trip.",
+    "cta": "Open slides in a new tab"
+  },
+  "sections": {
+    "title": "Handbook sections",
+    "description": "{{count}} sections published from the Content Library.",
+    "empty": "No handbook blocks have been published in the Content Library yet."
+  },
+  "meta": {
+    "publishedBlocks": "Handbook blocks",
+    "slide": "Slide embed",
+    "ready": "Ready inside the app",
+    "externalOnly": "External only",
+    "source": "Source",
+    "sourceValue": "Content Library + Google Slides"
+  }
 }
