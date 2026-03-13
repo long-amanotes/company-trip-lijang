@@ -91,30 +91,52 @@ async function allocateRemoteVersion(baseVersion, channel, builtAt) {
     throw new Error("Missing SUPABASE_URL/VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY for build version allocation.");
   }
 
-  const response = await fetch(`${supabaseUrl}/rest/v1/rpc/allocate_app_build_version`, {
-    method: "POST",
-    headers: {
-      apikey: serviceRoleKey,
-      Authorization: `Bearer ${serviceRoleKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
+  const requestBodies = [
+    {
+      p_base_version: baseVersion,
+      p_channel: channel,
+      p_tz: BUILD_TIME_ZONE,
     },
-    body: JSON.stringify({
+    {
       base_version: baseVersion,
       channel,
       tz: BUILD_TIME_ZONE,
-    }),
-  });
+    },
+  ];
+  const requestHeaders = {
+    apikey: serviceRoleKey,
+    Authorization: `Bearer ${serviceRoleKey}`,
+    "Content-Type": "application/json",
+    Prefer: "return=representation",
+  };
 
-  if (!response.ok) {
-    throw new Error(`Version allocation failed with status ${response.status}: ${await response.text()}`);
+  let row = null;
+  const failures = [];
+
+  for (const body of requestBodies) {
+    const response = await fetch(`${supabaseUrl}/rest/v1/rpc/allocate_app_build_version`, {
+      method: "POST",
+      headers: requestHeaders,
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      failures.push(`${response.status}: ${await response.text()}`);
+      continue;
+    }
+
+    const payload = await response.json();
+    const nextRow = Array.isArray(payload) ? payload[0] : payload;
+    if (nextRow && typeof nextRow.version === "string" && typeof nextRow.date_code === "string" && typeof nextRow.sequence === "number") {
+      row = nextRow;
+      break;
+    }
+
+    failures.push(`Unexpected version allocation payload: ${JSON.stringify(payload)}`);
   }
 
-  const payload = await response.json();
-  const row = Array.isArray(payload) ? payload[0] : payload;
-
-  if (!row || typeof row.version !== "string" || typeof row.date_code !== "string" || typeof row.sequence !== "number") {
-    throw new Error(`Unexpected version allocation payload: ${JSON.stringify(payload)}`);
+  if (!row) {
+    throw new Error(`Version allocation failed: ${failures.join(" | ")}`);
   }
 
   return {
