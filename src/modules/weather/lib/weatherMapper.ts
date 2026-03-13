@@ -1,6 +1,11 @@
 export type WeatherHourlyForecast = {
+  apparentTemperatureC: number | null;
+  humidityPercent: number | null;
+  precipitationMm: number | null;
+  pressureHpa: number | null;
   time: string;
   temperatureC: number | null;
+  visibilityKm: number | null;
   weatherCode: number;
   weatherLabel: string;
   windSpeedKmh: number | null;
@@ -10,9 +15,15 @@ export type WeatherHourlyForecast = {
 };
 
 export type WeatherDailyForecast = {
+  apparentTemperatureMaxC: number | null;
+  apparentTemperatureMinC: number | null;
   date: string;
+  precipitationSumMm: number | null;
+  sunrise: string | null;
+  sunset: string | null;
   temperatureMinC: number | null;
   temperatureMaxC: number | null;
+  uvIndexMax: number | null;
   weatherCode: number;
   weatherLabel: string;
   precipitationProbabilityMax: number | null;
@@ -21,10 +32,18 @@ export type WeatherDailyForecast = {
 };
 
 export type WeatherSnapshot = {
+  apparentTemperatureC: number | null;
+  humidityPercent: number | null;
   locationLabel: string;
+  precipitationMm: number | null;
+  pressureHpa: number | null;
+  sunrise: string | null;
+  sunset: string | null;
   temperatureC: number;
   weatherCode: number;
   weatherLabel: string;
+  uvIndexMax: number | null;
+  visibilityKm: number | null;
   windSpeedKmh: number | null;
   tempMinC: number | null;
   tempMaxC: number | null;
@@ -42,8 +61,13 @@ type WeatherSnapshotPayload = Partial<Omit<WeatherSnapshot, "dailyForecast" | "h
 
 function normalizeHourlyForecast(payload: Partial<WeatherHourlyForecast> | null | undefined): WeatherHourlyForecast {
   return {
+    apparentTemperatureC: payload?.apparentTemperatureC ?? null,
+    humidityPercent: payload?.humidityPercent ?? null,
+    precipitationMm: payload?.precipitationMm ?? null,
+    pressureHpa: payload?.pressureHpa ?? null,
     time: payload?.time || new Date().toISOString(),
     temperatureC: payload?.temperatureC ?? null,
+    visibilityKm: payload?.visibilityKm ?? null,
     weatherCode: Number(payload?.weatherCode ?? 0),
     weatherLabel: payload?.weatherLabel || "Weather update",
     windSpeedKmh: payload?.windSpeedKmh ?? null,
@@ -55,9 +79,15 @@ function normalizeHourlyForecast(payload: Partial<WeatherHourlyForecast> | null 
 
 function normalizeDailyForecast(payload: Partial<WeatherDailyForecast> | null | undefined): WeatherDailyForecast {
   return {
+    apparentTemperatureMaxC: payload?.apparentTemperatureMaxC ?? null,
+    apparentTemperatureMinC: payload?.apparentTemperatureMinC ?? null,
     date: payload?.date || new Date().toISOString().slice(0, 10),
+    precipitationSumMm: payload?.precipitationSumMm ?? null,
+    sunrise: payload?.sunrise ?? null,
+    sunset: payload?.sunset ?? null,
     temperatureMinC: payload?.temperatureMinC ?? null,
     temperatureMaxC: payload?.temperatureMaxC ?? null,
+    uvIndexMax: payload?.uvIndexMax ?? null,
     weatherCode: Number(payload?.weatherCode ?? 0),
     weatherLabel: payload?.weatherLabel || "Weather update",
     precipitationProbabilityMax: payload?.precipitationProbabilityMax ?? null,
@@ -73,10 +103,18 @@ export function normalizeWeatherSnapshot(payload: WeatherSnapshotPayload | null 
   const firstDailyForecast = normalizedDailyForecast[0];
 
   return {
+    apparentTemperatureC: payload?.apparentTemperatureC ?? null,
+    humidityPercent: payload?.humidityPercent ?? null,
     locationLabel: payload?.locationLabel || "Lijiang",
+    precipitationMm: payload?.precipitationMm ?? null,
+    pressureHpa: payload?.pressureHpa ?? null,
+    sunrise: payload?.sunrise ?? firstDailyForecast?.sunrise ?? null,
+    sunset: payload?.sunset ?? firstDailyForecast?.sunset ?? null,
     temperatureC: Number(payload?.temperatureC ?? 0),
     weatherCode: Number(payload?.weatherCode ?? 0),
     weatherLabel: payload?.weatherLabel || "Weather update",
+    uvIndexMax: payload?.uvIndexMax ?? firstDailyForecast?.uvIndexMax ?? null,
+    visibilityKm: payload?.visibilityKm ?? null,
     windSpeedKmh: payload?.windSpeedKmh ?? null,
     tempMinC: payload?.tempMinC ?? firstDailyForecast?.temperatureMinC ?? null,
     tempMaxC: payload?.tempMaxC ?? firstDailyForecast?.temperatureMaxC ?? null,

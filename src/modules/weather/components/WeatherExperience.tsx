@@ -1,5 +1,15 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { CalendarDays, Clock3, MapPin, Sparkles, Umbrella, Wind } from "lucide-react";
+import {
+  CalendarDays,
+  Clock3,
+  Droplets,
+  Eye,
+  Gauge,
+  Sparkles,
+  Sunrise,
+  Thermometer,
+  Wind as WindIcon,
+} from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -7,11 +17,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { TripWeatherStop } from "@/modules/home/lib/trip-config";
+import { WeatherArt, WeatherBadgeGlyph } from "@/modules/weather/components/WeatherArt";
 import type { WeatherSnapshot } from "@/modules/weather/lib/weatherMapper";
 import { formatTemperature } from "@/modules/weather/lib/weatherMapper";
 import {
   buildActivityForecasts,
-  formatTripMonthDay,
+  formatTripMonthDayLong,
   formatTripTime,
   formatTripWeekday,
   getTripDayLabel,
@@ -30,8 +41,9 @@ interface WeatherExperienceProps {
 }
 
 const glassPanelClass =
-  "min-w-0 overflow-hidden rounded-[1.55rem] border border-white/10 bg-slate-950/78 text-white shadow-[0_28px_80px_rgba(15,23,42,0.28)] backdrop-blur-2xl sm:rounded-[1.85rem]";
+  "min-w-0 overflow-hidden rounded-[1.7rem] border border-border/60 bg-card/80 text-card-foreground shadow-[var(--surface-shadow)] backdrop-blur-2xl supports-[backdrop-filter]:bg-card/72 sm:rounded-[2rem]";
 
+type ForecastMode = "hourly" | "weekly";
 type WeatherMotionScene = "clear" | "rain" | "snow" | "storm" | "wind" | "cloud";
 
 export function WeatherExperience({
@@ -45,6 +57,7 @@ export function WeatherExperience({
 }: WeatherExperienceProps) {
   const { t, i18n } = useTranslation("weather");
   const prefersReducedMotion = useReducedMotion();
+  const [forecastMode, setForecastMode] = useState<ForecastMode>("hourly");
   const selectedStop = stops.find((stop) => stop.id === selectedStopId) ?? stops[0];
   const activityForecasts = useMemo(
     () => buildActivityForecasts(weather?.hourlyForecast ?? [], i18n.language, t),
@@ -100,8 +113,11 @@ export function WeatherExperience({
   const selectedDaily = selectedForecast
     ? weather.dailyForecast.find((entry) => isSameTripDay(entry.date, selectedForecast.time, i18n.language)) ?? weather.dailyForecast[0] ?? null
     : weather.dailyForecast[0] ?? null;
-  const visual = getWeatherVisual(selectedForecast?.weatherCode ?? weather.weatherCode, selectedForecast?.isDay ?? true);
-  const WeatherIcon = visual.icon;
+  const visual = getWeatherVisual(
+    selectedForecast?.weatherCode ?? weather.weatherCode,
+    selectedForecast?.isDay ?? true,
+    selectedForecast?.windSpeedKmh ?? weather.windSpeedKmh
+  );
   const locationLabel = weather.locationLabel || selectedStop.locationLabel;
   const selectedWhenLabel = selectedForecast
     ? `${getTripDayLabel(selectedForecast.time, i18n.language, t)} · ${formatTripTime(selectedForecast.time, i18n.language)}`
@@ -110,231 +126,233 @@ export function WeatherExperience({
     selectedForecast?.weatherCode ?? weather.weatherCode,
     selectedForecast?.windSpeedKmh ?? weather.windSpeedKmh
   );
+  const rainfallMm = selectedForecast?.precipitationMm ?? weather.precipitationMm;
+  const apparentTemperature =
+    selectedForecast?.apparentTemperatureC ??
+    weather.apparentTemperatureC ??
+    selectedDaily?.apparentTemperatureMaxC ??
+    selectedDaily?.apparentTemperatureMinC ??
+    null;
+  const humidityPercent = selectedForecast?.humidityPercent ?? weather.humidityPercent;
+  const pressureHpa = selectedForecast?.pressureHpa ?? weather.pressureHpa;
+  const visibilityKm = selectedForecast?.visibilityKm ?? weather.visibilityKm;
 
   return (
-    <div className="relative isolate overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(120,119,198,0.22),transparent_28%),radial-gradient(circle_at_78%_0%,rgba(56,189,248,0.22),transparent_24%),radial-gradient(circle_at_50%_100%,rgba(251,191,36,0.14),transparent_20%)]" />
-
-      <section className="relative overflow-hidden rounded-[1.9rem] border border-white/10 bg-slate-950 text-white shadow-[0_38px_110px_rgba(15,23,42,0.34)] sm:rounded-[2.4rem]">
+    <div className="relative isolate mx-auto max-w-6xl overflow-hidden">
+      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-slate-950 text-white sm:rounded-[2.4rem]">
         <div className={cn("absolute inset-0 bg-gradient-to-br", visual.heroGradientClass)} />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.28),transparent_25%),radial-gradient(circle_at_85%_10%,rgba(255,255,255,0.18),transparent_18%),linear-gradient(180deg,rgba(2,6,23,0.08),rgba(2,6,23,0.76))]" />
-        <div className="absolute -right-16 top-[-5rem] h-56 w-56 rounded-full bg-white/16 blur-3xl" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.2),transparent_25%),linear-gradient(180deg,rgba(2,6,23,0.06),rgba(2,6,23,0.78))]" />
+        <div className="absolute inset-x-[8%] top-[14%] h-48 rounded-full bg-white/10 blur-3xl sm:h-56" />
+        <div className="absolute inset-x-0 bottom-[-12%] h-56 bg-[radial-gradient(circle_at_bottom,rgba(116,76,255,0.3),transparent_54%)]" />
+        <div className="absolute inset-0 opacity-35 mix-blend-screen">
+          <img src={selectedStop.coverImageUrl} alt="" className="h-full w-full object-cover" />
+        </div>
         <WeatherAtmosphere reducedMotion={prefersReducedMotion} scene={scene} />
 
         <div className="relative p-4 sm:p-6 lg:p-8">
-          <div className="flex flex-col items-start gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-white/70 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-white/14 bg-white/8 px-3 py-1.5">{t("page.heroTag")}</span>
-              <span>{t("page.updated", { time: formatTripTime(weather.updatedAt, i18n.language) })}</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/68">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/8 px-3 py-1.5 backdrop-blur-xl">
+              <WeatherBadgeGlyph isDay={selectedForecast?.isDay ?? true} />
+              <span>{t("page.heroTag")}</span>
             </div>
-            <span className="rounded-full border border-white/10 bg-white/8 px-3 py-1.5">{t("page.sectionLabel")}</span>
+            <span>{t("page.updated", { time: formatTripTime(weather.updatedAt, i18n.language) })}</span>
           </div>
 
-          <div className="mt-6 grid gap-5 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end">
-            <div className="text-center lg:text-left">
-              <p className="typography-label text-white/60">{locationLabel}</p>
+          <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-end">
+            <div className="text-center xl:text-left">
+              <p className="typography-label text-white/62">{locationLabel}</p>
               <h1 className="mt-4 font-display text-5xl font-semibold leading-none tracking-tight text-white sm:text-6xl lg:text-7xl">
                 {formatTemperature(selectedForecast?.temperatureC ?? weather.temperatureC)}
               </h1>
-              <p className="mt-3 text-lg font-semibold text-white/94 sm:mt-4 sm:text-2xl">
-                {selectedForecast?.weatherLabel ?? weather.weatherLabel}
-              </p>
-              <p className="mt-3 text-sm leading-6 text-white/76 sm:text-base">{selectedWhenLabel}</p>
-              <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/74 lg:mx-0">
-                {selectedForecast?.suggestion || weather.suggestion}
-              </p>
+              <p className="mt-3 text-xl font-semibold text-white/92 sm:text-2xl">{selectedForecast?.weatherLabel ?? weather.weatherLabel}</p>
+              <p className="mt-3 text-sm leading-6 text-white/72 sm:text-base">{selectedWhenLabel}</p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2 xl:justify-start">
+                <HeroSummaryPill
+                  icon={<CalendarDays className="h-4 w-4 text-white/78" />}
+                  label={t("labels.highLow")}
+                  value={`${formatTemperature(selectedDaily?.temperatureMaxC ?? weather.tempMaxC)} / ${formatTemperature(selectedDaily?.temperatureMinC ?? weather.tempMinC)}`}
+                />
+                <HeroSummaryPill
+                  icon={<Droplets className="h-4 w-4 text-cyan-200" />}
+                  label={t("labels.rain")}
+                  value={`${selectedForecast?.precipitationProbability ?? selectedDaily?.precipitationProbabilityMax ?? weather.precipitationProbabilityMax ?? 0}%`}
+                />
+                <HeroSummaryPill
+                  icon={<Sparkles className="h-4 w-4 text-white/78" />}
+                  label={t("labels.bestWindow")}
+                  value={selectedActivity?.label ?? t("page.noBestWindow")}
+                />
+              </div>
+              <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-white/76 xl:mx-0">{selectedForecast?.suggestion || weather.suggestion}</p>
             </div>
 
-            <div className="rounded-[1.45rem] border border-white/12 bg-white/10 p-4 backdrop-blur-2xl sm:rounded-[1.8rem]">
-              <div className="flex items-center justify-between gap-4">
+            <div className="relative overflow-hidden rounded-[1.85rem] border border-white/14 bg-[linear-gradient(180deg,rgba(255,255,255,0.2),rgba(255,255,255,0.07))] p-4 shadow-[0_28px_80px_rgba(15,23,42,0.28),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-[24px] sm:p-5">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.18),transparent_35%),linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))]" />
+              <div className="pointer-events-none absolute inset-x-6 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.22),transparent)]" />
+
+              <div className="relative flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="typography-label text-white/58">{t("page.heroLocationLabel")}</p>
                   <p className="mt-2 truncate text-lg font-semibold text-white">{locationLabel}</p>
                 </div>
-                <div className="h-16 w-16 overflow-hidden rounded-[1.35rem] border border-white/12 bg-white/10">
-                  <img src={selectedStop.coverImageUrl} alt={locationLabel} className="h-full w-full object-cover" />
+                <div className="rounded-[1.4rem] border border-white/14 bg-white/8 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
+                  <WeatherArt
+                    isDay={selectedForecast?.isDay ?? true}
+                    kind={visual.kind}
+                    precipitationProbability={selectedForecast?.precipitationProbability}
+                    size="hero"
+                  />
                 </div>
               </div>
 
-              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                <WeatherHighlightRow
-                  icon={<WeatherIcon className={cn("h-5 w-5", visual.iconClass)} />}
-                  label={t("page.forecastFor")}
-                  value={selectedWhenLabel}
-                />
-                <WeatherHighlightRow
-                  icon={<CalendarDays className="h-5 w-5 text-white/78" />}
-                  label={t("labels.highLow")}
-                  value={`${formatTemperature(selectedDaily?.temperatureMaxC ?? weather.tempMaxC)} / ${formatTemperature(selectedDaily?.temperatureMinC ?? weather.tempMinC)}`}
-                />
-                <WeatherHighlightRow
-                  icon={<Umbrella className="h-5 w-5 text-white/78" />}
-                  label={t("labels.rain")}
-                  value={`${selectedForecast?.precipitationProbability ?? selectedDaily?.precipitationProbabilityMax ?? weather.precipitationProbabilityMax ?? 0}%`}
-                />
+              <div className="relative mt-5 grid gap-3 sm:grid-cols-2">
+                <HeroCallout label={t("page.forecastFor")} value={selectedWhenLabel} />
+                <HeroCallout label={t("labels.wind")} value={selectedForecast?.windSpeedKmh ? `${Math.round(selectedForecast.windSpeedKmh)} km/h` : "--"} />
               </div>
             </div>
           </div>
-
-          {activityForecasts.length > 0 ? (
-            <div className="mt-6 grid gap-3 min-[390px]:grid-cols-2 xl:grid-cols-4">
-              {activityForecasts.map((option) => {
-                const active = option.forecast.time === selectedForecast?.time;
-
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setSelectedForecastTime(option.forecast.time)}
-                    className={cn(
-                      "rounded-[1.35rem] border px-4 py-4 text-left backdrop-blur-xl transition-all sm:rounded-[1.55rem]",
-                      active
-                        ? "border-white/22 bg-white/18 shadow-[0_20px_48px_rgba(15,23,42,0.22)]"
-                        : "border-white/10 bg-white/8 hover:bg-white/12"
-                    )}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-sm font-semibold text-white">{option.label}</span>
-                      <span className="typography-metadata text-white/62">{option.relativeLabel}</span>
-                    </div>
-                    <p className="mt-2 text-xs uppercase tracking-[0.16em] text-white/56">{option.whenLabel}</p>
-                    <p className="mt-3 text-base font-semibold text-white/94">
-                      {formatTemperature(option.forecast.temperatureC)} · {option.forecast.weatherLabel}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="mt-6 rounded-[1.35rem] border border-white/10 bg-white/8 px-4 py-4 text-sm text-white/72 backdrop-blur-xl sm:rounded-[1.55rem]">
-              {t("page.emptyTimeline")}
-            </div>
-          )}
         </div>
       </section>
 
-      <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.24fr)_360px] xl:gap-6">
-        <div className="order-2 min-w-0 space-y-5 xl:order-1 xl:space-y-6">
-          <Card className={cn(glassPanelClass, "p-4 sm:p-5")}>
-            <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-              <div className="min-w-0">
-                <p className="hidden typography-label text-white/56 md:block">{t("page.timelineTitle")}</p>
-                <h2 className="text-base font-semibold text-white sm:text-lg lg:text-xl">{t("page.timelineHeadline")}</h2>
-                <p className="mt-2 hidden max-w-2xl text-xs leading-6 text-white/68 md:block md:text-sm">{t("page.timelineDescription")}</p>
+      <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.18fr)_minmax(320px,0.82fr)] xl:items-start xl:gap-6">
+        <div className="order-2 min-w-0 space-y-5 xl:order-1">
+          {activityForecasts.length > 0 ? (
+            <Card className={cn(glassPanelClass, "p-4 sm:p-5")}>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="hidden typography-label text-muted-foreground md:block">{t("page.metricsTitle")}</p>
+                  <h2 className="text-base font-semibold text-card-foreground sm:text-lg">{t("page.metricsHeadline")}</h2>
+                </div>
+                <p className="text-xs text-muted-foreground">{selectedActivity?.whenLabel ?? selectedWhenLabel}</p>
               </div>
-              <div className="hidden w-full whitespace-normal rounded-full border border-white/10 bg-white/8 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/58 md:block md:w-auto md:max-w-full md:truncate md:text-xs md:tracking-[0.16em]">
-                {t("page.selectedHour", { when: selectedWhenLabel })}
-              </div>
-            </div>
 
-            {hourlyForecast.length > 0 ? (
-              <div className="-mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-5 sm:px-0">
-                {hourlyForecast.map((entry) => {
-                  const active = entry.time === selectedForecast?.time;
-                  const entryVisual = getWeatherVisual(entry.weatherCode, entry.isDay);
-                  const EntryIcon = entryVisual.icon;
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+                {activityForecasts.map((option) => {
+                  const active = option.forecast.time === selectedForecast?.time;
+                  const optionVisual = getWeatherVisual(option.forecast.weatherCode, option.forecast.isDay, option.forecast.windSpeedKmh);
 
                   return (
                     <button
-                      key={entry.time}
+                      key={option.id}
                       type="button"
-                      onClick={() => setSelectedForecastTime(entry.time)}
+                      onClick={() => setSelectedForecastTime(option.forecast.time)}
                       className={cn(
-                        "min-w-[110px] rounded-[1.3rem] border px-3.5 py-4 text-left transition-all sm:min-w-[138px] sm:rounded-[1.5rem] sm:px-4",
+                        "rounded-[1.45rem] border px-4 py-4 text-left transition-all",
                         active
-                          ? "border-white/22 bg-white/18 text-white shadow-[0_20px_52px_rgba(15,23,42,0.22)]"
-                          : "border-white/10 bg-white/8 text-white/88 hover:bg-white/12"
+                          ? "border-primary/22 bg-primary/10 shadow-[0_18px_36px_rgba(91,74,186,0.16)]"
+                          : "border-border/55 bg-background/48 hover:bg-accent/45"
                       )}
                     >
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/50">
-                        {getTripDayLabel(entry.time, i18n.language, t)}
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-white">{formatTripTime(entry.time, i18n.language)}</p>
-                      <EntryIcon className={cn("mt-4 h-7 w-7", active ? "text-white" : entryVisual.iconClass)} />
-                      <p className="mt-4 text-xl font-semibold tracking-tight text-white sm:text-2xl">{formatTemperature(entry.temperatureC)}</p>
-                      <p className="mt-1 text-xs leading-5 text-white/64">{entry.weatherLabel}</p>
-                      <div className="mt-4 flex items-center justify-between gap-2 text-xs text-white/60">
-                        <span className="inline-flex items-center gap-1">
-                          <Umbrella className="h-3.5 w-3.5" />
-                          {entry.precipitationProbability ?? 0}%
-                        </span>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-sm font-semibold text-card-foreground">{option.label}</span>
+                        <WeatherArt
+                          className="h-11 w-11 rounded-[16px]"
+                          isDay={option.forecast.isDay}
+                          kind={optionVisual.kind}
+                          precipitationProbability={option.forecast.precipitationProbability}
+                          size="chip"
+                        />
                       </div>
+                      <p className="mt-3 text-xs uppercase tracking-[0.16em] text-muted-foreground">{option.whenLabel}</p>
+                      <p className="mt-2 text-base font-semibold text-card-foreground">
+                        {formatTemperature(option.forecast.temperatureC)} · {option.forecast.weatherLabel}
+                      </p>
                     </button>
                   );
                 })}
               </div>
-            ) : (
-              <div className="mt-5 rounded-[1.35rem] border border-dashed border-white/12 bg-white/6 px-4 py-6 text-sm text-white/64 sm:rounded-[1.5rem]">
-                {t("page.emptyTimeline")}
-              </div>
-            )}
-          </Card>
+            </Card>
+          ) : null}
 
           <Card className={cn(glassPanelClass, "p-4 sm:p-5")}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="min-w-0">
-                <p className="hidden typography-label text-white/56 md:block">{t("page.dailyTitle")}</p>
-                <h2 className="text-base font-semibold text-white sm:text-lg lg:text-xl">{t("page.dailyHeadline")}</h2>
-                <p className="mt-2 hidden text-xs leading-6 text-white/68 md:block md:text-sm">{t("page.dailyDescription")}</p>
+                <p className="hidden typography-label text-muted-foreground md:block">{t("page.timelineTitle")}</p>
+                <h2 className="text-base font-semibold text-card-foreground sm:text-lg lg:text-xl">{t("page.timelineHeadline")}</h2>
+                <p className="mt-2 hidden max-w-2xl text-xs leading-6 text-muted-foreground md:block md:text-sm">{t("page.timelineDescription")}</p>
               </div>
+              <ForecastSegmentedControl
+                hourlyLabel={t("page.hourlyTab")}
+                mode={forecastMode}
+                weeklyLabel={t("page.weeklyTab")}
+                onChange={setForecastMode}
+              />
             </div>
 
-            {weather.dailyForecast.length > 0 ? (
-              <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{selectedWhenLabel}</div>
+
+            {forecastMode === "hourly" ? (
+              hourlyForecast.length > 0 ? (
+                <div className="-mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+                  {hourlyForecast.map((entry) => {
+                    const active = entry.time === selectedForecast?.time;
+                    const entryVisual = getWeatherVisual(entry.weatherCode, entry.isDay, entry.windSpeedKmh);
+
+                    return (
+                      <button
+                        key={entry.time}
+                        type="button"
+                        onClick={() => setSelectedForecastTime(entry.time)}
+                        className={cn(
+                          "min-w-[84px] rounded-[2rem] border px-3 py-4 text-center transition-all sm:min-w-[92px]",
+                          active
+                            ? "border-primary/35 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--primary)_32%,var(--card)_68%),color-mix(in_srgb,var(--primary)_18%,var(--card)_82%))] text-card-foreground shadow-[0_20px_48px_rgba(91,74,186,0.24)]"
+                            : "border-border/55 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--card)_84%,transparent),color-mix(in_srgb,var(--muted)_72%,transparent))] text-card-foreground hover:bg-accent/45"
+                        )}
+                      >
+                        <p className="text-sm font-semibold text-card-foreground">{active ? t("relative.now") : formatTripTime(entry.time, i18n.language)}</p>
+                        <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{getTripDayLabel(entry.time, i18n.language, t)}</p>
+                        <WeatherArt
+                          className="mx-auto mt-4"
+                          isDay={entry.isDay}
+                          kind={entryVisual.kind}
+                          precipitationProbability={entry.precipitationProbability}
+                          size="card"
+                        />
+                        <p className="mt-4 text-2xl font-semibold tracking-tight text-card-foreground">{formatTemperature(entry.temperatureC)}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <EmptyForecast>{t("page.emptyTimeline")}</EmptyForecast>
+              )
+            ) : weather.dailyForecast.length > 0 ? (
+              <div className="-mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
                 {weather.dailyForecast.map((entry) => {
                   const active = selectedDaily?.date === entry.date;
-                  const entryVisual = getWeatherVisual(entry.weatherCode, true);
-                  const EntryIcon = entryVisual.icon;
+                  const entryVisual = getWeatherVisual(entry.weatherCode, true, entry.windSpeedKmhMax);
 
                   return (
                     <div
                       key={entry.date}
                       className={cn(
-                        "rounded-[1.35rem] border px-4 py-4 sm:rounded-[1.55rem]",
-                        active ? "border-white/20 bg-white/16" : "border-white/10 bg-white/8"
+                        "min-w-[92px] rounded-[2rem] border px-3 py-4 text-center",
+                        active
+                          ? "border-primary/28 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--primary)_20%,var(--card)_80%),color-mix(in_srgb,var(--primary)_12%,var(--card)_88%))]"
+                          : "border-border/55 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--card)_84%,transparent),color-mix(in_srgb,var(--muted)_72%,transparent))]"
                       )}
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <div>
-                          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/52">
-                            {formatTripWeekday(entry.date, i18n.language)}
-                          </p>
-                          <p className="mt-1 text-sm font-semibold text-white">{formatTripMonthDay(entry.date, i18n.language)}</p>
-                        </div>
-                        <EntryIcon className={cn("h-6 w-6", entryVisual.iconClass)} />
-                      </div>
-
-                      <p className="mt-4 text-sm font-semibold text-white">{entry.weatherLabel}</p>
-                      <p className="mt-2 text-sm leading-6 text-white/64">{entry.suggestion}</p>
-
-                      <div className="mt-4 grid gap-2">
-                        <MiniMetricTile
-                          label={t("labels.highLow")}
-                          value={`${formatTemperature(entry.temperatureMaxC)} / ${formatTemperature(entry.temperatureMinC)}`}
-                        />
-                        <MiniMetricTile label={t("labels.rain")} value={`${entry.precipitationProbabilityMax ?? 0}%`} />
-                        <MiniMetricTile
-                          label={t("labels.wind")}
-                          value={entry.windSpeedKmhMax ? `${Math.round(entry.windSpeedKmhMax)} km/h` : "--"}
-                        />
-                      </div>
+                      <p className="text-sm font-semibold uppercase text-card-foreground">{formatTripWeekday(entry.date, i18n.language)}</p>
+                      <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{formatTripMonthDayLong(entry.date, i18n.language)}</p>
+                      <WeatherArt className="mx-auto mt-4" isDay kind={entryVisual.kind} precipitationProbability={entry.precipitationProbabilityMax} size="card" />
+                      <p className="mt-4 text-2xl font-semibold tracking-tight text-card-foreground">{formatTemperature(entry.temperatureMaxC)}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{formatTemperature(entry.temperatureMinC)}</p>
                     </div>
                   );
                 })}
               </div>
             ) : (
-              <div className="mt-5 rounded-[1.35rem] border border-dashed border-white/12 bg-white/6 px-4 py-6 text-sm text-white/64 sm:rounded-[1.5rem]">
-                {t("page.emptyDaily")}
-              </div>
+              <EmptyForecast>{t("page.emptyDaily")}</EmptyForecast>
             )}
           </Card>
         </div>
 
-        <div className="order-1 min-w-0 space-y-5 xl:order-2 xl:space-y-6">
+        <div className="order-1 min-w-0 space-y-5 xl:order-2">
           <Card className={cn(glassPanelClass, "p-4 sm:p-5")}>
-            <p className="hidden typography-label text-white/56 md:block">{t("page.stopTitle")}</p>
-            <h2 className="text-base font-semibold text-white sm:text-lg lg:text-xl">{t("page.stopHeadline")}</h2>
-            <p className="mt-2 hidden text-xs leading-6 text-white/68 md:block md:text-sm">{t("page.stopDescription")}</p>
+            <p className="hidden typography-label text-muted-foreground md:block">{t("page.stopTitle")}</p>
+            <h2 className="text-base font-semibold text-card-foreground sm:text-lg lg:text-xl">{t("page.stopHeadline")}</h2>
+            <p className="mt-2 hidden text-xs leading-6 text-muted-foreground md:block md:text-sm">{t("page.stopDescription")}</p>
             <div className="mt-5 grid gap-3">
               {stops.map((stop) => {
                 const active = stop.id === selectedStopId;
@@ -345,16 +363,16 @@ export function WeatherExperience({
                     type="button"
                     onClick={() => onSelectStop(stop.id)}
                     className={cn(
-                      "grid grid-cols-[64px_minmax(0,1fr)] items-center gap-3 rounded-[1.25rem] border px-3 py-3 text-left transition-all sm:grid-cols-[72px_minmax(0,1fr)] sm:rounded-[1.45rem]",
+                      "grid grid-cols-[70px_minmax(0,1fr)] items-center gap-3 rounded-[1.45rem] border px-3 py-3 text-left transition-all",
                       active
-                        ? "border-white/20 bg-white/16 text-white shadow-[0_18px_42px_rgba(15,23,42,0.2)]"
-                        : "border-white/10 bg-white/8 text-white/88 hover:bg-white/12"
+                        ? "border-primary/25 bg-primary/10 text-card-foreground shadow-[0_16px_32px_rgba(91,74,186,0.16)]"
+                        : "border-border/55 bg-background/50 text-card-foreground hover:bg-accent/45"
                     )}
                   >
-                    <img src={stop.coverImageUrl} alt={stop.locationLabel} className="h-14 w-16 rounded-[0.95rem] object-cover sm:h-16 sm:w-[72px] sm:rounded-[1.1rem]" />
+                    <img src={stop.coverImageUrl} alt={stop.locationLabel} className="h-16 w-[70px] rounded-[1.1rem] object-cover" />
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-white">{stop.shortLabel}</p>
-                      <p className="mt-1 truncate text-sm text-white/60">{stop.locationLabel}</p>
+                      <p className="text-sm font-semibold text-card-foreground">{stop.shortLabel}</p>
+                      <p className="mt-1 truncate text-sm text-muted-foreground">{stop.locationLabel}</p>
                     </div>
                   </button>
                 );
@@ -363,77 +381,237 @@ export function WeatherExperience({
           </Card>
 
           <Card className={cn(glassPanelClass, "p-4 sm:p-5")}>
-            <p className="hidden typography-label text-white/56 md:block">{t("page.metricsTitle")}</p>
-            <h2 className="text-base font-semibold text-white sm:text-lg lg:text-xl">{t("page.metricsHeadline")}</h2>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="hidden typography-label text-muted-foreground md:block">{t("page.currentAt", { location: locationLabel, when: selectedWhenLabel })}</p>
+                <h2 className="text-base font-semibold text-card-foreground sm:text-lg lg:text-xl">{t("page.forecastFor")}</h2>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{selectedForecast?.suggestion || weather.suggestion}</p>
+              </div>
+              <WeatherArt
+                className="h-14 w-14 rounded-[20px]"
+                isDay={selectedForecast?.isDay ?? true}
+                kind={visual.kind}
+                precipitationProbability={selectedForecast?.precipitationProbability}
+                size="card"
+              />
+            </div>
 
-            <div className="mt-5 grid gap-3 min-[480px]:grid-cols-2 xl:grid-cols-1">
-              <MetricRow
-                icon={<Clock3 className="h-4 w-4 text-white/76" />}
-                label={t("page.forecastFor")}
-                value={selectedWhenLabel}
-              />
-              <MetricRow
-                icon={<MapPin className="h-4 w-4 text-white/76" />}
-                label={t("page.locationMetric")}
-                value={locationLabel}
-              />
-              <MetricRow
-                icon={<Umbrella className="h-4 w-4 text-white/76" />}
-                label={t("labels.bestWindow")}
-                value={selectedActivity?.label ?? t("page.noBestWindow")}
-              />
-              <MetricRow
-                icon={<Wind className="h-4 w-4 text-white/76" />}
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+              <OverviewRow label={t("page.forecastFor")} value={selectedWhenLabel} />
+              <OverviewRow label={t("page.locationMetric")} value={locationLabel} />
+              <OverviewRow label={t("labels.bestWindow")} value={selectedActivity?.label ?? t("page.noBestWindow")} />
+              <OverviewRow
                 label={t("labels.wind")}
                 value={selectedForecast?.windSpeedKmh ? `${Math.round(selectedForecast.windSpeedKmh)} km/h` : "--"}
               />
             </div>
-
-            <div className="mt-5 rounded-[1.35rem] border border-white/10 bg-white/8 p-4 sm:rounded-[1.55rem]">
-              <div className="flex items-center gap-2 text-white/76">
-                <Sparkles className="h-4 w-4" />
-                <p className="typography-label text-white/56">{t("page.guidanceTitle")}</p>
-              </div>
-              <p className="mt-3 text-sm leading-6 text-white/82">{selectedForecast?.suggestion || weather.suggestion}</p>
-            </div>
           </Card>
         </div>
+      </div>
+
+      <div className="mt-6 grid gap-3 min-[540px]:grid-cols-2 xl:grid-cols-4">
+        <MetricCard
+          eyebrow={t("labels.uvIndex")}
+          icon={<Sparkles className="h-4 w-4 text-muted-foreground" />}
+          subtitle={getUvDescriptor(selectedDaily?.uvIndexMax ?? weather.uvIndexMax, t)}
+          value={formatNumberValue(selectedDaily?.uvIndexMax ?? weather.uvIndexMax)}
+          visual={<GradientMeter progress={Math.min((selectedDaily?.uvIndexMax ?? weather.uvIndexMax ?? 0) / 11, 1)} />}
+        />
+        <MetricCard
+          eyebrow={t("labels.sunrise")}
+          icon={<Sunrise className="h-4 w-4 text-muted-foreground" />}
+          subtitle={
+            weather.sunset
+              ? t("metrics.sunsetAt", { time: formatTripTime(weather.sunset, i18n.language) })
+              : weather.suggestion
+          }
+          value={weather.sunrise ? formatTripTime(weather.sunrise, i18n.language) : "--"}
+          visual={<SunArc />}
+        />
+        <MetricCard
+          eyebrow={t("labels.wind")}
+          icon={<WindIcon className="h-4 w-4 text-muted-foreground" />}
+          subtitle={selectedWhenLabel}
+          value={selectedForecast?.windSpeedKmh ? `${Math.round(selectedForecast.windSpeedKmh)} km/h` : "--"}
+          visual={<CompassVisual progress={clampProgress((selectedForecast?.windSpeedKmh ?? weather.windSpeedKmh ?? 0) / 50)} />}
+        />
+        <MetricCard
+          eyebrow={t("labels.rainfall")}
+          icon={<Droplets className="h-4 w-4 text-cyan-200" />}
+          subtitle={t("metrics.selectedHour")}
+          value={formatMillimeters(rainfallMm)}
+          visual={<GradientMeter progress={clampProgress((rainfallMm ?? 0) / 8)} />}
+        />
+        <MetricCard
+          eyebrow={t("labels.feelsLike")}
+          icon={<Thermometer className="h-4 w-4 text-muted-foreground" />}
+          subtitle={selectedForecast?.weatherLabel ?? weather.weatherLabel}
+          value={formatTemperature(apparentTemperature)}
+          visual={<GradientMeter progress={temperatureToProgress(apparentTemperature)} />}
+        />
+        <MetricCard
+          eyebrow={t("labels.humidity")}
+          icon={<Droplets className="h-4 w-4 text-muted-foreground" />}
+          subtitle={getHumidityDescriptor(humidityPercent, t)}
+          value={formatPercent(humidityPercent)}
+          visual={<GradientMeter progress={clampProgress((humidityPercent ?? 0) / 100)} />}
+        />
+        <MetricCard
+          eyebrow={t("labels.visibility")}
+          icon={<Eye className="h-4 w-4 text-muted-foreground" />}
+          subtitle={getVisibilityDescriptor(visibilityKm, t)}
+          value={formatKilometers(visibilityKm)}
+          visual={<GradientMeter progress={clampProgress((visibilityKm ?? 0) / 15)} />}
+        />
+        <MetricCard
+          eyebrow={t("labels.pressure")}
+          icon={<Gauge className="h-4 w-4 text-muted-foreground" />}
+          subtitle={getPressureDescriptor(pressureHpa, t)}
+          value={formatPressure(pressureHpa)}
+          visual={<GradientMeter progress={pressureToProgress(pressureHpa)} />}
+        />
       </div>
     </div>
   );
 }
 
-function MetricRow({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+function HeroSummaryPill({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <div className="flex min-w-0 flex-col items-start gap-2 rounded-[1.2rem] border border-white/10 bg-white/8 px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-3 sm:rounded-[1.35rem]">
-      <span className="inline-flex items-center gap-2 text-sm text-white/64">
-        {icon}
-        {label}
-      </span>
-      <strong className="max-w-full break-words text-left text-sm font-semibold text-white lg:text-right">{value}</strong>
+    <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/10 px-3 py-2 backdrop-blur-xl">
+      {icon}
+      <span className="text-sm font-semibold text-white">{value}</span>
+      <span className="text-xs uppercase tracking-[0.16em] text-white/50">{label}</span>
     </div>
   );
 }
 
-function MiniMetricTile({ label, value }: { label: string; value: string }) {
+function HeroCallout({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[0.95rem] border border-white/10 bg-black/10 px-3 py-2.5 sm:rounded-[1rem]">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/48">{label}</p>
+    <div className="rounded-[1.35rem] border border-white/12 bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.05))] px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl">
+      <p className="text-xs uppercase tracking-[0.16em] text-white/52">{label}</p>
       <p className="mt-2 text-sm font-semibold text-white">{value}</p>
     </div>
   );
 }
 
-function WeatherHighlightRow({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+function OverviewRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0 rounded-[1rem] border border-white/10 bg-black/10 px-4 py-3 sm:rounded-[1.2rem]">
-      <span className="inline-flex items-center gap-2 text-sm text-white/62">
-        {icon}
-        {label}
-      </span>
-      <p className="mt-2 break-words text-sm font-semibold text-white">{value}</p>
+    <div className="rounded-[1.2rem] border border-border/55 bg-background/52 px-4 py-3">
+      <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
+      <p className="mt-2 text-sm font-semibold text-card-foreground">{value}</p>
     </div>
   );
+}
+
+function ForecastSegmentedControl({
+  hourlyLabel,
+  mode,
+  onChange,
+  weeklyLabel,
+}: {
+  hourlyLabel: string;
+  mode: ForecastMode;
+  onChange: (value: ForecastMode) => void;
+  weeklyLabel: string;
+}) {
+  return (
+    <div className="w-full rounded-[1.1rem] border border-border/60 bg-muted/45 p-1 sm:w-auto">
+      <div className="grid grid-cols-2 gap-1">
+        {([
+          ["hourly", hourlyLabel],
+          ["weekly", weeklyLabel],
+        ] as const).map(([value, label]) => {
+          const active = mode === value;
+
+          return (
+            <button
+              key={value}
+              type="button"
+              onClick={() => onChange(value)}
+              className={cn(
+                "rounded-[0.95rem] px-4 py-2.5 text-sm font-semibold transition-colors",
+                active ? "bg-background/88 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function MetricCard({
+  eyebrow,
+  icon,
+  subtitle,
+  value,
+  visual,
+}: {
+  eyebrow: string;
+  icon: ReactNode;
+  subtitle: string;
+  value: string;
+  visual: ReactNode;
+}) {
+  return (
+    <Card className={cn(glassPanelClass, "p-4")}>
+      <div className="flex items-center gap-2 text-muted-foreground">
+        {icon}
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{eyebrow}</p>
+      </div>
+      <p className="mt-4 text-4xl font-semibold tracking-tight text-card-foreground">{value}</p>
+      <p className="mt-2 min-h-10 text-sm leading-6 text-muted-foreground">{subtitle}</p>
+      <div className="mt-4">{visual}</div>
+    </Card>
+  );
+}
+
+function GradientMeter({ progress }: { progress: number }) {
+  return (
+    <div className="space-y-3">
+      <div className="h-1.5 overflow-hidden rounded-full bg-border/70">
+        <div
+          className="h-full rounded-full bg-[linear-gradient(90deg,#7ed3fc_0%,#60a5fa_35%,#c084fc_70%,#f472b6_100%)]"
+          style={{ width: `${Math.max(8, progress * 100)}%` }}
+        />
+      </div>
+      <div className="h-px bg-border/70" />
+    </div>
+  );
+}
+
+function SunArc() {
+  return (
+    <div className="relative h-16 overflow-hidden rounded-[1rem] border border-border/60 bg-muted/40">
+      <div className="absolute inset-x-4 bottom-4 h-8 rounded-[999px] border-t border-border/80" />
+      <div className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-[#d9d4ff] shadow-[0_0_18px_rgba(217,212,255,0.95)]" />
+      <div className="absolute inset-x-0 bottom-4 h-[2px] bg-[linear-gradient(90deg,transparent,rgba(125,211,252,0.7),rgba(244,114,182,0.7),transparent)]" />
+    </div>
+  );
+}
+
+function CompassVisual({ progress }: { progress: number }) {
+  return (
+    <div className="relative h-24">
+      <div
+        className="absolute left-1/2 top-0 h-24 w-24 -translate-x-1/2 rounded-full border border-border/60"
+        style={{ backgroundImage: "conic-gradient(from 220deg, rgba(125,211,252,0.12), rgba(244,114,182,0.45), rgba(125,211,252,0.12))" }}
+      />
+      <div className="absolute left-1/2 top-3 h-16 w-16 -translate-x-1/2 rounded-full border border-border/60 bg-background/70" />
+      <div
+        className="absolute left-1/2 top-[14px] h-10 w-0.5 -translate-x-1/2 origin-bottom rounded-full bg-foreground shadow-[0_0_16px_rgba(255,255,255,0.35)]"
+        style={{ transform: `translateX(-50%) rotate(${progress * 180 - 90}deg)` }}
+      />
+      <div className="absolute inset-x-0 top-[34px] text-center text-2xl font-semibold text-card-foreground">{Math.round(progress * 50)}</div>
+      <div className="absolute inset-x-0 top-[60px] text-center text-xs uppercase tracking-[0.16em] text-muted-foreground">km/h</div>
+    </div>
+  );
+}
+
+function EmptyForecast({ children }: { children: ReactNode }) {
+  return <div className="mt-4 rounded-[1.35rem] border border-dashed border-border/60 bg-muted/35 px-4 py-6 text-sm text-muted-foreground">{children}</div>;
 }
 
 function WeatherExperienceState({
@@ -448,18 +626,13 @@ function WeatherExperienceState({
   title: string;
 }) {
   return (
-    <Card className="rounded-[1.7rem] border-white/10 bg-slate-950/92 p-6 text-white shadow-[0_32px_90px_rgba(15,23,42,0.3)] sm:rounded-[2.1rem] sm:p-8">
+    <Card className="rounded-[1.7rem] border-border/60 bg-card/88 p-6 text-card-foreground shadow-[var(--surface-shadow)] sm:rounded-[2.1rem] sm:p-8">
       <div className="mx-auto max-w-xl text-center">
-        <div
-          className={cn(
-            "mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/10",
-            kind === "loading" ? "bg-white/10 text-white" : "bg-white/10 text-white"
-          )}
-        >
+        <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-border/60 bg-muted/50 text-card-foreground">
           {kind === "loading" ? <Clock3 className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
         </div>
-        <h1 className="mt-4 text-2xl font-semibold text-white">{title}</h1>
-        <p className="mt-3 text-sm leading-6 text-white/68">{message}</p>
+        <h1 className="mt-4 text-2xl font-semibold text-card-foreground">{title}</h1>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">{message}</p>
         {action ? <div className="mt-5">{action}</div> : null}
       </div>
     </Card>
@@ -520,28 +693,25 @@ function SunGlow() {
         transition={{ duration: 6, ease: "easeInOut", repeat: Infinity }}
       />
       <motion.div
-        className="absolute right-[12%] top-[12%] h-20 w-20 rounded-full border border-white/18 bg-amber-100/55"
-        animate={{ y: [0, -8, 0], rotate: [0, 6, 0] }}
-        transition={{ duration: 7, ease: "easeInOut", repeat: Infinity }}
+        className="absolute left-[8%] top-[18%] h-24 w-24 rounded-full bg-sky-200/20 blur-3xl"
+        animate={{ opacity: [0.3, 0.55, 0.3], scale: [1, 1.06, 1] }}
+        transition={{ duration: 7.5, ease: "easeInOut", repeat: Infinity }}
       />
     </>
   );
 }
 
-function RainStreaks({ storm = false }: { storm?: boolean }) {
+function RainStreaks({ storm }: { storm: boolean }) {
   return (
     <>
-      {Array.from({ length: 8 }).map((_, index) => (
+      {Array.from({ length: storm ? 18 : 14 }).map((_, index) => (
         <motion.span
-          key={index}
-          className={cn(
-            "absolute top-[-20%] h-20 w-px rounded-full bg-white/28",
-            storm ? "opacity-80" : "opacity-55"
-          )}
-          style={{ left: `${12 + index * 10}%` }}
-          animate={{ y: ["0%", "180%"], x: [0, -12] }}
+          key={`rain-${index}`}
+          className="absolute top-[-15%] h-20 w-px rounded-full bg-[linear-gradient(180deg,rgba(191,219,254,0),rgba(125,211,252,0.85),rgba(191,219,254,0))]"
+          style={{ left: `${6 + index * 6}%`, opacity: storm ? 0.7 : 0.45 }}
+          animate={{ y: ["0%", "140%"], opacity: storm ? [0.2, 0.9, 0.15] : [0.15, 0.6, 0.1] }}
           transition={{
-            duration: storm ? 0.8 : 1.15,
+            duration: storm ? 1.15 : 1.45,
             ease: "linear",
             repeat: Infinity,
             delay: index * 0.08,
@@ -550,9 +720,9 @@ function RainStreaks({ storm = false }: { storm?: boolean }) {
       ))}
       {storm ? (
         <motion.div
-          className="absolute right-[8%] top-[14%] h-24 w-24 rounded-full bg-fuchsia-200/18 blur-3xl"
-          animate={{ opacity: [0.1, 0.4, 0.12] }}
-          transition={{ duration: 1.8, ease: "easeInOut", repeat: Infinity }}
+          className="absolute inset-0 bg-white/10"
+          animate={{ opacity: [0, 0.16, 0, 0.08, 0] }}
+          transition={{ duration: 3.4, repeat: Infinity, repeatDelay: 2.4 }}
         />
       ) : null}
     </>
@@ -562,18 +732,13 @@ function RainStreaks({ storm = false }: { storm?: boolean }) {
 function Snowfall() {
   return (
     <>
-      {Array.from({ length: 10 }).map((_, index) => (
+      {Array.from({ length: 18 }).map((_, index) => (
         <motion.span
-          key={index}
-          className="absolute top-[-10%] h-2.5 w-2.5 rounded-full bg-white/65"
-          style={{ left: `${8 + index * 8}%` }}
-          animate={{ y: ["0%", "155%"], x: [0, index % 2 === 0 ? 16 : -14], opacity: [0, 1, 0.8, 0] }}
-          transition={{
-            duration: 4.8,
-            ease: "easeInOut",
-            repeat: Infinity,
-            delay: index * 0.22,
-          }}
+          key={`snow-${index}`}
+          className="absolute top-[-8%] h-2 w-2 rounded-full bg-white/85"
+          style={{ left: `${5 + index * 5}%` }}
+          animate={{ y: ["0%", "120%"], x: [0, index % 2 === 0 ? 10 : -10, 0], opacity: [0.2, 0.85, 0.15] }}
+          transition={{ duration: 4.8, ease: "easeInOut", repeat: Infinity, delay: index * 0.14 }}
         />
       ))}
     </>
@@ -583,24 +748,151 @@ function Snowfall() {
 function WindDrift() {
   return (
     <>
-      {[0, 1, 2].map((index) => (
+      {Array.from({ length: 4 }).map((_, index) => (
         <motion.div
-          key={index}
-          className="absolute left-[-20%] rounded-full bg-white/10 blur-xl"
+          key={`wind-${index}`}
+          className="absolute h-px rounded-full bg-[linear-gradient(90deg,rgba(255,255,255,0),rgba(191,219,254,0.5),rgba(255,255,255,0))]"
           style={{
+            left: `${12 + index * 18}%`,
             top: `${18 + index * 16}%`,
-            height: index === 1 ? "1rem" : "0.75rem",
-            width: `${8 + index * 3}rem`,
+            width: `${90 + index * 22}px`,
           }}
-          animate={{ x: ["0%", "155%"], opacity: [0, 0.42, 0] }}
-          transition={{
-            duration: 8 + index,
-            ease: "easeInOut",
-            repeat: Infinity,
-            delay: index * 1.25,
-          }}
+          animate={{ x: [0, 24, 0], opacity: [0.12, 0.35, 0.12] }}
+          transition={{ duration: 5.6 + index, ease: "easeInOut", repeat: Infinity }}
         />
       ))}
     </>
   );
+}
+
+function clampProgress(value: number) {
+  return Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
+}
+
+function temperatureToProgress(value: number | null) {
+  if (value == null) {
+    return 0.12;
+  }
+
+  return clampProgress((value + 10) / 40);
+}
+
+function pressureToProgress(value: number | null) {
+  if (value == null) {
+    return 0.12;
+  }
+
+  return clampProgress((value - 980) / 60);
+}
+
+function formatMillimeters(value: number | null) {
+  if (value == null || Number.isNaN(value)) {
+    return "--";
+  }
+
+  return `${value.toFixed(value >= 10 ? 0 : 1)} mm`;
+}
+
+function formatPercent(value: number | null) {
+  if (value == null || Number.isNaN(value)) {
+    return "--";
+  }
+
+  return `${Math.round(value)}%`;
+}
+
+function formatKilometers(value: number | null) {
+  if (value == null || Number.isNaN(value)) {
+    return "--";
+  }
+
+  return `${value.toFixed(value >= 10 ? 0 : 1)} km`;
+}
+
+function formatPressure(value: number | null) {
+  if (value == null || Number.isNaN(value)) {
+    return "--";
+  }
+
+  return `${Math.round(value)} hPa`;
+}
+
+function formatNumberValue(value: number | null) {
+  if (value == null || Number.isNaN(value)) {
+    return "--";
+  }
+
+  return `${Math.round(value)}`;
+}
+
+function getUvDescriptor(value: number | null, t: (key: string) => string) {
+  if (value == null) {
+    return t("metrics.notAvailable");
+  }
+
+  if (value <= 2) {
+    return t("metrics.uvLow");
+  }
+
+  if (value <= 5) {
+    return t("metrics.uvModerate");
+  }
+
+  if (value <= 7) {
+    return t("metrics.uvHigh");
+  }
+
+  if (value <= 10) {
+    return t("metrics.uvVeryHigh");
+  }
+
+  return t("metrics.uvExtreme");
+}
+
+function getHumidityDescriptor(value: number | null, t: (key: string) => string) {
+  if (value == null) {
+    return t("metrics.notAvailable");
+  }
+
+  if (value < 35) {
+    return t("metrics.humidityDry");
+  }
+
+  if (value <= 65) {
+    return t("metrics.humidityComfortable");
+  }
+
+  return t("metrics.humidityHumid");
+}
+
+function getVisibilityDescriptor(value: number | null, t: (key: string) => string) {
+  if (value == null) {
+    return t("metrics.notAvailable");
+  }
+
+  if (value >= 10) {
+    return t("metrics.visibilityGreat");
+  }
+
+  if (value >= 5) {
+    return t("metrics.visibilityFair");
+  }
+
+  return t("metrics.visibilityLow");
+}
+
+function getPressureDescriptor(value: number | null, t: (key: string) => string) {
+  if (value == null) {
+    return t("metrics.notAvailable");
+  }
+
+  if (value < 1005) {
+    return t("metrics.pressureLow");
+  }
+
+  if (value > 1020) {
+    return t("metrics.pressureHigh");
+  }
+
+  return t("metrics.pressureStable");
 }

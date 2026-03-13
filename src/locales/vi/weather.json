@@ -8,9 +8,35 @@
   },
   "labels": {
     "bestWindow": "Khung phù hợp",
+    "feelsLike": "Cảm giác như",
     "highLow": "Cao / thấp",
+    "humidity": "Độ ẩm",
+    "pressure": "Áp suất",
     "rain": "Khả năng mưa",
+    "rainfall": "Lượng mưa",
+    "sunrise": "Mặt trời mọc",
+    "uvIndex": "UV",
+    "visibility": "Tầm nhìn",
     "wind": "Gió"
+  },
+  "metrics": {
+    "humidityComfortable": "Độ ẩm dễ chịu",
+    "humidityDry": "Không khí khô",
+    "humidityHumid": "Không khí ẩm",
+    "notAvailable": "Chi tiết thời tiết đang được đồng bộ.",
+    "pressureHigh": "Áp suất cao hơn",
+    "pressureLow": "Áp suất thấp hơn",
+    "pressureStable": "Áp suất ổn định",
+    "selectedHour": "Khung dự báo đang chọn",
+    "sunsetAt": "Mặt trời lặn {{time}}",
+    "uvExtreme": "Mức cực cao",
+    "uvHigh": "Mức cao",
+    "uvLow": "Mức thấp",
+    "uvModerate": "Mức trung bình",
+    "uvVeryHigh": "Mức rất cao",
+    "visibilityFair": "Tầm nhìn khá",
+    "visibilityGreat": "Tầm nhìn tốt",
+    "visibilityLow": "Tầm nhìn có thể giảm"
   },
   "page": {
     "currentAt": "{{location}} · {{when}}",
@@ -30,6 +56,7 @@
     "noBestWindow": "Hãy chọn một khung giờ",
     "sectionDescription": "Màn thời tiết riêng cho chuyến đi Lệ Giang, tập trung vào những thời điểm bạn thực sự cần di chuyển.",
     "sectionLabel": "Thời tiết chuyến đi",
+    "hourlyTab": "Theo giờ",
     "selectedHour": "Đang chọn: {{when}}",
     "stopDescription": "Đổi giữa các điểm dừng quan trọng trong hành trình để so sánh điều kiện ngay lập tức.",
     "stopHeadline": "Chọn điểm dừng",
@@ -37,7 +64,8 @@
     "timelineDescription": "Cuộn qua 60 giờ tới với mốc ngày và giờ rõ ràng.",
     "timelineHeadline": "Dòng thời tiết theo giờ",
     "timelineTitle": "Theo từng giờ",
-    "updated": "Cập nhật lúc {{time}}"
+    "updated": "Cập nhật lúc {{time}}",
+    "weeklyTab": "Theo tuần"
   },
   "relative": {
     "inHours": "sau {{count}}h",

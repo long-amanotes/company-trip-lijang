@@ -15,24 +15,40 @@ type WeatherCodeMap = {
 type OpenMeteoResponse = {
   utc_offset_seconds?: number;
   current?: {
+    apparent_temperature?: number;
+    precipitation?: number;
+    relative_humidity_2m?: number;
+    surface_pressure?: number;
     time?: number;
     temperature_2m?: number;
+    visibility?: number;
     weather_code?: number;
     wind_speed_10m?: number;
     is_day?: number;
   };
   hourly?: {
+    apparent_temperature?: number[];
+    precipitation?: number[];
+    relative_humidity_2m?: number[];
+    surface_pressure?: number[];
     time?: number[];
     temperature_2m?: number[];
+    visibility?: number[];
     weather_code?: number[];
     wind_speed_10m?: number[];
     precipitation_probability?: number[];
     is_day?: number[];
   };
   daily?: {
+    apparent_temperature_min?: number[];
+    apparent_temperature_max?: number[];
+    precipitation_sum?: number[];
+    sunrise?: number[];
+    sunset?: number[];
     time?: number[];
     temperature_2m_min?: number[];
     temperature_2m_max?: number[];
+    uv_index_max?: number[];
     weather_code?: number[];
     precipitation_probability_max?: number[];
     wind_speed_10m_max?: number[];
@@ -89,9 +105,9 @@ serve(async (req) => {
     const params = new URLSearchParams({
       latitude: String(latitude),
       longitude: String(longitude),
-      current: "temperature_2m,weather_code,wind_speed_10m,is_day",
-      hourly: "temperature_2m,weather_code,precipitation_probability,wind_speed_10m,is_day",
-      daily: "weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max",
+      current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,surface_pressure,visibility,is_day",
+      hourly: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,precipitation_probability,wind_speed_10m,surface_pressure,visibility,is_day",
+      daily: "weather_code,temperature_2m_min,temperature_2m_max,apparent_temperature_min,apparent_temperature_max,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset",
       timezone: "Asia/Shanghai",
       forecast_days: "5",
       timeformat: "unixtime"
@@ -124,8 +140,15 @@ serve(async (req) => {
         };
 
         return {
+          apparentTemperatureC: payload.hourly?.apparent_temperature?.[index] ?? null,
+          humidityPercent: payload.hourly?.relative_humidity_2m?.[index] ?? null,
+          precipitationMm: payload.hourly?.precipitation?.[index] ?? null,
+          pressureHpa: payload.hourly?.surface_pressure?.[index] ?? null,
           time: new Date(timestamp * 1000).toISOString(),
           temperatureC: payload.hourly?.temperature_2m?.[index] ?? null,
+          visibilityKm: payload.hourly?.visibility?.[index] != null
+            ? Number(((payload.hourly.visibility[index] ?? 0) / 1000).toFixed(1))
+            : null,
           weatherCode: hourlyCode,
           weatherLabel: hourlyInfo.label,
           windSpeedKmh: payload.hourly?.wind_speed_10m?.[index] ?? null,
@@ -146,9 +169,15 @@ serve(async (req) => {
       };
 
       return {
+        apparentTemperatureMaxC: payload.daily?.apparent_temperature_max?.[index] ?? null,
+        apparentTemperatureMinC: payload.daily?.apparent_temperature_min?.[index] ?? null,
         date: new Date((timestamp + utcOffsetSeconds) * 1000).toISOString().slice(0, 10),
+        precipitationSumMm: payload.daily?.precipitation_sum?.[index] ?? null,
+        sunrise: payload.daily?.sunrise?.[index] ? new Date(payload.daily.sunrise[index] * 1000).toISOString() : null,
+        sunset: payload.daily?.sunset?.[index] ? new Date(payload.daily.sunset[index] * 1000).toISOString() : null,
         temperatureMinC: payload.daily?.temperature_2m_min?.[index] ?? null,
         temperatureMaxC: payload.daily?.temperature_2m_max?.[index] ?? null,
+        uvIndexMax: payload.daily?.uv_index_max?.[index] ?? null,
         weatherCode: dailyCode,
         weatherLabel: dailyInfo.label,
         precipitationProbabilityMax: payload.daily?.precipitation_probability_max?.[index] ?? null,
@@ -158,10 +187,18 @@ serve(async (req) => {
     });
 
     const normalized = {
+      apparentTemperatureC: payload.current?.apparent_temperature ?? null,
+      humidityPercent: payload.current?.relative_humidity_2m ?? null,
       locationLabel,
+      precipitationMm: payload.current?.precipitation ?? null,
+      pressureHpa: payload.current?.surface_pressure ?? null,
+      sunrise: dailyForecast[0]?.sunrise ?? null,
+      sunset: dailyForecast[0]?.sunset ?? null,
       temperatureC: payload.current?.temperature_2m ?? 0,
       weatherCode,
       weatherLabel: weatherInfo.label,
+      uvIndexMax: dailyForecast[0]?.uvIndexMax ?? null,
+      visibilityKm: payload.current?.visibility != null ? Number((payload.current.visibility / 1000).toFixed(1)) : null,
       windSpeedKmh: payload.current?.wind_speed_10m ?? null,
       tempMinC: dailyForecast[0]?.temperatureMinC ?? null,
       tempMaxC: dailyForecast[0]?.temperatureMaxC ?? null,

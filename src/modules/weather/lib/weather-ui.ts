@@ -1,15 +1,5 @@
-import {
-  Cloud,
-  CloudFog,
-  CloudLightning,
-  CloudMoon,
-  CloudRain,
-  CloudSnow,
-  CloudSun,
-  SunMedium,
-} from "lucide-react";
-
 import type { WeatherHourlyForecast } from "@/modules/weather/lib/weatherMapper";
+import { getWeatherArtKind, type WeatherArtKind } from "@/modules/weather/components/WeatherArt";
 
 export const TRIP_TIMEZONE = "Asia/Shanghai";
 const TRIP_DAY_PIVOT_HOUR = 12;
@@ -32,67 +22,68 @@ export type ActivityForecastOption = {
   whenLabel: string;
 };
 
+export type WeatherVisual = {
+  heroGradientClass: string;
+  kind: WeatherArtKind;
+  tintClass: string;
+};
+
 type TranslateWeather = (key: string, options?: Record<string, unknown>) => string;
 
-export function getWeatherVisual(code: number, isDay: boolean) {
+export function getWeatherVisual(code: number, isDay: boolean, windSpeedKmh: number | null = null): WeatherVisual {
+  const kind = getWeatherArtKind(code, windSpeedKmh);
+
   if (code >= 95) {
     return {
-      icon: CloudLightning,
-      iconClass: "text-amber-200",
       heroGradientClass: "from-fuchsia-500/85 via-violet-500/55 to-slate-950",
+      kind,
       tintClass: "bg-fuchsia-400/20",
     };
   }
 
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
     return {
-      icon: CloudSnow,
-      iconClass: "text-sky-100",
       heroGradientClass: "from-cyan-100/90 via-sky-300/45 to-slate-950",
+      kind,
       tintClass: "bg-sky-200/20",
     };
   }
 
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
     return {
-      icon: CloudRain,
-      iconClass: "text-cyan-100",
       heroGradientClass: "from-cyan-400/85 via-sky-700/60 to-slate-950",
+      kind,
       tintClass: "bg-cyan-300/20",
     };
   }
 
   if (code === 45 || code === 48) {
     return {
-      icon: CloudFog,
-      iconClass: "text-slate-100",
       heroGradientClass: "from-slate-300/60 via-slate-500/45 to-slate-950",
+      kind,
       tintClass: "bg-slate-200/18",
     };
   }
 
   if (code === 1 || code === 2) {
     return {
-      icon: isDay ? CloudSun : CloudMoon,
-      iconClass: "text-amber-100",
       heroGradientClass: isDay ? "from-amber-300/90 via-sky-400/55 to-indigo-950" : "from-indigo-300/65 via-violet-400/35 to-slate-950",
+      kind,
       tintClass: isDay ? "bg-amber-200/20" : "bg-violet-200/16",
     };
   }
 
   if (code === 3) {
     return {
-      icon: Cloud,
-      iconClass: "text-slate-100",
       heroGradientClass: "from-slate-300/70 via-slate-500/45 to-slate-950",
+      kind,
       tintClass: "bg-slate-200/18",
     };
   }
 
   return {
-    icon: isDay ? SunMedium : CloudMoon,
-    iconClass: "text-amber-100",
     heroGradientClass: isDay ? "from-amber-300/90 via-orange-400/55 to-sky-950" : "from-indigo-300/65 via-violet-500/35 to-slate-950",
+    kind,
     tintClass: isDay ? "bg-amber-200/20" : "bg-indigo-200/16",
   };
 }
@@ -132,6 +123,15 @@ export function formatTripMonthDay(value: string, locale: string) {
   return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", {
     month: "short",
     day: "numeric",
+    timeZone: TRIP_TIMEZONE,
+  }).format(getTripDate(value));
+}
+
+export function formatTripMonthDayLong(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", {
+    month: "short",
+    day: "numeric",
+    weekday: "short",
     timeZone: TRIP_TIMEZONE,
   }).format(getTripDate(value));
 }

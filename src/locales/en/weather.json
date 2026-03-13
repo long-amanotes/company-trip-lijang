@@ -8,9 +8,35 @@
   },
   "labels": {
     "bestWindow": "Best window",
+    "feelsLike": "Feels like",
     "highLow": "High / Low",
+    "humidity": "Humidity",
+    "pressure": "Pressure",
     "rain": "Rain chance",
+    "rainfall": "Rainfall",
+    "sunrise": "Sunrise",
+    "uvIndex": "UV index",
+    "visibility": "Visibility",
     "wind": "Wind"
+  },
+  "metrics": {
+    "humidityComfortable": "Comfortable moisture",
+    "humidityDry": "Dry air",
+    "humidityHumid": "Humid air",
+    "notAvailable": "Weather details are still syncing.",
+    "pressureHigh": "Higher pressure",
+    "pressureLow": "Lower pressure",
+    "pressureStable": "Stable pressure",
+    "selectedHour": "Selected forecast slot",
+    "sunsetAt": "Sunset {{time}}",
+    "uvExtreme": "Extreme exposure",
+    "uvHigh": "High exposure",
+    "uvLow": "Low exposure",
+    "uvModerate": "Moderate exposure",
+    "uvVeryHigh": "Very high exposure",
+    "visibilityFair": "Fair visibility",
+    "visibilityGreat": "Great visibility",
+    "visibilityLow": "Visibility may drop"
   },
   "page": {
     "currentAt": "{{location}} · {{when}}",
@@ -30,6 +56,7 @@
     "noBestWindow": "Choose an activity window",
     "sectionDescription": "A weather-first view of Lijiang, rebuilt around the moments people actually move through the trip.",
     "sectionLabel": "Trip weather",
+    "hourlyTab": "Hourly Forecast",
     "selectedHour": "Selected: {{when}}",
     "stopDescription": "Switch between the main stops of the trip and compare conditions instantly.",
     "stopHeadline": "Pick your stop",
@@ -37,7 +64,8 @@
     "timelineDescription": "Scroll through the next 60 hours with clear day and time markers.",
     "timelineHeadline": "Hourly timeline",
     "timelineTitle": "By the hour",
-    "updated": "Updated {{time}}"
+    "updated": "Updated {{time}}",
+    "weeklyTab": "Weekly Forecast"
   },
   "relative": {
     "inHours": "in {{count}}h",
