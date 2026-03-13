@@ -5,11 +5,9 @@ import { Link } from "react-router";
 
 import { cn } from "@/lib/utils";
 import { getTripCountdown } from "@/modules/home/lib/trip-config";
-import { WeatherArt } from "@/modules/weather/components/WeatherArt";
 import { getWeatherPath } from "@/modules/weather/lib/weather-paths";
 import type { WeatherSnapshot } from "@/modules/weather/lib/weatherMapper";
 import { formatTemperature } from "@/modules/weather/lib/weatherMapper";
-import { getWeatherVisual } from "@/modules/weather/lib/weather-ui";
 
 export function HomeHero({
   error = null,
@@ -145,7 +143,6 @@ function WeatherChip({
         ? t("weather:status.loadingTitle")
         : t("dashboard:fetchingWeather");
   const WeatherIcon = error && !hasWeather ? AlertCircle : loading && !hasWeather ? LoaderCircle : CloudSun;
-  const visual = weather ? getWeatherVisual(weather.weatherCode, true, weather.windSpeedKmh) : null;
 
   return (
     <Link
@@ -156,11 +153,7 @@ function WeatherChip({
       )}
     >
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(180deg,rgba(77,59,160,0.18),rgba(44,34,91,0.32))]">
-        {hasWeather && visual ? (
-          <WeatherArt className="h-10 w-10 border-white/8 bg-transparent shadow-none" isDay kind={visual.kind} size="chip" />
-        ) : (
-          <WeatherIcon className={cn("h-4 w-4 text-primary", loading && !hasWeather ? "animate-spin" : "")} />
-        )}
+        <WeatherIcon className={cn("h-4 w-4 text-primary", loading && !hasWeather ? "animate-spin" : "")} />
       </div>
       <div className="min-w-0">
         <div className="text-sm font-bold leading-none text-foreground">{formatTemperature(weather?.temperatureC ?? null)}</div>
