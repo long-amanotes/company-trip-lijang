@@ -71,7 +71,7 @@ export function AddAdminDrawer({
   };
 
   return (
-    <AdminDrawer open={open} onClose={onClose} title={t("admins.addAdmin")} width="w-[400px]">
+    <AdminDrawer open={open} onClose={onClose} title={t("admins.addAdmin")} size="compact">
       <div className="space-y-5">
         {/* Add by email (works before they sign in) */}
         <div className="space-y-2">

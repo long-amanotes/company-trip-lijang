@@ -13,6 +13,8 @@ interface AdminPostFormProps {
   onSubmit: () => void;
   onDelete: () => void;
   canDelete: boolean;
+  hideActions?: boolean;
+  hideIntro?: boolean;
   isSaving: boolean;
   isDeleting: boolean;
   errorMessage: string | null;
@@ -24,6 +26,8 @@ export function AdminPostForm({
   onSubmit,
   onDelete,
   canDelete,
+  hideActions = false,
+  hideIntro = false,
   isSaving,
   isDeleting,
   errorMessage
@@ -31,17 +35,19 @@ export function AdminPostForm({
   const { t } = useTranslation(["forms", "common"]);
   return (
     <div className="space-y-5 p-5 md:p-6">
-      <div className="space-y-2">
-        <p className="typography-label text-muted-foreground/80">Editor canvas</p>
-        <div>
-          <h3 className="text-2xl font-semibold text-foreground">
-            {value.id ? t("common:actions.edit") + " Post" : t("common:actions.create") + " Post"}
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Shape the feed card, metadata, and publishing state from one workspace.
-          </p>
+      {!hideIntro && (
+        <div className="space-y-2">
+          <p className="typography-label text-muted-foreground/80">Editor canvas</p>
+          <div>
+            <h3 className="text-2xl font-semibold text-foreground">
+              {value.id ? t("common:actions.edit") + " Post" : t("common:actions.create") + " Post"}
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Shape the feed card, metadata, and publishing state from one workspace.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <section className="grid gap-4 rounded-[1.5rem] border border-border/70 bg-card/65 p-4 lg:grid-cols-2">
         <label className="grid gap-2 text-sm">
@@ -229,16 +235,18 @@ export function AdminPostForm({
 
       {errorMessage && <p className="text-sm text-rose-700">{errorMessage}</p>}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.4rem] border border-border/70 bg-card/65 p-4">
-        <Button variant="outline" size="sm" onClick={onDelete} disabled={!canDelete || isDeleting}>
-          {isDeleting ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1 h-4 w-4" />}
-          {t("common:actions.delete")}
-        </Button>
-        <Button size="sm" onClick={onSubmit} disabled={isSaving}>
-          {isSaving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-          {value.id ? t("common:actions.save") + " Changes" : t("common:actions.create") + " Post"}
-        </Button>
-      </div>
+      {!hideActions && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.4rem] border border-border/70 bg-card/65 p-4">
+          <Button variant="outline" size="sm" onClick={onDelete} disabled={!canDelete || isDeleting}>
+            {isDeleting ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1 h-4 w-4" />}
+            {t("common:actions.delete")}
+          </Button>
+          <Button size="sm" onClick={onSubmit} disabled={isSaving}>
+            {isSaving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
+            {value.id ? t("common:actions.save") + " Changes" : t("common:actions.create") + " Post"}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

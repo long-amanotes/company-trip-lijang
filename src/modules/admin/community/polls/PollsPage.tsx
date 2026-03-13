@@ -120,7 +120,7 @@ export function PollsPage() {
       )}
 
       {/* Create Drawer */}
-      <AdminDrawer open={createOpen} onClose={() => setCreateOpen(false)} title="Create Poll">
+      <AdminDrawer open={createOpen} onClose={() => setCreateOpen(false)} title="Create Poll" size="default">
         <form onSubmit={handleCreate} className="space-y-4">
           <div>
             <label className="typography-label font-semibold uppercase tracking-wider text-muted-foreground">Question *</label>
@@ -151,7 +151,7 @@ export function PollsPage() {
       </AdminDrawer>
 
       {/* Voter Drawer */}
-      <AdminDrawer open={!!voterDrawer} onClose={() => setVoterDrawer(null)} title="Poll Voters">
+      <AdminDrawer open={!!voterDrawer} onClose={() => setVoterDrawer(null)} title="Poll Voters" size="default" variant="detail">
         {voterDrawer && (
           <div>
             <p className="mb-4 text-sm font-medium text-foreground/85">{voterDrawer.poll.question}</p>

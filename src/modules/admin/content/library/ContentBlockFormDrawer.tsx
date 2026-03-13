@@ -114,7 +114,13 @@ export function ContentBlockFormDrawer({
   const labelCls = "typography-label font-semibold uppercase tracking-wider text-muted-foreground";
 
   return (
-    <AdminDrawer open={open} onClose={onClose} title={block ? "Edit content block" : "Add content block"} width="w-[560px]">
+    <AdminDrawer
+      open={open}
+      onClose={onClose}
+      title={block ? "Edit content block" : "Add content block"}
+      description="Keep the block content focused here and return to the library list when you are done."
+      size="workspace"
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className={labelCls}>Title</label>

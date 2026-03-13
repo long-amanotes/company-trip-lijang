@@ -86,7 +86,7 @@ export function FlightFormDrawer({ open, onClose, flight, onCreate, onUpdate }: 
   const labelCls = "typography-label font-semibold uppercase tracking-wider text-muted-foreground";
 
   return (
-    <AdminDrawer open={open} onClose={onClose} title={flight ? t("admin.editFlight") : t("admin.addFlight")}>
+    <AdminDrawer open={open} onClose={onClose} title={flight ? t("admin.editFlight") : t("admin.addFlight")} size="default">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className={labelCls}>{t("admin.flightCode")}</label>

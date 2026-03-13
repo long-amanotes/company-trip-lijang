@@ -83,7 +83,7 @@ export function ContactFormDrawer({ open, onClose, contact, onCreate, onUpdate }
   const labelCls = "typography-label font-semibold uppercase tracking-wider text-muted-foreground";
 
   return (
-    <AdminDrawer open={open} onClose={onClose} title={contact ? "Edit Contact" : "Add Contact"}>
+    <AdminDrawer open={open} onClose={onClose} title={contact ? "Edit Contact" : "Add Contact"} size="default">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className={labelCls}>Name</label>

@@ -26,7 +26,12 @@ export function AnnouncementMentionFormDrawer({
   saving
 }: AnnouncementMentionFormDrawerProps) {
   return (
-    <AdminDrawer open={open} onClose={onClose} title={value.id ? "Edit mention alias" : "Add mention alias"} width="w-[520px]">
+    <AdminDrawer
+      open={open}
+      onClose={onClose}
+      title={value.id ? "Edit mention alias" : "Add mention alias"}
+      size="default"
+    >
       <div className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
           <label className="grid gap-2 text-sm">

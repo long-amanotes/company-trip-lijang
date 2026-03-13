@@ -122,7 +122,7 @@ function SessionUserDrawer({
   }
 
   return (
-    <AdminDrawer open={Boolean(user)} onClose={onClose} title="Session User" width="w-[460px]">
+    <AdminDrawer open={Boolean(user)} onClose={onClose} title="Session User" size="default" variant="detail">
       <div className="space-y-6">
         <div className="flex items-center gap-3">
           <UserAvatar

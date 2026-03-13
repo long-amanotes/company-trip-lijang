@@ -35,7 +35,13 @@ export function TripEssentialsDrawer({
   }
 
   return (
-    <AdminDrawer open={open} onClose={onClose} title="Trip Essentials" width="w-[560px]">
+    <AdminDrawer
+      open={open}
+      onClose={onClose}
+      title="Trip Essentials"
+      description="Edit the public markdown block in a focused popup instead of a narrow side panel."
+      size="default"
+    >
       <div className="space-y-4">
         <div className="rounded-[1.1rem] border border-border/70 bg-card/70 p-4">
           <p className="text-sm font-semibold text-foreground">{row.display_name || row.email}</p>

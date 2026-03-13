@@ -1,11 +1,14 @@
 import { closestCenter, DndContext, type DragEndEvent, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Layers3, MapPin, Phone, Plane, Plus, Save, Sparkles, Trash2 } from "lucide-react";
+import { GripVertical, Layers3, Loader2, MapPin, Phone, Plane, Plus, Save, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 import { isRichTextDocument, type RichTextDocument } from "@/lib/rich-text";
-import { AdminEditorWorkspace } from "@/modules/admin/shared/AdminEditorWorkspace";
+import { AdminModalWorkspace } from "@/modules/admin/shared/AdminModalWorkspace";
+import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
 import { AdminRichTextEditor } from "@/modules/admin/shared/AdminRichTextEditor";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { JourneyExperience } from "@/modules/journey/components/JourneyExperience";
@@ -112,6 +115,7 @@ function InspectorField({ label, children }: { label: string; children: React.Re
 export function JourneyComposerPage() {
   const { draftQuery, sourcesQuery, isLoading, addFlightItem, addScheduleItem, addManualItem, updateItem, deleteItem, reorderItems, publishJourney } = useJourneyComposer();
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
@@ -214,6 +218,8 @@ export function JourneyComposerPage() {
 
   const locations = sourcesQuery.data?.locations || [];
   const contacts = sourcesQuery.data?.contacts || [];
+  const flights = sourcesQuery.data?.flights || [];
+  const scheduleSources = sourcesQuery.data?.scheduleItems || [];
 
   const handleSave = async () => {
     if (!selectedItem) {
@@ -304,52 +310,71 @@ export function JourneyComposerPage() {
     return <div className="text-sm text-muted-foreground">Loading journey composer...</div>;
   }
 
-  return (
-    <div>
-      <AdminEditorWorkspace
-        title="Journey Composer"
-        description="Compose the final user-facing Journey from Flights, Schedule Items, Locations, and Contacts."
-        actions={
-          <button type="button" onClick={() => void handlePublish()} disabled={publishing || items.length === 0} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
-            <Sparkles className="h-3.5 w-3.5" />
-            {publishing ? "Publishing..." : "Publish Journey"}
-          </button>
-        }
-        leftPanel={
-          <div className="space-y-5 p-4">
-            <section>
-              <div className="flex items-center gap-2">
-                <Layers3 className="h-4 w-4 text-muted-foreground" />
-                <div>
-                  <p className="text-sm font-semibold text-foreground">Draft order</p>
-                  <p className="typography-metadata text-muted-foreground">Drag items within each day group to adjust the client timeline.</p>
-                </div>
-              </div>
-              <div className="mt-3 space-y-4">
-                {groupedItems.length === 0 ? (
-                  <AdminEmptyState icon={Layers3} title="Draft is empty" description="Add flights, schedule items, or manual steps to start composing the Journey." />
-                ) : (
-                  groupedItems.map(([day, dayItems]) => (
-                    <div key={day} className="space-y-2">
-                      <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Day {day}</p>
-                      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={(event) => void handleDayDragEnd(day, event)}>
-                        <SortableContext items={dayItems.map((item) => item.id)} strategy={verticalListSortingStrategy}>
-                          <div className="space-y-2">
-                            {dayItems.map((item) => (
-                              <SortableJourneyItem key={item.id} item={item} isSelected={selectedItem?.id === item.id} onSelect={() => setSelectedItemId(item.id)} />
-                            ))}
-                          </div>
-                        </SortableContext>
-                      </DndContext>
-                    </div>
-                  ))
-                )}
-              </div>
-            </section>
+  const openEditor = (itemId: string) => {
+    setSelectedItemId(itemId);
+    setEditorOpen(true);
+  };
 
-            <section className="rounded-[1.4rem] border border-border/70 bg-card/70 p-4">
-              <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Manual items</p>
-              <div className="mt-3 grid gap-2">
+  return (
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="Journey Composer"
+        description="Keep draft ordering and the traveler preview visible on the page. Open one popup workspace when you need to edit route metadata, notes, or rich-text details."
+        actions={
+          <Button type="button" onClick={() => void handlePublish()} disabled={publishing || items.length === 0}>
+            {publishing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+            {publishing ? "Publishing..." : "Publish Journey"}
+          </Button>
+        }
+      />
+
+      <div className="grid gap-6 xl:grid-cols-[22rem_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <section className="space-y-4 rounded-[1.5rem] border border-border/70 bg-card/65 p-4">
+            <div className="flex items-center gap-2">
+              <Layers3 className="h-4 w-4 text-muted-foreground" />
+              <div>
+                <p className="text-sm font-semibold text-foreground">Draft order</p>
+                <p className="typography-metadata text-muted-foreground">Drag items within each day group, then open a popup only for the item you want to refine.</p>
+              </div>
+            </div>
+            <div className="space-y-4">
+              {groupedItems.length === 0 ? (
+                <AdminEmptyState icon={Layers3} title="Draft is empty" description="Add flights, schedule items, or manual steps to start composing the Journey." />
+              ) : (
+                groupedItems.map(([day, dayItems]) => (
+                  <div key={day} className="space-y-2">
+                    <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Day {day}</p>
+                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={(event) => void handleDayDragEnd(day, event)}>
+                      <SortableContext items={dayItems.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+                        <div className="space-y-2">
+                          {dayItems.map((item) => (
+                            <SortableJourneyItem
+                              key={item.id}
+                              item={item}
+                              isSelected={selectedItem?.id === item.id}
+                              onSelect={() => openEditor(item.id)}
+                            />
+                          ))}
+                        </div>
+                      </SortableContext>
+                    </DndContext>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+
+          <Accordion
+            type="multiple"
+            defaultValue={["manual", "flights", "schedule", "directory"]}
+            className="rounded-[1.5rem] border border-border/70 bg-card/65 px-5"
+          >
+            <AccordionItem value="manual">
+              <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">
+                Manual items
+              </AccordionTrigger>
+              <AccordionContent className="space-y-2 pb-4">
                 {(["transfer", "stay", "note"] as JourneyItemType[]).map((type) => (
                   <button
                     key={type}
@@ -358,19 +383,20 @@ export function JourneyComposerPage() {
                       void addManualItem(type);
                       void trackJourneyEvent("/admin/logistics/journey", "journey_item_added", { source: "manual", type });
                     }}
-                    className="flex items-center justify-between rounded-xl border border-border/70 bg-background/72 px-3 py-2 text-xs font-medium text-foreground/90 hover:bg-background/78"
+                    className="flex w-full items-center justify-between rounded-xl border border-border/70 bg-background/72 px-3 py-2 text-xs font-medium text-foreground/90 hover:bg-background/78"
                   >
                     <span className="capitalize">{type}</span>
                     <Plus className="h-3.5 w-3.5" />
                   </button>
                 ))}
-              </div>
-            </section>
-
-            <section className="rounded-[1.4rem] border border-border/70 bg-card/70 p-4">
-              <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Flights source</p>
-              <div className="mt-3 space-y-2">
-                {sourcesQuery.data?.flights.map((flight) => (
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="flights">
+              <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">
+                Flights source
+              </AccordionTrigger>
+              <AccordionContent className="space-y-2 pb-4">
+                {flights.map((flight) => (
                   <button
                     key={flight.id}
                     type="button"
@@ -387,13 +413,14 @@ export function JourneyComposerPage() {
                     <p className="mt-1 text-xs text-muted-foreground">{flight.origin_airport} → {flight.destination_airport}</p>
                   </button>
                 ))}
-              </div>
-            </section>
-
-            <section className="rounded-[1.4rem] border border-border/70 bg-card/70 p-4">
-              <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Schedule items source</p>
-              <div className="mt-3 space-y-2">
-                {sourcesQuery.data?.scheduleItems.map((scheduleItem) => (
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="schedule">
+              <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">
+                Schedule source
+              </AccordionTrigger>
+              <AccordionContent className="space-y-2 pb-4">
+                {scheduleSources.map((scheduleItem) => (
                   <button
                     key={scheduleItem.id}
                     type="button"
@@ -404,14 +431,18 @@ export function JourneyComposerPage() {
                     className="w-full rounded-xl border border-border/70 bg-background/72 p-3 text-left hover:bg-background/78"
                   >
                     <p className="text-sm font-semibold text-foreground">{scheduleItem.title}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Day {scheduleItem.day_number} • {scheduleItem.time_range || scheduleItem.location || "No secondary label"}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Day {scheduleItem.day_number} • {scheduleItem.time_range || scheduleItem.location || "No secondary label"}
+                    </p>
                   </button>
                 ))}
-              </div>
-            </section>
-
-            <section className="rounded-[1.4rem] border border-border/70 bg-card/70 p-4">
-              <div className="grid gap-4">
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="directory">
+              <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">
+                Locations and hotlines
+              </AccordionTrigger>
+              <AccordionContent className="space-y-4 pb-4">
                 <div>
                   <p className="inline-flex items-center gap-2 typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                     <MapPin className="h-3.5 w-3.5" />
@@ -438,297 +469,378 @@ export function JourneyComposerPage() {
                     ))}
                   </div>
                 </div>
-              </div>
-            </section>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+
+        <section className="space-y-4 rounded-[1.5rem] border border-border/70 bg-card/65 p-4">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="typography-label text-muted-foreground/80">Traveler preview</p>
+              <h3 className="mt-1 text-lg font-semibold text-foreground">Review the client-facing flow without an always-open inspector</h3>
+            </div>
+            {selectedItem && (
+              <Button variant="outline" onClick={() => setEditorOpen(true)}>
+                Edit Selected Item
+              </Button>
+            )}
           </div>
-        }
-        centerPanel={
-          <div className="h-full p-4">
-            <JourneyExperience payload={draftQuery.data} selectedItemId={selectedItemId} onSelectedItemChange={setSelectedItemId} mode="embedded" showHiddenItems={false} />
-          </div>
-        }
-        rightPanel={
-          selectedItem ? (
-            <div className="custom-scrollbar h-full overflow-y-auto p-4">
-              <div className="space-y-4 rounded-[1.5rem] border border-border/70 bg-card/70 p-4">
+
+          <div className="rounded-[1.3rem] border border-border/70 bg-background/82 p-4">
+            {selectedItem ? (
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                  <p className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Inspector</p>
-                  <h3 className="mt-2 text-2xl font-semibold text-foreground">{selectedItem.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{selectedItem.sourceKind.replace("_", " ")} source • {selectedItem.type}</p>
-                </div>
-
-                <div className="rounded-[1.2rem] border border-border/70 bg-background/72 p-3 text-xs text-muted-foreground">
-                  <p className="font-semibold text-foreground/85">Source reference</p>
-                  <p className="mt-2">
-                    {selectedItem.flight
-                      ? `${selectedItem.flight.code} • ${selectedItem.flight.origin_airport} → ${selectedItem.flight.destination_airport}`
-                      : selectedItem.scheduleSource
-                        ? `Day ${selectedItem.scheduleSource.day_number} • ${selectedItem.scheduleSource.title}`
-                        : "Manual journey item"}
+                  <p className="typography-label uppercase tracking-[0.18em] text-muted-foreground">
+                    {selectedItem.sourceKind.replace("_", " ")} source • {selectedItem.type}
                   </p>
+                  <p className="mt-2 text-lg font-semibold text-foreground">{selectedItem.title}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{getItemHeadlineRoute(selectedItem)}</p>
                 </div>
-
-                <div className="grid gap-3">
-                  <InspectorField label="Title">
-                    <input type="text" value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className={inputCls} />
-                  </InspectorField>
-                  <InspectorField label="Subtitle">
-                    <input type="text" value={form.subtitle} onChange={(event) => setForm((current) => ({ ...current, subtitle: event.target.value }))} className={inputCls} />
-                  </InspectorField>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <InspectorField label="Trip day">
-                    <input type="number" min={1} max={30} value={form.tripDay} onChange={(event) => setForm((current) => ({ ...current, tripDay: Number(event.target.value) || 1 }))} className={inputCls} />
-                  </InspectorField>
-                  <InspectorField label="Sort order">
-                    <input type="number" min={0} value={form.sortOrder} onChange={(event) => setForm((current) => ({ ...current, sortOrder: Number(event.target.value) || 0 }))} className={inputCls} />
-                  </InspectorField>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <InspectorField label="Type">
-                    <select value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as JourneyItemType }))} className={inputCls + " [&>option]:bg-background"}>
-                      <option value="flight">Flight</option>
-                      <option value="transfer">Transfer</option>
-                      <option value="activity">Activity</option>
-                      <option value="stay">Stay</option>
-                      <option value="note">Note</option>
-                    </select>
-                  </InspectorField>
-                  <InspectorField label="Transport">
-                    <select value={form.transportMode} onChange={(event) => setForm((current) => ({ ...current, transportMode: event.target.value as TransportMode | "" }))} className={inputCls + " [&>option]:bg-background"}>
-                      <option value="">None</option>
-                      <option value="plane">Plane</option>
-                      <option value="bus">Bus</option>
-                      <option value="car">Car</option>
-                      <option value="walk">Walk</option>
-                      <option value="other">Other</option>
-                    </select>
-                  </InspectorField>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <InspectorField label="Starts at">
-                    <input type="datetime-local" value={form.startsAt} onChange={(event) => setForm((current) => ({ ...current, startsAt: event.target.value }))} className={inputCls} />
-                  </InspectorField>
-                  <InspectorField label="Ends at">
-                    <input type="datetime-local" value={form.endsAt} onChange={(event) => setForm((current) => ({ ...current, endsAt: event.target.value }))} className={inputCls} />
-                  </InspectorField>
-                </div>
-
-                <div className="grid gap-3">
-                  <InspectorField label="Primary location">
-                    <select value={form.primaryLocationId} onChange={(event) => setForm((current) => ({ ...current, primaryLocationId: event.target.value }))} className={inputCls + " [&>option]:bg-background"}>
-                      <option value="">None</option>
-                      {locations.map((location: LocationRow) => (
-                        <option key={location.id} value={location.id}>
-                          {location.name}
-                        </option>
-                      ))}
-                    </select>
-                  </InspectorField>
-                  <InspectorField label="From location">
-                    <select value={form.fromLocationId} onChange={(event) => setForm((current) => ({ ...current, fromLocationId: event.target.value }))} className={inputCls + " [&>option]:bg-background"}>
-                      <option value="">None</option>
-                      {locations.map((location: LocationRow) => (
-                        <option key={location.id} value={location.id}>
-                          {location.name}
-                        </option>
-                      ))}
-                    </select>
-                  </InspectorField>
-                  <InspectorField label="To location">
-                    <select value={form.toLocationId} onChange={(event) => setForm((current) => ({ ...current, toLocationId: event.target.value }))} className={inputCls + " [&>option]:bg-background"}>
-                      <option value="">None</option>
-                      {locations.map((location: LocationRow) => (
-                        <option key={location.id} value={location.id}>
-                          {location.name}
-                        </option>
-                      ))}
-                    </select>
-                  </InspectorField>
-                  <InspectorField label="Contact / hotline">
-                    <select value={form.primaryContactId} onChange={(event) => setForm((current) => ({ ...current, primaryContactId: event.target.value }))} className={inputCls + " [&>option]:bg-background"}>
-                      <option value="">None</option>
-                      {contacts.map((contact: ContactRow) => (
-                        <option key={contact.id} value={contact.id}>
-                          {contact.name} • {contact.phone}
-                        </option>
-                      ))}
-                    </select>
-                  </InspectorField>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <label className="flex items-center gap-2 rounded-lg border border-border/70 bg-background/72 px-3 py-2 text-xs text-foreground/85">
-                    <input type="checkbox" checked={form.isVisible} onChange={(event) => setForm((current) => ({ ...current, isVisible: event.target.checked }))} />
-                    Visible on client
-                  </label>
-                  <label className="flex items-center gap-2 rounded-lg border border-border/70 bg-background/72 px-3 py-2 text-xs text-foreground/85">
-                    <input type="checkbox" checked={form.isHighlight} onChange={(event) => setForm((current) => ({ ...current, isHighlight: event.target.checked }))} />
-                    Highlight route
-                  </label>
-                </div>
-
-                <InspectorField label="Notes">
-                  <AdminRichTextEditor
-                    value={form.notesRichText}
-                    fallback={form.notes}
-                    compactToolbar
-                    minHeightClassName="min-h-[150px]"
-                    placeholder="Internal travel notes for the client view..."
-                    onChange={(nextValue) =>
-                      setForm((current) => ({
-                        ...current,
-                        notes: nextValue.plainText,
-                        notesRichText: nextValue.document,
-                      }))
-                    }
-                  />
-                </InspectorField>
-
-                <InspectorField label="Admin notes">
-                  <AdminRichTextEditor
-                    value={form.adminNotesRichText}
-                    fallback={form.adminNotes}
-                    compactToolbar
-                    minHeightClassName="min-h-[150px]"
-                    placeholder="Private operator notes and backstage context..."
-                    onChange={(nextValue) =>
-                      setForm((current) => ({
-                        ...current,
-                        adminNotes: nextValue.plainText,
-                        adminNotesRichText: nextValue.document,
-                      }))
-                    }
-                  />
-                </InspectorField>
-
-                {form.type === "transfer" && (
-                  <div className="grid gap-3">
-                    <InspectorField label="Vehicle type">
-                      <input type="text" value={form.vehicleType} onChange={(event) => setForm((current) => ({ ...current, vehicleType: event.target.value }))} className={inputCls} />
-                    </InspectorField>
-                    <InspectorField label="Pickup point">
-                      <input type="text" value={form.pickupPoint} onChange={(event) => setForm((current) => ({ ...current, pickupPoint: event.target.value }))} className={inputCls} />
-                    </InspectorField>
-                    <InspectorField label="Drop-off point">
-                      <input type="text" value={form.dropoffPoint} onChange={(event) => setForm((current) => ({ ...current, dropoffPoint: event.target.value }))} className={inputCls} />
-                    </InspectorField>
-                    <InspectorField label="Estimated arrival">
-                      <input type="text" value={form.estimatedArrival} onChange={(event) => setForm((current) => ({ ...current, estimatedArrival: event.target.value }))} className={inputCls} />
-                    </InspectorField>
-                  </div>
+                {!selectedItem.isVisible && (
+                  <span className="rounded-full border border-border/70 bg-background/88 px-3 py-1 text-xs font-medium text-foreground/80">
+                    Hidden from traveler view
+                  </span>
                 )}
-
-                {form.type === "activity" && (
-                  <InspectorField label="Activity description">
-                    <AdminRichTextEditor
-                      value={form.descriptionRichText}
-                      fallback={form.description}
-                      compactToolbar
-                      minHeightClassName="min-h-[180px]"
-                      placeholder="Describe the experience, meeting point, and what to expect..."
-                      onChange={(nextValue) =>
-                        setForm((current) => ({
-                          ...current,
-                          description: nextValue.plainText,
-                          descriptionRichText: nextValue.document,
-                        }))
-                      }
-                    />
-                  </InspectorField>
-                )}
-
-                {form.type === "stay" && (
-                  <div className="grid gap-3">
-                    <InspectorField label="Room / building">
-                      <input type="text" value={form.room} onChange={(event) => setForm((current) => ({ ...current, room: event.target.value }))} className={inputCls} />
-                    </InspectorField>
-                    <InspectorField label="Check-in note">
-                      <AdminRichTextEditor
-                        value={form.checkInNoteRichText}
-                        fallback={form.checkInNote}
-                        compactToolbar
-                        minHeightClassName="min-h-[150px]"
-                        placeholder="Arrival guidance, front desk details, or baggage notes..."
-                        onChange={(nextValue) =>
-                          setForm((current) => ({
-                            ...current,
-                            checkInNote: nextValue.plainText,
-                            checkInNoteRichText: nextValue.document,
-                          }))
-                        }
-                      />
-                    </InspectorField>
-                    <InspectorField label="Check-out note">
-                      <AdminRichTextEditor
-                        value={form.checkOutNoteRichText}
-                        fallback={form.checkOutNote}
-                        compactToolbar
-                        minHeightClassName="min-h-[150px]"
-                        placeholder="Departure timing, luggage storage, or late checkout details..."
-                        onChange={(nextValue) =>
-                          setForm((current) => ({
-                            ...current,
-                            checkOutNote: nextValue.plainText,
-                            checkOutNoteRichText: nextValue.document,
-                          }))
-                        }
-                      />
-                    </InspectorField>
-                  </div>
-                )}
-
-                {form.type === "note" && (
-                  <InspectorField label="Note body">
-                    <AdminRichTextEditor
-                      value={form.bodyRichText}
-                      fallback={form.body}
-                      compactToolbar
-                      minHeightClassName="min-h-[180px]"
-                      placeholder="Compose a note card, briefing, or contextual message..."
-                      onChange={(nextValue) =>
-                        setForm((current) => ({
-                          ...current,
-                          body: nextValue.plainText,
-                          bodyRichText: nextValue.document,
-                        }))
-                      }
-                    />
-                  </InspectorField>
-                )}
-
-                <div className="flex gap-3">
-                  <button type="button" onClick={() => void handleSave()} disabled={saving} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
-                    <Save className="h-3.5 w-3.5" />
-                    {saving ? "Saving..." : "Save Draft"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await deleteItem(selectedItem.id);
-                      await trackJourneyEvent("/admin/logistics/journey", "journey_item_removed", { itemId: selectedItem.id });
-                      setSelectedItemId(null);
-                    }}
-                    className="flex h-10 items-center justify-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-4 text-xs font-semibold text-red-300 hover:bg-red-500/15"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Remove
-                  </button>
-                </div>
               </div>
-            </div>
-          ) : (
-            <div className="p-4">
-              <AdminEmptyState icon={Plus} title="Select a journey item" description="Pick an item from the draft order to edit labels, routing, visibility, and detail metadata." />
-            </div>
-          )
+            ) : (
+              <p className="text-sm leading-6 text-muted-foreground">Select any draft item to inspect how it appears in the embedded Journey preview.</p>
+            )}
+          </div>
+
+          <div className="overflow-hidden rounded-[1.5rem] border border-border/70 bg-background/82 p-2">
+            <JourneyExperience
+              payload={draftQuery.data}
+              selectedItemId={selectedItemId}
+              onSelectedItemChange={setSelectedItemId}
+              mode="embedded"
+              showHiddenItems={false}
+            />
+          </div>
+        </section>
+      </div>
+
+      <AdminModalWorkspace
+        open={editorOpen && Boolean(selectedItem)}
+        onClose={() => setEditorOpen(false)}
+        title={selectedItem ? selectedItem.title : "Journey item"}
+        description="Edit the selected journey item in a single-column popup. Routing, notes, and type-specific details are grouped so the page stays readable."
+        footerActions={
+          <>
+            <Button variant="outline" onClick={() => setEditorOpen(false)}>
+              Close
+            </Button>
+            <Button
+              variant="outline"
+              onClick={async () => {
+                if (!selectedItem) {
+                  return;
+                }
+
+                await deleteItem(selectedItem.id);
+                await trackJourneyEvent("/admin/logistics/journey", "journey_item_removed", { itemId: selectedItem.id });
+                setSelectedItemId(null);
+                setEditorOpen(false);
+              }}
+              disabled={!selectedItem}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Remove
+            </Button>
+            <Button onClick={() => void handleSave()} disabled={saving || !selectedItem}>
+              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+              Save Draft
+            </Button>
+          </>
         }
-        leftWidth="w-80"
-        rightWidth="w-[420px]"
-      />
+      >
+        {selectedItem ? (
+          <div className="space-y-4">
+            <div className="rounded-[1.3rem] border border-border/70 bg-card/65 p-4">
+              <p className="typography-label text-muted-foreground/80">Source reference</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                {selectedItem.flight
+                  ? `${selectedItem.flight.code} • ${selectedItem.flight.origin_airport} → ${selectedItem.flight.destination_airport}`
+                  : selectedItem.scheduleSource
+                    ? `Day ${selectedItem.scheduleSource.day_number} • ${selectedItem.scheduleSource.title}`
+                    : "Manual journey item"}
+              </p>
+            </div>
+
+            <Accordion
+              type="multiple"
+              defaultValue={["overview", "routing", "notes", "details"]}
+              className="rounded-[1.5rem] border border-border/70 bg-card/65 px-5"
+            >
+              <AccordionItem value="overview">
+                <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">
+                  Core information
+                </AccordionTrigger>
+                <AccordionContent className="space-y-4 pb-4">
+                  <div className="grid gap-3">
+                    <InspectorField label="Title">
+                      <input type="text" value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className={inputCls} />
+                    </InspectorField>
+                    <InspectorField label="Subtitle">
+                      <input type="text" value={form.subtitle} onChange={(event) => setForm((current) => ({ ...current, subtitle: event.target.value }))} className={inputCls} />
+                    </InspectorField>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <InspectorField label="Trip day">
+                      <input type="number" min={1} max={30} value={form.tripDay} onChange={(event) => setForm((current) => ({ ...current, tripDay: Number(event.target.value) || 1 }))} className={inputCls} />
+                    </InspectorField>
+                    <InspectorField label="Sort order">
+                      <input type="number" min={0} value={form.sortOrder} onChange={(event) => setForm((current) => ({ ...current, sortOrder: Number(event.target.value) || 0 }))} className={inputCls} />
+                    </InspectorField>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <InspectorField label="Type">
+                      <select value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as JourneyItemType }))} className={inputCls + " [&>option]:bg-background"}>
+                        <option value="flight">Flight</option>
+                        <option value="transfer">Transfer</option>
+                        <option value="activity">Activity</option>
+                        <option value="stay">Stay</option>
+                        <option value="note">Note</option>
+                      </select>
+                    </InspectorField>
+                    <InspectorField label="Transport">
+                      <select value={form.transportMode} onChange={(event) => setForm((current) => ({ ...current, transportMode: event.target.value as TransportMode | "" }))} className={inputCls + " [&>option]:bg-background"}>
+                        <option value="">None</option>
+                        <option value="plane">Plane</option>
+                        <option value="bus">Bus</option>
+                        <option value="car">Car</option>
+                        <option value="walk">Walk</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </InspectorField>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <InspectorField label="Starts at">
+                      <input type="datetime-local" value={form.startsAt} onChange={(event) => setForm((current) => ({ ...current, startsAt: event.target.value }))} className={inputCls} />
+                    </InspectorField>
+                    <InspectorField label="Ends at">
+                      <input type="datetime-local" value={form.endsAt} onChange={(event) => setForm((current) => ({ ...current, endsAt: event.target.value }))} className={inputCls} />
+                    </InspectorField>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="routing">
+                <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">
+                  Routing and visibility
+                </AccordionTrigger>
+                <AccordionContent className="space-y-4 pb-4">
+                  <div className="grid gap-3">
+                    <InspectorField label="Primary location">
+                      <select value={form.primaryLocationId} onChange={(event) => setForm((current) => ({ ...current, primaryLocationId: event.target.value }))} className={inputCls + " [&>option]:bg-background"}>
+                        <option value="">None</option>
+                        {locations.map((location: LocationRow) => (
+                          <option key={location.id} value={location.id}>
+                            {location.name}
+                          </option>
+                        ))}
+                      </select>
+                    </InspectorField>
+                    <InspectorField label="From location">
+                      <select value={form.fromLocationId} onChange={(event) => setForm((current) => ({ ...current, fromLocationId: event.target.value }))} className={inputCls + " [&>option]:bg-background"}>
+                        <option value="">None</option>
+                        {locations.map((location: LocationRow) => (
+                          <option key={location.id} value={location.id}>
+                            {location.name}
+                          </option>
+                        ))}
+                      </select>
+                    </InspectorField>
+                    <InspectorField label="To location">
+                      <select value={form.toLocationId} onChange={(event) => setForm((current) => ({ ...current, toLocationId: event.target.value }))} className={inputCls + " [&>option]:bg-background"}>
+                        <option value="">None</option>
+                        {locations.map((location: LocationRow) => (
+                          <option key={location.id} value={location.id}>
+                            {location.name}
+                          </option>
+                        ))}
+                      </select>
+                    </InspectorField>
+                    <InspectorField label="Contact / hotline">
+                      <select value={form.primaryContactId} onChange={(event) => setForm((current) => ({ ...current, primaryContactId: event.target.value }))} className={inputCls + " [&>option]:bg-background"}>
+                        <option value="">None</option>
+                        {contacts.map((contact: ContactRow) => (
+                          <option key={contact.id} value={contact.id}>
+                            {contact.name} • {contact.phone}
+                          </option>
+                        ))}
+                      </select>
+                    </InspectorField>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="flex items-center gap-2 rounded-lg border border-border/70 bg-background/72 px-3 py-2 text-xs text-foreground/85">
+                      <input type="checkbox" checked={form.isVisible} onChange={(event) => setForm((current) => ({ ...current, isVisible: event.target.checked }))} />
+                      Visible on client
+                    </label>
+                    <label className="flex items-center gap-2 rounded-lg border border-border/70 bg-background/72 px-3 py-2 text-xs text-foreground/85">
+                      <input type="checkbox" checked={form.isHighlight} onChange={(event) => setForm((current) => ({ ...current, isHighlight: event.target.checked }))} />
+                      Highlight route
+                    </label>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="notes">
+                <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">
+                  Editorial notes
+                </AccordionTrigger>
+                <AccordionContent className="space-y-4 pb-4">
+                  <InspectorField label="Notes">
+                    <AdminRichTextEditor
+                      value={form.notesRichText}
+                      fallback={form.notes}
+                      compactToolbar
+                      minHeightClassName="min-h-[150px]"
+                      placeholder="Internal travel notes for the client view..."
+                      onChange={(nextValue) =>
+                        setForm((current) => ({
+                          ...current,
+                          notes: nextValue.plainText,
+                          notesRichText: nextValue.document
+                        }))
+                      }
+                    />
+                  </InspectorField>
+
+                  <InspectorField label="Admin notes">
+                    <AdminRichTextEditor
+                      value={form.adminNotesRichText}
+                      fallback={form.adminNotes}
+                      compactToolbar
+                      minHeightClassName="min-h-[150px]"
+                      placeholder="Private operator notes and backstage context..."
+                      onChange={(nextValue) =>
+                        setForm((current) => ({
+                          ...current,
+                          adminNotes: nextValue.plainText,
+                          adminNotesRichText: nextValue.document
+                        }))
+                      }
+                    />
+                  </InspectorField>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="details">
+                <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">
+                  Type-specific details
+                </AccordionTrigger>
+                <AccordionContent className="space-y-4 pb-4">
+                  {form.type === "transfer" && (
+                    <div className="grid gap-3">
+                      <InspectorField label="Vehicle type">
+                        <input type="text" value={form.vehicleType} onChange={(event) => setForm((current) => ({ ...current, vehicleType: event.target.value }))} className={inputCls} />
+                      </InspectorField>
+                      <InspectorField label="Pickup point">
+                        <input type="text" value={form.pickupPoint} onChange={(event) => setForm((current) => ({ ...current, pickupPoint: event.target.value }))} className={inputCls} />
+                      </InspectorField>
+                      <InspectorField label="Drop-off point">
+                        <input type="text" value={form.dropoffPoint} onChange={(event) => setForm((current) => ({ ...current, dropoffPoint: event.target.value }))} className={inputCls} />
+                      </InspectorField>
+                      <InspectorField label="Estimated arrival">
+                        <input type="text" value={form.estimatedArrival} onChange={(event) => setForm((current) => ({ ...current, estimatedArrival: event.target.value }))} className={inputCls} />
+                      </InspectorField>
+                    </div>
+                  )}
+
+                  {form.type === "activity" && (
+                    <InspectorField label="Activity description">
+                      <AdminRichTextEditor
+                        value={form.descriptionRichText}
+                        fallback={form.description}
+                        compactToolbar
+                        minHeightClassName="min-h-[180px]"
+                        placeholder="Describe the experience, meeting point, and what to expect..."
+                        onChange={(nextValue) =>
+                          setForm((current) => ({
+                            ...current,
+                            description: nextValue.plainText,
+                            descriptionRichText: nextValue.document
+                          }))
+                        }
+                      />
+                    </InspectorField>
+                  )}
+
+                  {form.type === "stay" && (
+                    <div className="grid gap-3">
+                      <InspectorField label="Room / building">
+                        <input type="text" value={form.room} onChange={(event) => setForm((current) => ({ ...current, room: event.target.value }))} className={inputCls} />
+                      </InspectorField>
+                      <InspectorField label="Check-in note">
+                        <AdminRichTextEditor
+                          value={form.checkInNoteRichText}
+                          fallback={form.checkInNote}
+                          compactToolbar
+                          minHeightClassName="min-h-[150px]"
+                          placeholder="Arrival guidance, front desk details, or baggage notes..."
+                          onChange={(nextValue) =>
+                            setForm((current) => ({
+                              ...current,
+                              checkInNote: nextValue.plainText,
+                              checkInNoteRichText: nextValue.document
+                            }))
+                          }
+                        />
+                      </InspectorField>
+                      <InspectorField label="Check-out note">
+                        <AdminRichTextEditor
+                          value={form.checkOutNoteRichText}
+                          fallback={form.checkOutNote}
+                          compactToolbar
+                          minHeightClassName="min-h-[150px]"
+                          placeholder="Departure timing, luggage storage, or late checkout details..."
+                          onChange={(nextValue) =>
+                            setForm((current) => ({
+                              ...current,
+                              checkOutNote: nextValue.plainText,
+                              checkOutNoteRichText: nextValue.document
+                            }))
+                          }
+                        />
+                      </InspectorField>
+                    </div>
+                  )}
+
+                  {form.type === "note" && (
+                    <InspectorField label="Note body">
+                      <AdminRichTextEditor
+                        value={form.bodyRichText}
+                        fallback={form.body}
+                        compactToolbar
+                        minHeightClassName="min-h-[180px]"
+                        placeholder="Compose a note card, briefing, or contextual message..."
+                        onChange={(nextValue) =>
+                          setForm((current) => ({
+                            ...current,
+                            body: nextValue.plainText,
+                            bodyRichText: nextValue.document
+                          }))
+                        }
+                      />
+                    </InspectorField>
+                  )}
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        ) : (
+          <AdminEmptyState
+            icon={Plus}
+            title="Select a journey item"
+            description="Pick an item from the draft order to edit labels, routing, visibility, and detail metadata."
+          />
+        )}
+      </AdminModalWorkspace>
     </div>
   );
 }

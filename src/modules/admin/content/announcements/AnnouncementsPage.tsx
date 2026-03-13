@@ -2,16 +2,18 @@ import { Bell, Plus, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { AnnouncementEditorForm } from "@/modules/admin/content/announcements/AnnouncementEditorForm";
 import { AnnouncementImportDrawer } from "@/modules/admin/content/announcements/AnnouncementImportDrawer";
 import { AnnouncementMentionDirectoryCard } from "@/modules/admin/content/announcements/AnnouncementMentionDirectoryCard";
 import { AnnouncementMentionFormDrawer } from "@/modules/admin/content/announcements/AnnouncementMentionFormDrawer";
 import { AnnouncementsTable } from "@/modules/admin/content/announcements/AnnouncementsTable";
-import { AdminEditorWorkspace } from "@/modules/admin/shared/AdminEditorWorkspace";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { AdminFilterBar } from "@/modules/admin/shared/AdminFilterBar";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
+import { AdminModalWorkspace } from "@/modules/admin/shared/AdminModalWorkspace";
+import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
 import { ADMIN_PAGE_SIZE, AdminPagination } from "@/modules/admin/shared/AdminPagination";
 import { AdminPostMediaManager } from "@/modules/admin/posts/AdminPostMediaManager";
 import { PostCard } from "@/modules/posts/components/PostCard";
@@ -105,6 +107,7 @@ export function AnnouncementsPage() {
   const [severityFilter, setSeverityFilter] = useState("");
   const [page, setPage] = useState(1);
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [formValues, setFormValues] = useState<PostFormValues>(EMPTY_ANNOUNCEMENT_FORM);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [importDrawerOpen, setImportDrawerOpen] = useState(false);
@@ -183,6 +186,7 @@ export function AnnouncementsPage() {
       await deletePostMutation.mutateAsync(formValues.id);
       setSelectedPostId(null);
       setFormValues(EMPTY_ANNOUNCEMENT_FORM);
+      setEditorOpen(false);
       toast.success("Announcement deleted.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unable to delete announcement.";
@@ -219,9 +223,9 @@ export function AnnouncementsPage() {
 
   return (
     <div className="space-y-6">
-      <AdminEditorWorkspace
+      <AdminPageHeader
         title="Announcements"
-        description="Manage authored announcement posts, preserve original Slack-style formatting, and automatically publish up to 3 recent titles on the landing page."
+        description="Manage authored announcement posts and keep heavy preview, media, and alias tools inside a popup workspace instead of on the page."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" onClick={() => setImportDrawerOpen(true)}>
@@ -233,6 +237,7 @@ export function AnnouncementsPage() {
                 setSelectedPostId(null);
                 setFormValues(EMPTY_ANNOUNCEMENT_FORM);
                 setErrorMessage(null);
+                setEditorOpen(true);
               }}
             >
               <Plus className="mr-2 h-4 w-4" />
@@ -240,127 +245,174 @@ export function AnnouncementsPage() {
             </Button>
           </div>
         }
-        leftPanel={
-          <div className="space-y-4 p-4">
-            <AdminFilterBar
-              searchValue={search}
-              onSearch={setSearch}
-              searchPlaceholder="Search title, body, or author email..."
-              filters={[{ key: "severity", label: "Severity", options: SEVERITY_OPTIONS }]}
-              activeFilters={severityFilter ? { severity: severityFilter } : {}}
-              onFilterChange={(key, value) => {
-                if (key === "severity") {
-                  setSeverityFilter(value);
-                }
-              }}
-            />
-
-            {filteredAnnouncements.length === 0 ? (
-              <AdminEmptyState
-                icon={Bell}
-                title="No announcements yet"
-                description="Create or import a Slack announcement to populate the authenticated feed and the public title-only landing widget."
-                action={{ label: "Import from Slack", onClick: () => setImportDrawerOpen(true) }}
-              />
-            ) : (
-              <>
-                <AnnouncementsTable
-                  announcements={paginatedAnnouncements}
-                  selectedAnnouncementId={selectedPostId}
-                  onSelect={(postId) => setSelectedPostId(postId)}
-                />
-                <AdminPagination totalCount={filteredAnnouncements.length} page={page} pageSize={ADMIN_PAGE_SIZE} onPageChange={setPage} />
-              </>
-            )}
-          </div>
-        }
-        centerPanel={
-          <AnnouncementEditorForm
-            value={formValues}
-            onChange={setFormValues}
-            onSubmit={handleSave}
-            onDelete={handleDelete}
-            canDelete={Boolean(formValues.id)}
-            isSaving={savePostMutation.isPending}
-            isDeleting={deletePostMutation.isPending}
-            errorMessage={errorMessage}
-          />
-        }
-        rightPanel={
-          <div className="space-y-4 p-4">
-            <section className="rounded-[1.35rem] border border-border/70 bg-card/72 p-4">
-              <p className="typography-label text-muted-foreground/80">Live preview</p>
-              <div className="mt-4">
-                <PostCard post={previewPost} interactive={false} />
-              </div>
-            </section>
-
-            <AnnouncementMentionDirectoryCard
-              entries={mentionDirectoryQuery.data ?? []}
-              loading={mentionDirectoryQuery.isLoading}
-              onCreate={() => {
-                setMentionFormValues(EMPTY_MENTION_FORM);
-                setMentionDrawerOpen(true);
-              }}
-              onEdit={(entry) => {
-                setMentionFormValues({
-                  id: entry.id,
-                  handle: entry.handle,
-                  label: entry.label,
-                  entityType: entry.entityType,
-                  teamId: entry.teamId ?? "",
-                  profileEmail: entry.profile?.email ?? "",
-                  slackUserId: entry.slackUserId ?? "",
-                  slackSubteamId: entry.slackSubteamId ?? "",
-                  slackChannelId: entry.slackChannelId ?? "",
-                  title: entry.title ?? "",
-                  summary: entry.summary ?? "",
-                  canonicalEmail: entry.canonicalEmail ?? "",
-                  orgChartUrl: entry.orgChartUrl ?? "",
-                  sortOrder: entry.sortOrder,
-                  isActive: entry.isActive
-                });
-                setMentionDrawerOpen(true);
-              }}
-              onDelete={handleDeleteMention}
-            />
-
-            <AdminPostMediaManager
-              postId={selectedPost?.id}
-              media={selectedPost?.media ?? []}
-              onUpload={async (files) => {
-                if (!selectedPost?.id) {
-                  return;
-                }
-
-                try {
-                  await uploadMediaMutation.mutateAsync({ postId: selectedPost.id, files });
-                  toast.success("Media uploaded.");
-                } catch (error) {
-                  toast.error(error instanceof Error ? error.message : "Unable to upload media.");
-                }
-              }}
-              onRemove={async (mediaId, mediaUrl) => {
-                try {
-                  await removeMediaMutation.mutateAsync({ mediaId, mediaUrl });
-                  toast.success("Media removed.");
-                } catch (error) {
-                  toast.error(error instanceof Error ? error.message : "Unable to remove media.");
-                }
-              }}
-              onSortChange={async (mediaId, sortOrder) => {
-                try {
-                  await reorderMediaMutation.mutateAsync({ mediaId, sortOrder });
-                } catch (error) {
-                  toast.error(error instanceof Error ? error.message : "Unable to reorder media.");
-                }
-              }}
-              isUploading={uploadMediaMutation.isPending}
-              isMutating={removeMediaMutation.isPending || reorderMediaMutation.isPending}
-            />
-          </div>
-        }
       />
+
+      <AdminFilterBar
+        searchValue={search}
+        onSearch={setSearch}
+        searchPlaceholder="Search title, body, or author email..."
+        filters={[{ key: "severity", label: "Severity", options: SEVERITY_OPTIONS }]}
+        activeFilters={severityFilter ? { severity: severityFilter } : {}}
+        onFilterChange={(key, value) => {
+          if (key === "severity") {
+            setSeverityFilter(value);
+          }
+        }}
+      />
+
+      {filteredAnnouncements.length === 0 ? (
+        <AdminEmptyState
+          icon={Bell}
+          title="No announcements yet"
+          description="Create or import a Slack announcement to populate the authenticated feed and the public title-only landing widget."
+          action={{ label: "Import from Slack", onClick: () => setImportDrawerOpen(true) }}
+        />
+      ) : (
+        <section className="space-y-4 rounded-[1.5rem] border border-border/70 bg-card/65 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="typography-label text-muted-foreground/80">Announcement library</p>
+              <h3 className="mt-1 text-lg font-semibold text-foreground">Open the editor only when you need it</h3>
+            </div>
+            <span className="rounded-full border border-border/70 bg-background/88 px-3 py-1 text-xs font-medium text-foreground/80">
+              {filteredAnnouncements.length} items
+            </span>
+          </div>
+
+          <AnnouncementsTable
+            announcements={paginatedAnnouncements}
+            selectedAnnouncementId={selectedPostId}
+            onSelect={(postId) => {
+              setSelectedPostId(postId);
+              setEditorOpen(true);
+            }}
+          />
+          <AdminPagination totalCount={filteredAnnouncements.length} page={page} pageSize={ADMIN_PAGE_SIZE} onPageChange={setPage} />
+        </section>
+      )}
+
+      <AdminModalWorkspace
+        open={editorOpen}
+        onClose={() => {
+          setEditorOpen(false);
+          setErrorMessage(null);
+        }}
+        title={formValues.id ? "Edit Announcement" : "Create Announcement"}
+        description="The main editor stays focused on Slack mrkdwn. Preview, alias management, and media live in collapsible sections below."
+        footerActions={
+          <>
+            <Button variant="outline" onClick={() => setEditorOpen(false)}>
+              Close
+            </Button>
+            <Button variant="outline" onClick={handleDelete} disabled={!formValues.id || deletePostMutation.isPending}>
+              Delete
+            </Button>
+            <Button onClick={handleSave} disabled={savePostMutation.isPending}>
+              {formValues.id ? "Save Changes" : "Create Announcement"}
+            </Button>
+          </>
+        }
+      >
+        <AnnouncementEditorForm
+          value={formValues}
+          onChange={setFormValues}
+          onSubmit={handleSave}
+          onDelete={handleDelete}
+          canDelete={Boolean(formValues.id)}
+          hideIntro
+          hideActions
+          isSaving={savePostMutation.isPending}
+          isDeleting={deletePostMutation.isPending}
+          errorMessage={errorMessage}
+        />
+
+        <Accordion type="single" collapsible defaultValue="preview" className="rounded-[1.5rem] border border-border/70 bg-card/65 px-5">
+          <AccordionItem value="preview">
+            <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">
+              Live Preview
+            </AccordionTrigger>
+            <AccordionContent className="pt-2">
+              <PostCard post={previewPost} interactive={false} />
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="mentions">
+            <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">
+              Mention Directory
+            </AccordionTrigger>
+            <AccordionContent className="pt-2">
+              <AnnouncementMentionDirectoryCard
+                entries={mentionDirectoryQuery.data ?? []}
+                loading={mentionDirectoryQuery.isLoading}
+                onCreate={() => {
+                  setMentionFormValues(EMPTY_MENTION_FORM);
+                  setMentionDrawerOpen(true);
+                }}
+                onEdit={(entry) => {
+                  setMentionFormValues({
+                    id: entry.id,
+                    handle: entry.handle,
+                    label: entry.label,
+                    entityType: entry.entityType,
+                    teamId: entry.teamId ?? "",
+                    profileEmail: entry.profile?.email ?? "",
+                    slackUserId: entry.slackUserId ?? "",
+                    slackSubteamId: entry.slackSubteamId ?? "",
+                    slackChannelId: entry.slackChannelId ?? "",
+                    title: entry.title ?? "",
+                    summary: entry.summary ?? "",
+                    canonicalEmail: entry.canonicalEmail ?? "",
+                    orgChartUrl: entry.orgChartUrl ?? "",
+                    sortOrder: entry.sortOrder,
+                    isActive: entry.isActive
+                  });
+                  setMentionDrawerOpen(true);
+                }}
+                onDelete={handleDeleteMention}
+              />
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="media">
+            <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">
+              Media Library
+            </AccordionTrigger>
+            <AccordionContent className="pt-2">
+              <AdminPostMediaManager
+                postId={selectedPost?.id}
+                media={selectedPost?.media ?? []}
+                onUpload={async (files) => {
+                  if (!selectedPost?.id) {
+                    return;
+                  }
+
+                  try {
+                    await uploadMediaMutation.mutateAsync({ postId: selectedPost.id, files });
+                    toast.success("Media uploaded.");
+                  } catch (error) {
+                    toast.error(error instanceof Error ? error.message : "Unable to upload media.");
+                  }
+                }}
+                onRemove={async (mediaId, mediaUrl) => {
+                  try {
+                    await removeMediaMutation.mutateAsync({ mediaId, mediaUrl });
+                    toast.success("Media removed.");
+                  } catch (error) {
+                    toast.error(error instanceof Error ? error.message : "Unable to remove media.");
+                  }
+                }}
+                onSortChange={async (mediaId, sortOrder) => {
+                  try {
+                    await reorderMediaMutation.mutateAsync({ mediaId, sortOrder });
+                  } catch (error) {
+                    toast.error(error instanceof Error ? error.message : "Unable to reorder media.");
+                  }
+                }}
+                isUploading={uploadMediaMutation.isPending}
+                isMutating={removeMediaMutation.isPending || reorderMediaMutation.isPending}
+              />
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </AdminModalWorkspace>
 
       <AnnouncementImportDrawer
         open={importDrawerOpen}

@@ -107,7 +107,12 @@ export function AnnouncementFormDrawer({
   const labelCls = "typography-label font-semibold uppercase tracking-wider text-muted-foreground";
 
   return (
-    <AdminDrawer open={open} onClose={onClose} title={announcement ? "Edit announcement" : "Create announcement"} width="w-[480px]">
+    <AdminDrawer
+      open={open}
+      onClose={onClose}
+      title={announcement ? "Edit announcement" : "Create announcement"}
+      size="default"
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className={labelCls}>Title</label>

@@ -60,7 +60,13 @@ export function AnnouncementImportDrawer({
   };
 
   return (
-    <AdminDrawer open={open} onClose={onClose} title="Import from Slack" width="w-[520px]">
+    <AdminDrawer
+      open={open}
+      onClose={onClose}
+      title="Import from Slack"
+      description="Paste the raw Slack message here, then continue the real edit inside the announcement workspace popup."
+      size="default"
+    >
       <div className="space-y-4">
         <div className="space-y-2">
           <label className="typography-label font-semibold uppercase tracking-[0.18em] text-muted-foreground">Slack message</label>

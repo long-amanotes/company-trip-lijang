@@ -90,7 +90,7 @@ export function LocationFormDrawer({ open, onClose, location, onCreate, onUpdate
   const labelCls = "typography-label font-semibold uppercase tracking-wider text-muted-foreground";
 
   return (
-    <AdminDrawer open={open} onClose={onClose} title={location ? "Edit Location" : "Add Location"}>
+    <AdminDrawer open={open} onClose={onClose} title={location ? "Edit Location" : "Add Location"} size="default">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className={labelCls}>Name</label>

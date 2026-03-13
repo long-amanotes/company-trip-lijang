@@ -12,6 +12,8 @@ import type { PostFormValues } from "@/modules/posts/types/post.types";
 interface AnnouncementEditorFormProps {
   canDelete: boolean;
   errorMessage: string | null;
+  hideActions?: boolean;
+  hideIntro?: boolean;
   isDeleting: boolean;
   isSaving: boolean;
   onChange: (nextValue: PostFormValues) => void;
@@ -23,6 +25,8 @@ interface AnnouncementEditorFormProps {
 export function AnnouncementEditorForm({
   canDelete,
   errorMessage,
+  hideActions = false,
+  hideIntro = false,
   isDeleting,
   isSaving,
   onChange,
@@ -37,17 +41,19 @@ export function AnnouncementEditorForm({
 
   return (
     <div className="space-y-5 p-5 md:p-6">
-      <div className="space-y-2">
-        <p className="typography-label text-muted-foreground/80">Announcement canvas</p>
-        <div>
-          <h3 className="text-2xl font-semibold text-foreground">
-            {value.id ? "Edit announcement" : "Create announcement"}
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Keep Slack-style mrkdwn intact while managing severity, visibility, and landing-page pin rules.
-          </p>
+      {!hideIntro && (
+        <div className="space-y-2">
+          <p className="typography-label text-muted-foreground/80">Announcement canvas</p>
+          <div>
+            <h3 className="text-2xl font-semibold text-foreground">
+              {value.id ? "Edit announcement" : "Create announcement"}
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Keep Slack-style mrkdwn intact while managing severity, visibility, and landing-page pin rules.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <section className="grid gap-4 rounded-[1.5rem] border border-border/70 bg-card/65 p-4 md:grid-cols-2">
         <label className="grid gap-2 text-sm">
@@ -192,16 +198,18 @@ export function AnnouncementEditorForm({
 
       {errorMessage && <p className="text-sm text-rose-700">{errorMessage}</p>}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.4rem] border border-border/70 bg-card/65 p-4">
-        <Button variant="outline" size="sm" onClick={onDelete} disabled={!canDelete || isDeleting}>
-          {isDeleting ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1 h-4 w-4" />}
-          Delete
-        </Button>
-        <Button size="sm" onClick={onSubmit} disabled={isSaving}>
-          {isSaving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-          {value.id ? "Save changes" : "Create announcement"}
-        </Button>
-      </div>
+      {!hideActions && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.4rem] border border-border/70 bg-card/65 p-4">
+          <Button variant="outline" size="sm" onClick={onDelete} disabled={!canDelete || isDeleting}>
+            {isDeleting ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1 h-4 w-4" />}
+            Delete
+          </Button>
+          <Button size="sm" onClick={onSubmit} disabled={isSaving}>
+            {isSaving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
+            {value.id ? "Save changes" : "Create announcement"}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

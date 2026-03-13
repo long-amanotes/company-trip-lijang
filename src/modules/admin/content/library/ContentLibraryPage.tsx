@@ -1,14 +1,15 @@
-import { FileText, Plus } from "lucide-react";
-import { useMemo, useState, useEffect } from "react";
+import { FileText, Layers3, Plus, ScrollText } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { ContentBlockFormDrawer } from "@/modules/admin/content/library/ContentBlockFormDrawer";
 import { ContentBlocksTable } from "@/modules/admin/content/library/ContentBlocksTable";
 import { useContentLibrary } from "@/modules/admin/content/library/hooks/useContentLibrary";
-import { AdminEditorWorkspace } from "@/modules/admin/shared/AdminEditorWorkspace";
 import { AdminEmptyState } from "@/modules/admin/shared/AdminEmptyState";
 import { AdminFilterBar } from "@/modules/admin/shared/AdminFilterBar";
 import { AdminLoadingState } from "@/modules/admin/shared/AdminLoadingState";
 import { AdminPagination, ADMIN_PAGE_SIZE } from "@/modules/admin/shared/AdminPagination";
+import { AdminPageHeader } from "@/modules/admin/shared/AdminPageHeader";
 import type { Database } from "@/types/database";
 
 type ContentBlockRow = Database["public"]["Tables"]["content_blocks"]["Row"];
@@ -49,12 +50,10 @@ export function ContentLibraryPage() {
   }, [filteredBlocks, page]);
 
   const categoryOptions = useMemo(() => {
-    const set = new Set<string>(["general", ...categories]);
-    const list = Array.from(set)
+    return Array.from(new Set<string>(["general", ...categories]))
       .filter(Boolean)
       .sort()
-      .map((c) => ({ label: c, value: c }));
-    return [{ label: "All categories", value: "" }, ...list];
+      .map((category) => ({ label: category, value: category }));
   }, [categories]);
 
   const nextSortOrder = useMemo(() => {
@@ -63,6 +62,7 @@ export function ContentLibraryPage() {
   }, [blocks]);
 
   const existingSlugs = useMemo(() => blocks.map((b) => b.slug), [blocks]);
+  const publishedCount = useMemo(() => blocks.filter((block) => block.is_published).length, [blocks]);
 
   if (isLoading) {
     return <AdminLoadingState variant="table" />;
@@ -70,102 +70,113 @@ export function ContentLibraryPage() {
 
   return (
     <div className="space-y-6">
-      <AdminEditorWorkspace
+      <AdminPageHeader
         title="Content Library"
-        description="Handbook content blocks shown on the Info page. Edit titles, slugs, categories, and long-form copy in one editorial workspace."
+        description="Handbook content blocks stay on the list page until you need to edit. Long-form content opens in a larger popup instead of holding a permanent sidebar."
         actions={
-          <button
-            type="button"
+          <Button
             onClick={() => {
               setEditingBlock(null);
               setDrawerOpen(true);
             }}
-            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="mr-2 h-4 w-4" />
             Add block
-          </button>
-        }
-        leftPanel={
-          <div className="space-y-4 p-4">
-            <AdminFilterBar
-              searchValue={search}
-              onSearch={setSearch}
-              searchPlaceholder="Search title, slug, category, content..."
-              filters={[{ key: "category", label: "Category", options: categoryOptions }]}
-              activeFilters={categoryFilter ? { category: categoryFilter } : {}}
-              onFilterChange={(key, value) => (key === "category" ? setCategoryFilter(value) : undefined)}
-            />
-
-            <section className="rounded-[1.35rem] border border-border/70 bg-card/72 p-4">
-              <p className="typography-label text-muted-foreground/80">Library stats</p>
-              <div className="mt-3 grid gap-3">
-                <div className="rounded-[1.1rem] border border-border/70 bg-background/88 px-3 py-3">
-                  <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Blocks</p>
-                  <p className="mt-2 text-2xl font-semibold text-foreground">{blocks.length}</p>
-                </div>
-                <div className="rounded-[1.1rem] border border-border/70 bg-background/88 px-3 py-3">
-                  <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Categories</p>
-                  <p className="mt-2 text-2xl font-semibold text-foreground">{categoryOptions.length - 1}</p>
-                </div>
-              </div>
-            </section>
-          </div>
-        }
-        centerPanel={
-          <div className="space-y-4 p-4">
-            {filteredBlocks.length === 0 ? (
-              <AdminEmptyState
-                icon={FileText}
-                title="No content blocks"
-                description="Create blocks to show in the handbook. Each block has a title, slug, and rich content with markdown fallback."
-                action={{ label: "Add block", onClick: () => setDrawerOpen(true) }}
-              />
-            ) : (
-              <>
-                <ContentBlocksTable
-                  blocks={paginatedBlocks}
-                  onEdit={(block) => {
-                    setEditingBlock(block);
-                    setDrawerOpen(true);
-                  }}
-                  onDelete={deleteBlock}
-                />
-                <AdminPagination
-                  totalCount={filteredBlocks.length}
-                  page={page}
-                  pageSize={ADMIN_PAGE_SIZE}
-                  onPageChange={setPage}
-                />
-              </>
-            )}
-          </div>
-        }
-        rightPanel={
-          <div className="space-y-4 p-4">
-            <section className="rounded-[1.35rem] border border-border/70 bg-card/72 p-4">
-              <p className="typography-label text-muted-foreground/80">Publishing model</p>
-              <h3 className="mt-2 text-lg font-semibold text-foreground">Canonical rich text, legacy-safe markdown</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Each block now stores rich-text JSON for the editor canvas and keeps `content_markdown` synchronized for compatibility with existing consumers.
-              </p>
-            </section>
-
-            <section className="rounded-[1.35rem] border border-border/70 bg-card/72 p-4">
-              <p className="typography-label text-muted-foreground/80">Categories</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {categoryOptions
-                  .filter((option) => option.value)
-                  .map((option) => (
-                    <span key={option.value} className="rounded-full border border-border/70 bg-background/88 px-3 py-1 text-xs font-medium text-foreground/85">
-                      {option.label}
-                    </span>
-                  ))}
-              </div>
-            </section>
-          </div>
+          </Button>
         }
       />
+
+      <AdminFilterBar
+        searchValue={search}
+        onSearch={setSearch}
+        searchPlaceholder="Search title, slug, category, or content..."
+        filters={[{ key: "category", label: "Category", options: categoryOptions }]}
+        activeFilters={categoryFilter ? { category: categoryFilter } : {}}
+        onFilterChange={(key, value) => {
+          if (key === "category") {
+            setCategoryFilter(value);
+          }
+        }}
+      />
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <section className="space-y-4 rounded-[1.5rem] border border-border/70 bg-card/65 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="typography-label text-muted-foreground/80">Library blocks</p>
+              <h3 className="mt-1 text-lg font-semibold text-foreground">Open a focused editor only when needed</h3>
+            </div>
+            <span className="rounded-full border border-border/70 bg-background/88 px-3 py-1 text-xs font-medium text-foreground/80">
+              {filteredBlocks.length} items
+            </span>
+          </div>
+
+          {filteredBlocks.length === 0 ? (
+            <AdminEmptyState
+              icon={FileText}
+              title="No content blocks"
+              description="Create blocks to show in the handbook. Each block keeps rich-text JSON and markdown fallback in sync."
+              action={{ label: "Add block", onClick: () => setDrawerOpen(true) }}
+            />
+          ) : (
+            <>
+              <ContentBlocksTable
+                blocks={paginatedBlocks}
+                onEdit={(block) => {
+                  setEditingBlock(block);
+                  setDrawerOpen(true);
+                }}
+                onDelete={deleteBlock}
+              />
+              <AdminPagination
+                totalCount={filteredBlocks.length}
+                page={page}
+                pageSize={ADMIN_PAGE_SIZE}
+                onPageChange={setPage}
+              />
+            </>
+          )}
+        </section>
+
+        <div className="space-y-4">
+          <section className="rounded-[1.5rem] border border-border/70 bg-card/65 p-4">
+            <p className="typography-label text-muted-foreground/80">Library stats</p>
+            <div className="mt-3 grid gap-3">
+              <div className="rounded-[1.1rem] border border-border/70 bg-background/88 px-3 py-3">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Layers3 className="h-4 w-4" />
+                  <span className="text-xs uppercase tracking-[0.18em]">Blocks</span>
+                </div>
+                <p className="mt-2 text-2xl font-semibold text-foreground">{blocks.length}</p>
+              </div>
+              <div className="rounded-[1.1rem] border border-border/70 bg-background/88 px-3 py-3">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <ScrollText className="h-4 w-4" />
+                  <span className="text-xs uppercase tracking-[0.18em]">Published</span>
+                </div>
+                <p className="mt-2 text-2xl font-semibold text-foreground">{publishedCount}</p>
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-[1.5rem] border border-border/70 bg-card/65 p-4">
+            <p className="typography-label text-muted-foreground/80">Categories</p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Rich-text JSON is canonical for editing. `content_markdown` stays in sync for compatibility with existing handbook renderers.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {categoryOptions.map((option) => (
+                <span
+                  key={option.value}
+                  className="rounded-full border border-border/70 bg-background/88 px-3 py-1 text-xs font-medium text-foreground/85"
+                >
+                  {option.label}
+                </span>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
 
       <ContentBlockFormDrawer
         open={drawerOpen}

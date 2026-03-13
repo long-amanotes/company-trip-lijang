@@ -11,7 +11,7 @@ export function UserDetailDrawer({ user, onClose }: UserDetailDrawerProps) {
   if (!user) return null;
 
   return (
-    <AdminDrawer open={!!user} onClose={onClose} title="User Details">
+    <AdminDrawer open={!!user} onClose={onClose} title="User Details" size="default" variant="detail">
       <div className="space-y-6">
         {/* Identity */}
         <div className="flex items-center gap-3">

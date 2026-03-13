@@ -69,7 +69,13 @@ export function ScheduleCreateDrawer({ open, onClose, defaultDay, defaultSortOrd
   const labelCls = "typography-label font-semibold uppercase tracking-wider text-muted-foreground";
 
   return (
-    <AdminDrawer open={open} onClose={onClose} title="Add Schedule Item">
+    <AdminDrawer
+      open={open}
+      onClose={onClose}
+      title="Add Schedule Item"
+      description="Create the source schedule entry in a large popup, then refine the detailed copy in the editor workspace."
+      size="default"
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>

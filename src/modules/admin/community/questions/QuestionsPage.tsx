@@ -155,7 +155,7 @@ export function QuestionsPage() {
       )}
 
       {/* Thread Drawer */}
-      <AdminDrawer open={!!threadQuestion} onClose={() => setThreadQuestion(null)} title="Thread" width="w-[460px]">
+      <AdminDrawer open={!!threadQuestion} onClose={() => setThreadQuestion(null)} title="Thread" size="default" variant="detail">
         {threadQuestion && (
           <div>
             <div className="mb-4 rounded-lg border border-border/70 p-3">
