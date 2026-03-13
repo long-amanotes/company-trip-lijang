@@ -59,7 +59,6 @@ const LEGACY_POST_SELECT = `
   post_type,
   title,
   content,
-  content_rich_text,
   visibility,
   is_pinned,
   pin_priority,
