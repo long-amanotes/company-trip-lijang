@@ -36,21 +36,12 @@ describe("AdminDrawer", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("only allows overlay dismiss for detail surfaces by default", async () => {
+  it("allows overlay dismiss by default for admin popups", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
 
-    const { rerender } = render(
+    render(
       <AdminDrawer open onClose={onClose} title="Edit drawer" variant="edit">
-        <button type="button">Primary action</button>
-      </AdminDrawer>
-    );
-
-    await user.click(screen.getByTestId("admin-drawer-overlay"));
-    expect(onClose).not.toHaveBeenCalled();
-
-    rerender(
-      <AdminDrawer open onClose={onClose} title="Detail drawer" variant="detail">
         <button type="button">Primary action</button>
       </AdminDrawer>
     );

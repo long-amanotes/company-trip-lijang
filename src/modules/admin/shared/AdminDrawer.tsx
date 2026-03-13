@@ -51,7 +51,7 @@ export function AdminDrawer({
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
-  const resolvedDismissBehavior = dismissBehavior ?? (variant === "detail" ? "overlay" : "escape");
+  const resolvedDismissBehavior = dismissBehavior ?? "overlay";
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
   const surfaceLabel = useMemo(() => (variant === "detail" ? "Detail view" : "Edit surface"), [variant]);
 
