@@ -34,14 +34,14 @@ export function AdminConfirmDialog({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-background/84"
+            className="fixed inset-0 z-[1300] bg-background/84"
             onClick={onCancel}
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="fixed left-1/2 top-1/2 z-50 w-full max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border/70 bg-background p-5 shadow-2xl"
+            className="fixed left-1/2 top-1/2 z-[1300] w-full max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border/70 bg-background p-5 shadow-2xl"
           >
             <h3 className="font-display text-base font-bold text-foreground">{title}</h3>
             {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
