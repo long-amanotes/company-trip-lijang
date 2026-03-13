@@ -53,10 +53,10 @@ export function AdminLayout() {
   const tabs = config.map(({ labelKey, path }) => ({ label: t(labelKey), path }));
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="min-h-app-screen flex flex-col bg-background text-foreground">
       <AdminTopBar />
       <AdminSectionHeader actions={section === "analytics" ? <AnalyticsClearDataButton /> : undefined} tabs={tabs} />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 lg:px-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-[calc(7rem+var(--app-safe-bottom))] lg:px-6">
         <Outlet />
       </main>
       <AdminFloatingNav />

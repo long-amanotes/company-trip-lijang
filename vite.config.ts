@@ -75,6 +75,15 @@ export default defineConfig({
     target: "esnext",
     cssMinify: "lightningcss",
     cssCodeSplit: true,
+    modulePreload: {
+      resolveDependencies(_url, deps, context) {
+        if (context.hostType !== "html") {
+          return deps;
+        }
+
+        return deps.filter((dependency) => !dependency.includes("analytics-vendor"));
+      }
+    },
     chunkSizeWarningLimit: 1200,
     minify: "esbuild",
     sourcemap: false,
@@ -82,7 +91,49 @@ export default defineConfig({
       output: {
         entryFileNames: "assets/[name]-[hash].js",
         chunkFileNames: "assets/[name]-[hash].js",
-        assetFileNames: "assets/[name]-[hash].[ext]"
+        assetFileNames: "assets/[name]-[hash].[ext]",
+        manualChunks(id) {
+          if (!id.includes("node_modules")) {
+            return undefined;
+          }
+
+          if (id.includes("react-leaflet") || id.includes("/leaflet/")) {
+            return "maps-vendor";
+          }
+
+          if (id.includes("@tiptap/") || id.includes("prosemirror") || id.includes("/remark-") || id.includes("react-markdown")) {
+            return "editor-vendor";
+          }
+
+          if (id.includes("posthog-js") || id.includes("@vercel/analytics") || id.includes("workbox-window")) {
+            return "analytics-vendor";
+          }
+
+          if (id.includes("framer-motion") || id.includes("lucide-react") || id.includes("@radix-ui")) {
+            return "ui-vendor";
+          }
+
+          if (
+            id.includes("@supabase/") ||
+            id.includes("@refinedev/") ||
+            id.includes("react-router") ||
+            id.includes("i18next") ||
+            id.includes("react-i18next") ||
+            id.includes("@tanstack/react-query")
+          ) {
+            return "app-core-vendor";
+          }
+
+          if (id.includes("react-hook-form") || id.includes("@hookform/resolvers") || id.includes("/zod/")) {
+            return "forms-vendor";
+          }
+
+          if (id.includes("/react/") || id.includes("/react-dom/") || id.includes("scheduler")) {
+            return "react-vendor";
+          }
+
+          return "vendor";
+        }
       },
       treeshake: {
         moduleSideEffects: true,

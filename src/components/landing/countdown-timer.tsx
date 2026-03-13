@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMediaQuery } from "@/shared/hooks/use-media-query";
 
 const TRIP_START = new Date("2026-04-14T00:00:00+07:00").getTime();
 
@@ -32,14 +33,16 @@ export function CountdownTimer() {
   const { t } = useTranslation("dashboard");
   const [countdown, setCountdown] = useState<CountdownValues>(calculateCountdown);
   const reduceMotion = useReducedMotion();
+  const isCompactMobile = useMediaQuery("(max-width: 640px)");
+  const shouldAnimateDigits = !reduceMotion && !isCompactMobile;
 
   useEffect(() => {
     const interval = setInterval(() => {
       setCountdown(calculateCountdown());
-    }, 1000);
+    }, isCompactMobile ? 60_000 : 1000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [isCompactMobile]);
 
   if (countdown.hasStarted) {
     return (
@@ -71,7 +74,7 @@ export function CountdownTimer() {
     value: number;
     duration: number;
   }) {
-    if (reduceMotion) {
+    if (!shouldAnimateDigits) {
       return <span className={valueClass}>{value}</span>;
     }
     return (
@@ -119,12 +122,14 @@ export function CountdownTimer() {
         </div>
         <span className={labelClass}>{t("countdown.mins")}</span>
       </div>
-      <div className="flex flex-col items-center gap-2 sm:gap-3">
-        <div className={cardClass}>
-          <CountdownValueLayout value={countdown.seconds} duration={secondsDuration} />
+      {!isCompactMobile && (
+        <div className="flex flex-col items-center gap-2 sm:gap-3">
+          <div className={cardClass}>
+            <CountdownValueLayout value={countdown.seconds} duration={secondsDuration} />
+          </div>
+          <span className={labelClass}>{t("countdown.secs")}</span>
         </div>
-        <span className={labelClass}>{t("countdown.secs")}</span>
-      </div>
+      )}
     </div>
   );
 }

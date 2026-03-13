@@ -1,24 +1,25 @@
 import type { PropsWithChildren } from "react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
-import {
-  captureAnalyticsEvent,
-  captureError,
-  captureSessionEnd,
-  getAnalyticsConsentState,
-  identifyAnalyticsUser,
-  initAnalyticsService,
-  refreshAnalyticsIdentityFromSession,
-  setAnalyticsConsent,
-  setAnalyticsGuestIdentity,
-} from "@/analytics/analytics-service";
-import { AnalyticsRouteTracker } from "@/analytics/AnalyticsRouteTracker";
+import { useLocation } from "react-router";
 import { readConsentState, isConsentRequiredByRegion } from "@/analytics/analytics-utils";
+import { loadAnalyticsService } from "@/analytics/load-analytics-service";
+import { cancelIdleTask, scheduleIdleTask } from "@/shared/lib/idle";
 import { supabaseClient } from "@/utility/supabase-client";
 
+const LazyAnalyticsRouteTracker = lazy(async () => ({
+  default: (await import("@/analytics/AnalyticsRouteTracker")).AnalyticsRouteTracker,
+}));
+
+function isCriticalRoute(pathname: string) {
+  return pathname === "/" || pathname.startsWith("/auth/callback");
+}
+
 async function syncAnalyticsIdentity(event: AuthChangeEvent, session: Session | null) {
+  const analyticsService = await loadAnalyticsService();
+
   if (event === "SIGNED_OUT" || !session?.user) {
-    setAnalyticsGuestIdentity();
+    analyticsService.setAnalyticsGuestIdentity();
     return;
   }
 
@@ -28,7 +29,7 @@ async function syncAnalyticsIdentity(event: AuthChangeEvent, session: Session | 
     .eq("user_id", session.user.id)
     .maybeSingle();
 
-  await identifyAnalyticsUser({
+  await analyticsService.identifyAnalyticsUser({
     avatarUrl: null,
     displayName: null,
     email: session.user.email ?? "",
@@ -37,12 +38,12 @@ async function syncAnalyticsIdentity(event: AuthChangeEvent, session: Session | 
   });
 
   if (event === "SIGNED_IN") {
-    await captureAnalyticsEvent("login_succeeded", {});
+    await analyticsService.captureAnalyticsEvent("login_succeeded", {});
   }
 }
 
 function AnalyticsConsentBanner() {
-  const [consentState, setConsentState] = useState(getAnalyticsConsentState());
+  const [consentState, setConsentState] = useState(() => readConsentState());
 
   if (!isConsentRequiredByRegion() || consentState !== "pending") {
     return null;
@@ -58,20 +59,20 @@ function AnalyticsConsentBanner() {
         <button
           type="button"
           className="rounded-full border border-white/12 px-4 py-2 text-sm text-slate-300 transition-colors hover:bg-white/[0.04] hover:text-white"
-          onClick={() => {
-            setAnalyticsConsent("denied");
+          onClick={() => void loadAnalyticsService().then((analyticsService) => {
+            analyticsService.setAnalyticsConsent("denied");
             setConsentState(readConsentState());
-          }}
+          })}
         >
           Decline
         </button>
         <button
           type="button"
           className="rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-white/90"
-          onClick={() => {
-            setAnalyticsConsent("granted");
+          onClick={() => void loadAnalyticsService().then((analyticsService) => {
+            analyticsService.setAnalyticsConsent("granted");
             setConsentState(readConsentState());
-          }}
+          })}
         >
           Allow analytics
         </button>
@@ -81,44 +82,83 @@ function AnalyticsConsentBanner() {
 }
 
 export function AnalyticsProvider({ children }: PropsWithChildren) {
+  const { pathname } = useLocation();
+  const [analyticsReady, setAnalyticsReady] = useState(() => !isCriticalRoute(pathname));
+
   useEffect(() => {
-    initAnalyticsService();
-    void refreshAnalyticsIdentityFromSession();
+    if (analyticsReady || isCriticalRoute(pathname)) {
+      return;
+    }
 
-    const authSubscription = supabaseClient.auth.onAuthStateChange((event, session) => {
-      window.setTimeout(() => {
-        void syncAnalyticsIdentity(event, session);
-      }, 0);
-    }).data.subscription;
-
-    const handleBeforeUnload = () => {
-      captureSessionEnd();
-    };
-
-    const handleError = (event: ErrorEvent) => {
-      captureError(event.error ?? new Error(event.message));
-    };
-
-    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
-      captureError(event.reason);
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    window.addEventListener("error", handleError);
-    window.addEventListener("unhandledrejection", handleUnhandledRejection);
+    const idleHandle = scheduleIdleTask(() => {
+      setAnalyticsReady(true);
+    }, { timeout: 600, fallbackDelay: 250 });
 
     return () => {
-      authSubscription.unsubscribe();
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-      window.removeEventListener("error", handleError);
-      window.removeEventListener("unhandledrejection", handleUnhandledRejection);
+      cancelIdleTask(idleHandle);
     };
-  }, []);
+  }, [analyticsReady, pathname]);
+
+  useEffect(() => {
+    if (!analyticsReady) {
+      return;
+    }
+
+    let isActive = true;
+    let cleanup: (() => void) | undefined;
+
+    void loadAnalyticsService().then((analyticsService) => {
+      if (!isActive) {
+        return;
+      }
+
+      analyticsService.initAnalyticsService();
+      void analyticsService.refreshAnalyticsIdentityFromSession();
+
+      const authSubscription = supabaseClient.auth.onAuthStateChange((event, session) => {
+        window.setTimeout(() => {
+          void syncAnalyticsIdentity(event, session);
+        }, 0);
+      }).data.subscription;
+
+      const handleBeforeUnload = () => {
+        analyticsService.captureSessionEnd();
+      };
+
+      const handleError = (event: ErrorEvent) => {
+        analyticsService.captureError(event.error ?? new Error(event.message));
+      };
+
+      const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+        analyticsService.captureError(event.reason);
+      };
+
+      window.addEventListener("beforeunload", handleBeforeUnload);
+      window.addEventListener("error", handleError);
+      window.addEventListener("unhandledrejection", handleUnhandledRejection);
+
+      cleanup = () => {
+        authSubscription.unsubscribe();
+        window.removeEventListener("beforeunload", handleBeforeUnload);
+        window.removeEventListener("error", handleError);
+        window.removeEventListener("unhandledrejection", handleUnhandledRejection);
+      };
+    });
+
+    return () => {
+      isActive = false;
+      cleanup?.();
+    };
+  }, [analyticsReady]);
 
   return (
     <>
-      <AnalyticsRouteTracker />
-      <AnalyticsConsentBanner />
+      {analyticsReady ? (
+        <Suspense fallback={null}>
+          <LazyAnalyticsRouteTracker />
+        </Suspense>
+      ) : null}
+      {analyticsReady ? <AnalyticsConsentBanner /> : null}
       {children}
     </>
   );

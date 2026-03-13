@@ -126,7 +126,7 @@ export function AdminDrawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[1200] bg-background/72 backdrop-blur-md"
+            className="fixed inset-0 z-[1200] bg-background/72 backdrop-blur-0 sm:backdrop-blur-md"
             onClick={resolvedDismissBehavior === "overlay" ? onClose : undefined}
           />
           <div className="pointer-events-none fixed inset-0 z-[1200] flex items-end justify-center sm:items-center sm:p-4 lg:p-6">
@@ -143,7 +143,7 @@ export function AdminDrawer({
               exit={{ opacity: 0, scale: 0.98, y: 24 }}
               transition={{ duration: 0.18, ease: "easeOut" }}
               className={cn(
-                "pointer-events-auto flex h-[100dvh] w-full flex-col overflow-hidden border border-border/70 bg-background/98 shadow-[0_32px_90px_rgba(15,23,42,0.18)]",
+                "pointer-events-auto flex h-[var(--app-dvh)] max-h-[var(--app-dvh)] w-full flex-col overflow-hidden border border-border/70 bg-background/98 shadow-[0_20px_56px_rgba(15,23,42,0.14)]",
                 "sm:h-auto sm:max-h-[90vh] sm:rounded-[2rem]",
                 SIZE_CLASSES[size],
                 size === "workspace" && "sm:max-h-[94vh]",

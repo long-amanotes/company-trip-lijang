@@ -26,6 +26,8 @@ import { isRichTextDocument, type RichTextDocument } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
 import { DEFAULT_TRIP_WEATHER_STOP } from "@/modules/home/lib/trip-config";
 import { useJourneyFallbackImages } from "@/modules/journey/hooks/useJourneyData";
+import { useMediaQuery } from "@/shared/hooks/use-media-query";
+import { cancelIdleTask, scheduleIdleTask } from "@/shared/lib/idle";
 import {
   buildAreaOverlays,
   buildPlaceMarkers,
@@ -528,7 +530,7 @@ function JourneyDetailPanel({
 
   if (!item) {
     return (
-      <div className="flex h-full items-center justify-center rounded-[1.75rem] border border-border/60 bg-card/80 p-6 text-center backdrop-blur-xl">
+      <div className="flex h-full items-center justify-center rounded-[1.75rem] border border-border/60 bg-card/88 p-6 text-center backdrop-blur-md sm:backdrop-blur-xl">
         <div>
           <p className="typography-metadata font-semibold uppercase tracking-[0.18em] text-muted-foreground">{t("journey.detail.selected")}</p>
           <h3 className="mt-3 text-2xl font-semibold text-foreground">{t("journey.detail.emptyTitle")}</h3>
@@ -548,7 +550,7 @@ function JourneyDetailPanel({
   const contactPhoneHref = item.contact?.phone ? `tel:${item.contact.phone.replace(/[^\d+]/g, "")}` : null;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border/60 bg-card/80 backdrop-blur-xl">
+    <div className="flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border/60 bg-card/88 backdrop-blur-md sm:backdrop-blur-xl">
       <div className="relative h-52 w-full overflow-hidden border-b border-border/60">
         {heroImage ? (
           <button type="button" onClick={() => onOpenImage(heroImage, item)} className="h-full w-full text-left">
@@ -570,9 +572,9 @@ function JourneyDetailPanel({
         </button>
         <div className="absolute bottom-4 left-5 right-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-primary px-3 py-1 typography-label font-semibold uppercase tracking-[0.18em] text-primary-foreground">{meta.label}</span>
+            <span className="rounded-full bg-primary px-3 py-1 typography-label font-semibold uppercase tracking-[0.14em] text-primary-foreground sm:tracking-[0.18em]">{meta.label}</span>
             {item.viewerAssigned && (
-              <span className="rounded-full border border-border bg-accent/60 px-3 py-1 typography-label font-semibold uppercase tracking-[0.18em] text-foreground">
+              <span className="rounded-full border border-border bg-accent/60 px-3 py-1 typography-label font-semibold uppercase tracking-[0.14em] text-foreground sm:tracking-[0.18em]">
                 {t("journey.detail.assigned")}
               </span>
             )}
@@ -737,13 +739,31 @@ function JourneyLoadingState({ mode }: { mode: "standalone" | "embedded" }) {
     <div
       className={cn(
         "relative overflow-hidden rounded-[1.75rem] border border-border/60 bg-card/85",
-        mode === "standalone" ? "h-[calc(100vh_-_7.5rem)]" : "h-full min-h-[680px]",
+        mode === "standalone" ? "h-[calc(var(--app-dvh)-7.5rem)] min-h-[32rem]" : "h-full min-h-[32rem] md:min-h-[680px]",
       )}
     >
       <div className="absolute inset-0 animate-pulse bg-card/80" />
-      <div className="absolute left-5 top-5 h-36 w-80 rounded-[1.5rem] border border-border/60 bg-card/80" />
-      <div className="absolute bottom-5 left-5 h-72 w-[22rem] rounded-[1.5rem] border border-border/60 bg-card/80" />
-      <div className="absolute right-5 top-5 h-[calc(100%_-_2.5rem)] w-[24rem] rounded-[1.5rem] border border-border/60 bg-card/80" />
+      <div className="absolute left-4 top-4 h-34 w-[calc(100%-2rem)] rounded-[1.5rem] border border-border/60 bg-card/80 md:left-5 md:h-36 md:w-80" />
+      <div className="absolute bottom-5 left-5 hidden h-72 w-[22rem] rounded-[1.5rem] border border-border/60 bg-card/80 xl:block" />
+      <div className="absolute right-5 top-5 hidden h-[calc(100%_-_2.5rem)] w-[24rem] rounded-[1.5rem] border border-border/60 bg-card/80 xl:block" />
+    </div>
+  );
+}
+
+function JourneyMapPlaceholder() {
+  return (
+    <div className="journey-map-surface relative h-full w-full overflow-hidden rounded-none bg-[#eef2f7]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.82),rgba(238,242,247,0.92)_36%,rgba(226,232,240,0.98)_100%)]" />
+      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-white/70 to-transparent" />
+      <div className="absolute inset-x-[12%] top-[24%] h-px bg-slate-300/70" />
+      <div className="absolute inset-x-[16%] top-[52%] h-px bg-slate-300/55" />
+      <div className="absolute left-[18%] top-[30%] h-4 w-4 rounded-full bg-sky-500/85 shadow-[0_10px_20px_rgba(37,99,235,0.22)]" />
+      <div className="absolute right-[20%] top-[44%] h-5 w-5 rounded-full bg-teal-500/80 shadow-[0_10px_20px_rgba(13,148,136,0.22)]" />
+      <div className="absolute left-[46%] top-[58%] h-4 w-4 rounded-full bg-slate-500/75 shadow-[0_10px_20px_rgba(71,85,105,0.18)]" />
+      <div className="absolute bottom-5 right-5 flex items-center gap-2 rounded-full border border-white/80 bg-white/88 px-3 py-2 text-slate-500 shadow-[0_12px_28px_rgba(15,23,42,0.08)]">
+        <MapPinned className="h-3.5 w-3.5" />
+        <span className="h-2 w-2 animate-pulse rounded-full bg-sky-500" />
+      </div>
     </div>
   );
 }
@@ -772,6 +792,8 @@ export function JourneyExperience({
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const summaryPanelRef = useRef<HTMLDivElement | null>(null);
   const [desktopTimelineTop, setDesktopTimelineTop] = useState(360);
+  const shouldDeferMap = useMediaQuery("(max-width: 1023px)");
+  const [isMapReady, setIsMapReady] = useState(() => !shouldDeferMap);
 
   const resolvedSelectedId = selectedItemId !== undefined ? selectedItemId : internalSelectedId;
   const previewItems = useMemo(
@@ -835,6 +857,22 @@ export function JourneyExperience({
   }, [isMapFocusMode]);
 
   useEffect(() => {
+    if (!shouldDeferMap) {
+      setIsMapReady(true);
+      return;
+    }
+
+    setIsMapReady(false);
+    const idleHandle = scheduleIdleTask(() => {
+      setIsMapReady(true);
+    }, { timeout: 1000, fallbackDelay: 280 });
+
+    return () => {
+      cancelIdleTask(idleHandle);
+    };
+  }, [shouldDeferMap]);
+
+  useEffect(() => {
     const node = summaryPanelRef.current;
     if (!node) {
       return;
@@ -869,15 +907,15 @@ export function JourneyExperience({
 
   if (!payload?.items.length) {
     return (
-      <div
-        className={cn(
-          "relative overflow-hidden rounded-[1.75rem] border border-border/60 bg-card/80",
-          mode === "standalone" ? "h-[calc(100vh_-_7.5rem)]" : "h-full min-h-[680px]",
-        )}
-      >
-        <div className="absolute inset-0 opacity-30">
-          <JourneyMapCanvas items={[]} selectedItem={null} onSelect={() => undefined} />
-        </div>
+        <div
+          className={cn(
+            "relative overflow-hidden rounded-[1.75rem] border border-border/60 bg-card/80",
+            mode === "standalone" ? "h-[calc(var(--app-dvh)-7.5rem)] min-h-[32rem]" : "h-full min-h-[32rem] md:min-h-[680px]",
+          )}
+        >
+          <div className="absolute inset-0 opacity-30">
+            {isMapReady ? <JourneyMapCanvas items={[]} selectedItem={null} onSelect={() => undefined} /> : <JourneyMapPlaceholder />}
+          </div>
         <div className="absolute inset-0 flex items-center justify-center p-6">
           <div className="max-w-lg rounded-[1.75rem] border border-border bg-card/80 p-8 text-center backdrop-blur-xl">
             <p className="typography-metadata font-semibold uppercase tracking-[0.18em] text-muted-foreground">{t("journey.title")}</p>
@@ -911,14 +949,18 @@ export function JourneyExperience({
   };
 
   return (
-    <div
-      className={cn(
-        "relative overflow-hidden rounded-[1.75rem] border border-border/60 bg-background",
-        mode === "standalone" ? "h-[calc(100vh_-_7.5rem)]" : "h-full min-h-[680px]",
-      )}
-    >
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-[1.75rem] border border-border/60 bg-background",
+          mode === "standalone" ? "h-[calc(var(--app-dvh)-7.5rem)] min-h-[32rem]" : "h-full min-h-[32rem] md:min-h-[680px]",
+        )}
+      >
       <div className="absolute inset-0">
-        <JourneyMapCanvas items={visibleItems} selectedItem={selectedItem} onSelect={handleMapSelect} />
+        {isMapReady ? (
+          <JourneyMapCanvas items={visibleItems} selectedItem={selectedItem} onSelect={handleMapSelect} />
+        ) : (
+          <JourneyMapPlaceholder />
+        )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/55 via-transparent to-background/70" />
       </div>
 
@@ -927,7 +969,7 @@ export function JourneyExperience({
           type="button"
           variant="outline"
           onClick={() => setIsMapFocusMode((current) => !current)}
-          className="h-10 rounded-full border border-border bg-card/80 px-4 text-xs font-semibold text-foreground shadow-[0_18px_40px_rgba(0,0,0,0.28)] backdrop-blur-xl hover:bg-card"
+          className="h-10 max-w-[11rem] rounded-full border border-border bg-card/88 px-4 text-xs font-semibold text-foreground shadow-[0_12px_28px_rgba(0,0,0,0.18)] backdrop-blur-md hover:bg-card sm:backdrop-blur-xl"
         >
           <MapPinned className="mr-2 h-4 w-4" />
           {isMapFocusMode ? t("journey.actions.showPanels") : t("journey.actions.fullMap")}
@@ -940,7 +982,7 @@ export function JourneyExperience({
           isMapFocusMode && "pointer-events-none -translate-y-3 opacity-0",
         )}
       >
-        <div ref={summaryPanelRef} className="rounded-[1.6rem] border border-border bg-card/80 p-5 backdrop-blur-xl">
+        <div ref={summaryPanelRef} className="rounded-[1.6rem] border border-border bg-card/88 p-4 backdrop-blur-md sm:p-5 sm:backdrop-blur-xl">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="typography-label font-semibold uppercase tracking-[0.24em] text-muted-foreground">{t("journey.title")}</p>
@@ -962,7 +1004,7 @@ export function JourneyExperience({
                   onFilterChange?.(entry.key);
                 }}
                 className={cn(
-                  "rounded-full px-3 py-1.5 typography-metadata font-semibold transition-colors",
+                  "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 typography-metadata font-semibold transition-colors",
                   filter === entry.key ? "bg-primary text-primary-foreground" : "bg-accent/60 text-foreground/85 hover:bg-accent/80",
                 )}
               >
@@ -981,7 +1023,7 @@ export function JourneyExperience({
                   onScopeChange?.(entry.key);
                 }}
                 className={cn(
-                  "rounded-full border px-3 py-1.5 typography-metadata font-semibold transition-colors",
+                  "shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 typography-metadata font-semibold transition-colors",
                   scope === entry.key
                     ? "border-white bg-accent/80 text-foreground"
                     : "border-border bg-transparent text-muted-foreground hover:border-border hover:text-foreground",
@@ -1063,9 +1105,10 @@ export function JourneyExperience({
       >
         <div
           className={cn(
-            "rounded-t-[1.75rem] border border-border bg-card/85 backdrop-blur-xl transition-[height] duration-300",
-            mobileExpanded ? "h-[72vh]" : "h-[11.5rem]",
+            "rounded-t-[1.75rem] border border-border bg-card/92 backdrop-blur-md transition-[height] duration-300 sm:backdrop-blur-xl",
+            mobileExpanded ? "h-auto" : "h-[11.5rem]",
           )}
+          style={mobileExpanded ? { height: "min(72vh, calc(var(--app-dvh) - 5.5rem - var(--app-safe-top)))" } : undefined}
         >
           <button
             type="button"

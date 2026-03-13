@@ -5,9 +5,11 @@ import { Link } from "react-router";
 
 import { cn } from "@/lib/utils";
 import { getTripCountdown } from "@/modules/home/lib/trip-config";
+import { WeatherArt } from "@/modules/weather/components/WeatherArt";
 import { getWeatherPath } from "@/modules/weather/lib/weather-paths";
 import type { WeatherSnapshot } from "@/modules/weather/lib/weatherMapper";
 import { formatTemperature } from "@/modules/weather/lib/weatherMapper";
+import { getWeatherVisual } from "@/modules/weather/lib/weather-ui";
 
 export function HomeHero({
   error = null,
@@ -33,17 +35,17 @@ export function HomeHero({
 
   return (
     <section>
-      <div className="trip-hero-strip grid gap-4 px-4 py-4 sm:px-5 lg:hidden">
+      <div className="trip-hero-strip grid gap-3 px-4 py-4 sm:px-5 lg:hidden">
         <div className="min-w-0">
           <h1 className="truncate font-display text-[1.75rem] font-semibold leading-none tracking-tight text-foreground sm:text-[1.9rem]">
             {t("dashboard:tripTitle")}
           </h1>
-          <p className="mt-2 typography-label font-bold uppercase tracking-[0.24em] text-muted-foreground">
+          <p className="mt-2 typography-label font-bold uppercase tracking-[0.16em] text-muted-foreground sm:tracking-[0.24em]">
             {t("dashboard:tripDateRange")}
           </p>
         </div>
 
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
           <CountdownSummary countdown={countdown} />
           <WeatherChip
             compact
@@ -111,7 +113,7 @@ function CountdownCell({ label, value }: { label: "days" | "hrs" | "min"; value:
   return (
     <div className="flex min-w-[2.7rem] flex-col items-center justify-center text-center">
       <span className="text-base font-bold leading-none text-foreground">{value}</span>
-      <span className="mt-1 typography-label uppercase tracking-[0.16em] text-muted-foreground">{t(label)}</span>
+      <span className="mt-1 typography-label uppercase tracking-[0.12em] text-muted-foreground sm:tracking-[0.16em]">{t(label)}</span>
     </div>
   );
 }
@@ -143,6 +145,7 @@ function WeatherChip({
         ? t("weather:status.loadingTitle")
         : t("dashboard:fetchingWeather");
   const WeatherIcon = error && !hasWeather ? AlertCircle : loading && !hasWeather ? LoaderCircle : CloudSun;
+  const visual = weather ? getWeatherVisual(weather.weatherCode, true, weather.windSpeedKmh) : null;
 
   return (
     <Link
@@ -152,12 +155,16 @@ function WeatherChip({
         compact ? "w-full min-w-0 justify-start" : "min-w-[220px] justify-between"
       )}
     >
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">
-        <WeatherIcon className={cn("h-4 w-4", loading && !hasWeather ? "animate-spin" : "")} />
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(180deg,rgba(77,59,160,0.18),rgba(44,34,91,0.32))]">
+        {hasWeather && visual ? (
+          <WeatherArt className="h-10 w-10 border-white/8 bg-transparent shadow-none" isDay kind={visual.kind} size="chip" />
+        ) : (
+          <WeatherIcon className={cn("h-4 w-4 text-primary", loading && !hasWeather ? "animate-spin" : "")} />
+        )}
       </div>
       <div className="min-w-0">
         <div className="text-sm font-bold leading-none text-foreground">{formatTemperature(weather?.temperatureC ?? null)}</div>
-        <div className="mt-1 max-w-[10rem] truncate typography-label tracking-[0.14em] text-muted-foreground sm:max-w-[12rem]">
+        <div className="mt-1 max-w-[11rem] truncate typography-label tracking-[0.08em] text-muted-foreground sm:max-w-[12rem] sm:tracking-[0.14em]">
           {statusLabel}
         </div>
       </div>

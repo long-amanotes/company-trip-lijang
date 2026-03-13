@@ -33,19 +33,19 @@ export function AdminTopBar() {
   const displayName = identity?.displayName || identity?.email || t("label");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/92 backdrop-blur-md sm:backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 lg:px-6">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Link
             to="/dashboard"
-            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-11 items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:h-auto"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{t("backToDashboard")}</span>
           </Link>
           <div className="h-4 w-px bg-border" />
-          <h1 className="font-display text-lg font-bold text-foreground">{getSectionTitle()}</h1>
-          <span className="rounded-md bg-card/70 px-2 py-0.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground">
+          <h1 className="truncate font-display text-base font-bold text-foreground sm:text-lg">{getSectionTitle()}</h1>
+          <span className="hidden rounded-md bg-card/70 px-2 py-0.5 typography-label font-semibold uppercase tracking-wider text-muted-foreground sm:inline-flex">
             {t("label")}
           </span>
         </div>
@@ -63,7 +63,7 @@ export function AdminTopBar() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <ThemeToggle className="md:hidden" />
           {identity && (
             <div className="flex items-center gap-2.5">
@@ -79,7 +79,7 @@ export function AdminTopBar() {
           <button
             type="button"
             onClick={() => logout()}
-            className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             aria-label="Logout"
           >
             <LogOut className="h-3.5 w-3.5" />

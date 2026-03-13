@@ -818,7 +818,8 @@ export async function fetchPostsFeed() {
       .select(selectClause)
       .eq("status", "published")
       .order("published_at", { ascending: false, nullsFirst: false })
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(12);
 
     if (viewer.role !== "admin") {
       query = query.eq("visibility", "authenticated");

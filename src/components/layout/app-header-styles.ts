@@ -11,7 +11,7 @@ export function getHeaderShellClasses(scrolled: boolean) {
 
 export function getHeaderInnerClasses(scrolled: boolean) {
   return cn(
-    "mx-auto flex h-14 items-center justify-between gap-2 border border-border/70 bg-[var(--nav-surface)] px-3 shadow-[var(--surface-shadow)] backdrop-blur-xl transition-all duration-500 sm:h-16 sm:gap-3 sm:px-4 md:px-6",
+    "mx-auto flex h-14 items-center justify-between gap-2 border border-border/70 bg-[var(--nav-surface)] px-3 shadow-[var(--surface-shadow)] backdrop-blur-md transition-all duration-500 sm:h-16 sm:gap-3 sm:px-4 sm:backdrop-blur-xl md:px-6",
     scrolled
       ? "max-w-7xl rounded-[1.25rem] px-3 sm:rounded-full sm:px-5"
       : "max-w-full rounded-none border-x-0 border-b border-t-0 px-3 sm:px-4 md:px-8"
@@ -42,6 +42,6 @@ export function getHeaderSearchClasses(scrolled: boolean) {
 
 export function getHeaderActionButtonClasses() {
   return cn(
-    "inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/70 bg-card/65 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+    "inline-flex h-11 w-11 items-center justify-center rounded-full border border-border/70 bg-card/65 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:h-9 sm:w-9"
   );
 }

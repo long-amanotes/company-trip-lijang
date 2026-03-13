@@ -2,7 +2,7 @@ import { MessageSquare, ThumbsUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { trackQnaViewed, trackQuestionCreated } from "@/analytics/analytics-service";
+import { loadAnalyticsService } from "@/analytics/load-analytics-service";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -48,7 +48,9 @@ export function PublicQnAWidget() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    void trackQnaViewed();
+    void loadAnalyticsService().then((analyticsService) => {
+      void analyticsService.trackQnaViewed();
+    });
     fetchQAData();
   }, []);
 
@@ -145,7 +147,9 @@ export function PublicQnAWidget() {
       await fetchQAData();
 
       if (data?.id) {
-        void trackQuestionCreated(data.id);
+        void loadAnalyticsService().then((analyticsService) => {
+          void analyticsService.trackQuestionCreated(data.id);
+        });
       }
     } catch (error) {
       console.error("Error creating question:", error);

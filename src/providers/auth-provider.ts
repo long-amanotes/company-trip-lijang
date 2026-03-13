@@ -5,7 +5,7 @@ import {
   hasSessionExceededMaxAge,
   seedSessionStartedAt
 } from "@/utility/auth-session-policy";
-import { captureAnalyticsEvent, resetAnalyticsIdentity } from "@/analytics/analytics-service";
+import { loadAnalyticsService } from "@/analytics/load-analytics-service";
 import type { AppIdentity, AppRole } from "@/types/app";
 
 const DEBUG_ROLE_KEY = "lijiang-debug-role";
@@ -104,9 +104,11 @@ const authProvider: AuthProvider = {
       };
     }
 
-    void captureAnalyticsEvent("login_started", {}, {
-      allowWhenDenied: true,
-      dedupeKey: "auth:login_started"
+    void loadAnalyticsService().then((analyticsService) => {
+      void analyticsService.captureAnalyticsEvent("login_started", {}, {
+        allowWhenDenied: true,
+        dedupeKey: "auth:login_started"
+      });
     });
     window.location.assign(buildAuth0AuthorizeUrl());
 
@@ -116,15 +118,19 @@ const authProvider: AuthProvider = {
   },
 
   logout: async () => {
-    void captureAnalyticsEvent(
-      "logout_clicked",
-      { click_target: "header_logout" },
-      { allowWhenDenied: true }
-    );
+    void loadAnalyticsService().then((analyticsService) => {
+      void analyticsService.captureAnalyticsEvent(
+        "logout_clicked",
+        { click_target: "header_logout" },
+        { allowWhenDenied: true }
+      );
+    });
     clearDebugRole();
     await supabaseClient.auth.signOut();
     clearSessionStartedAt();
-    resetAnalyticsIdentity();
+    void loadAnalyticsService().then((analyticsService) => {
+      analyticsService.resetAnalyticsIdentity();
+    });
 
     const returnTo = encodeURIComponent(window.location.origin);
     const clientId = encodeURIComponent(auth0ClientId);

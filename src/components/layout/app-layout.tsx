@@ -50,14 +50,14 @@ export function AppLayout() {
   const roleLabel = identity?.role === "admin" ? t("common:app.admin") : t("common:app.traveler");
 
   return (
-    <div className="min-h-screen bg-background text-foreground transition-colors">
+    <div className="min-h-app-screen bg-background text-foreground transition-colors">
       <header className={getHeaderShellClasses(scrolled)}>
         <div className={getHeaderInnerClasses(scrolled)}>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Button
               variant="ghost"
               size="sm"
-              className="shrink-0 lg:hidden"
+              className="h-11 w-11 shrink-0 lg:hidden"
               aria-label={mobileMenuOpen ? t("common:aria.closeNav") : t("common:aria.openNav")}
               onClick={() => setMobileMenuOpen((current) => !current)}
             >
@@ -160,7 +160,7 @@ export function AppLayout() {
                     <p className="typography-metadata uppercase tracking-[0.18em] text-muted-foreground">{roleLabel}</p>
                   </div>
                 </Link>
-                <Button variant="ghost" size="sm" onClick={() => logout()}>
+                <Button variant="ghost" size="sm" className="h-11 min-w-11 px-3 sm:h-9 sm:min-w-9 sm:px-2" onClick={() => logout()}>
                   <LogOut className="mr-1 h-4 w-4" />
                   <span className="hidden sm:inline">{t("navigation:logout")}</span>
                 </Button>
@@ -175,10 +175,10 @@ export function AppLayout() {
           <button
             type="button"
             aria-label={t("common:aria.closeOverlay")}
-            className="fixed inset-0 z-30 bg-background/60 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-30 bg-background/60 backdrop-blur-0 sm:backdrop-blur-sm lg:hidden"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="fixed inset-x-3 top-20 z-40 rounded-[1.35rem] border border-border bg-[var(--nav-surface)] p-3 shadow-[var(--surface-shadow)] backdrop-blur-xl lg:hidden">
+          <div className="fixed inset-x-3 top-20 z-40 rounded-[1.35rem] border border-border bg-[var(--nav-surface)] p-3 shadow-[var(--surface-shadow)] backdrop-blur-md sm:backdrop-blur-xl lg:hidden">
             <div className="grid gap-2">
               {allNavItems.map((item) => (
                 <NavLink
@@ -216,7 +216,7 @@ export function AppLayout() {
         </>
       )}
 
-      <main className="pt-24 md:pt-28">
+      <main className="px-safe pt-[calc(var(--app-safe-top)+6rem)] md:pt-[calc(var(--app-safe-top)+7rem)]">
         <Outlet />
       </main>
     </div>

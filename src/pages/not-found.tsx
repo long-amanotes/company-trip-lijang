@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export function NotFoundPage() {
   const { t } = useTranslation("errors");
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
+    <div className="min-h-app-screen flex items-center justify-center px-4 py-6">
       <Card className="w-full max-w-lg text-center">
         <CardHeader>
           <CardTitle className="text-3xl">404</CardTitle>

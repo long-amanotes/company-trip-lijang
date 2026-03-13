@@ -11,6 +11,8 @@ import { PublicQnAWidget } from "@/components/landing/public-qna-widget";
 import { AnnouncementsWidget } from "@/components/landing/announcements-widget";
 import { cn } from "@/lib/utils";
 import { clearDebugRole } from "@/providers/auth-provider";
+import { useMediaQuery } from "@/shared/hooks/use-media-query";
+import { cancelIdleTask, scheduleIdleTask } from "@/shared/lib/idle";
 import { supabaseClient } from "@/utility/supabase-client";
 import type { Database } from "@/types/database";
 
@@ -29,8 +31,7 @@ function getFadeUp(reducedMotion: boolean) {
 
 type LandingMedia = Database["public"]["Tables"]["landing_media"]["Row"];
 
-const FALLBACK_IMAGE =
-  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=2400&q=80";
+const FALLBACK_IMAGE = "/media/landing-hero-mobile.webp";
 
 const GOOGLE_LOGO_SVG = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%234285F4' d='M24 9.5c3.5 0 6.6 1.3 9 3.4l6.7-6.7C35.5 2.3 30.1 0 24 0 14.6 0 6.7 5.7 2.9 13.7l7.8 6C12.5 13.3 17.8 9.5 24 9.5z'/%3E%3Cpath fill='%2334A853' d='M46.5 24.5c0-1.5-.1-3-.4-4.4H24v8.4h12.7c-.6 3-2.4 5.5-5 7.2l7.7 6c4.5-4.1 7.1-10.3 7.1-17.2z'/%3E%3Cpath fill='%23FBBC05' d='M10.7 28.7c-1-3-1-6.3 0-9.4l-7.8-6C-1 19.2-1 28.8 2.9 34.3l7.8-5.6z'/%3E%3Cpath fill='%23EA4335' d='M24 48c6.5 0 11.9-2.2 15.9-5.9l-7.7-6c-2.1 1.4-4.8 2.2-8.1 2.2-6.2 0-11.5-4.2-13.4-9.9l-7.8 6C6.7 42.3 14.6 48 24 48z'/%3E%3C/svg%3E`;
 
@@ -99,6 +100,8 @@ export function PublicHomePage() {
   const loginPromptTimeoutRef = useRef<number | null>(null);
   currentIndexRef.current = currentImageIndex;
   const reduceMotion = useReducedMotion();
+  const isDesktopLanding = useMediaQuery("(min-width: 1024px)");
+  const shouldReduceLandingEffects = reduceMotion || !isDesktopLanding;
   const fadeUp = getFadeUp(!!reduceMotion);
   const { mutate: login, isPending } = useLogin();
   const navigate = useNavigate();
@@ -114,17 +117,30 @@ export function PublicHomePage() {
   }, [t]);
 
   useEffect(() => {
-    fetchBackgroundImages();
-  }, []);
+    if (!isDesktopLanding) {
+      setBackgroundImages([]);
+      setCurrentImageIndex(0);
+      setNextImageIndex(null);
+      return;
+    }
+
+    const idleHandle = scheduleIdleTask(() => {
+      void fetchBackgroundImages();
+    }, { timeout: 900, fallbackDelay: 250 });
+
+    return () => {
+      cancelIdleTask(idleHandle);
+    };
+  }, [isDesktopLanding]);
 
   useEffect(() => {
-    if (backgroundImages.length <= 1) return;
+    if (shouldReduceLandingEffects || backgroundImages.length <= 1) return;
 
     const interval = setInterval(() => {
       setNextImageIndex((currentIndexRef.current + 1) % backgroundImages.length);
     }, 8000);
     return () => clearInterval(interval);
-  }, [backgroundImages.length]);
+  }, [backgroundImages.length, shouldReduceLandingEffects]);
 
   useEffect(() => {
     if (nextImageIndex === null) return;
@@ -247,26 +263,25 @@ export function PublicHomePage() {
     }, reduceMotion ? 0 : 350);
   }
 
-  const images = backgroundImages;
+  const images = isDesktopLanding ? backgroundImages : [];
   const useFallback = images.length === 0;
   const currentImageUrl = useFallback
     ? FALLBACK_IMAGE
     : images[currentImageIndex]?.image_url ?? FALLBACK_IMAGE;
   const nextImageUrl =
-    images.length > 1 ? images[(currentImageIndex + 1) % images.length].image_url : null;
-  const isTransitioning = nextImageIndex !== null;
+    !shouldReduceLandingEffects && images.length > 1 ? images[(currentImageIndex + 1) % images.length].image_url : null;
+  const isTransitioning = !shouldReduceLandingEffects && nextImageIndex !== null;
 
   const cinematicOverlay =
     "linear-gradient(180deg, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.86) 100%)";
 
   return (
-    <div className="signin-glass-theme relative min-h-screen overflow-hidden bg-[#02060a] text-slate-100">
-      <div className="absolute top-4 right-4 z-20">
+    <div className="signin-glass-theme min-h-app-screen relative overflow-hidden bg-[#02060a] text-slate-100">
+      <div className="absolute right-4 top-[calc(var(--app-safe-top)+1rem)] z-20">
         <LanguageSwitcher />
       </div>
-      {/* Hero Background: slow zoom + crossfade; stronger dark overlay so hero takes 60–70% attention */}
       <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none hero-vignette">
-        <div className="hero-bg-animate absolute inset-0 w-full h-full">
+        <div className={cn("absolute inset-0 h-full w-full", !shouldReduceLandingEffects && "hero-bg-animate")}>
           <div
             className="hero-bg-crossfade absolute inset-0 w-full h-full bg-cover bg-center"
             style={{
@@ -286,12 +301,10 @@ export function PublicHomePage() {
         </div>
       </div>
 
-      {/* Main Content */}
-      <main className="relative z-10 min-h-screen flex items-center justify-center p-4 md:p-8 lg:p-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 w-full max-w-[1536px] items-start lg:items-center">
-          {/* Left: Q&A Widget */}
+      <main className="min-h-app-screen relative z-10 flex items-center justify-center px-4 pb-[calc(1.25rem+var(--app-safe-bottom))] pt-[calc(var(--app-safe-top)+1rem)] md:p-8 lg:p-12">
+        <div className="grid w-full max-w-[1536px] grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:items-center lg:gap-6">
           <motion.div
-            className="order-2 lg:order-1 lg:col-span-3 panel-float"
+            className={cn("order-2 lg:order-1 lg:col-span-3", isDesktopLanding && "panel-float")}
             initial={fadeUp.initial}
             animate={fadeUp.animate}
             transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 5 }}
@@ -299,11 +312,10 @@ export function PublicHomePage() {
             <PublicQnAWidget />
           </motion.div>
 
-          {/* Center: Hero Content */}
-          <div className="order-1 lg:order-2 lg:col-span-6 flex flex-col items-center justify-center text-center gap-10 py-12 lg:py-0">
-            <div className="space-y-6">
+          <div className="order-1 flex flex-col items-center justify-center gap-8 py-10 text-center lg:order-2 lg:col-span-6 lg:gap-10 lg:py-0">
+            <div className="space-y-5 sm:space-y-6">
               <motion.p
-                className="typography-label text-cta-gradient tracking-[0.3em] font-black sm:text-xs"
+                className="typography-label text-cta-gradient px-4 font-black tracking-[0.22em] sm:text-xs sm:tracking-[0.3em]"
                 initial={fadeUp.initial}
                 animate={fadeUp.animate}
                 transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 0 }}
@@ -311,7 +323,7 @@ export function PublicHomePage() {
                 {t("dashboard:tripTitle")}
               </motion.p>
               <motion.h1
-                className="typography-hero-headline text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)] md:text-7xl lg:text-8xl xl:text-9xl"
+                className="typography-hero-headline max-w-[12ch] text-[clamp(3.05rem,12vw,4.8rem)] leading-[0.92] text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)] md:text-7xl lg:max-w-none lg:text-8xl xl:text-9xl"
                 initial={fadeUp.initial}
                 animate={fadeUp.animate}
                 transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 1 }}
@@ -324,13 +336,13 @@ export function PublicHomePage() {
                 ))}
               </motion.h1>
               <motion.div
-                className="mx-auto h-1 w-52 rounded-full bg-cta-gradient shadow-[0_0_20px_rgba(255,255,255,0.18)]"
+                className="mx-auto h-1 w-40 rounded-full bg-cta-gradient shadow-[0_0_20px_rgba(255,255,255,0.18)] sm:w-52"
                 initial={fadeUp.initial}
                 animate={fadeUp.animate}
                 transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 2 }}
               />
               <motion.p
-                className="typography-hero-subtitle mx-auto max-w-[520px] text-slate-100"
+                className="typography-hero-subtitle mx-auto max-w-[520px] px-2 text-slate-100"
                 initial={fadeUp.initial}
                 animate={fadeUp.animate}
                 transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 3 }}
@@ -359,15 +371,15 @@ export function PublicHomePage() {
                 onClick={() => login({})}
                 disabled={isPending}
                 className={cn(
-                  "group relative flex items-center gap-4 rounded-xl bg-cta-gradient px-10 py-6 font-ui text-lg font-black text-slate-950 h-auto shadow-[0_8px_32px_rgba(255,255,255,0.12)] hover:shadow-[0_12px_40px_rgba(255,255,255,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:pointer-events-none disabled:opacity-70 transition-all duration-300",
+                  "group relative flex h-auto min-h-12 items-center gap-3 rounded-xl bg-cta-gradient px-7 py-4 font-ui text-base font-black text-slate-950 shadow-[0_8px_32px_rgba(255,255,255,0.12)] transition-all duration-300 hover:shadow-[0_12px_40px_rgba(255,255,255,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:pointer-events-none disabled:opacity-70 sm:gap-4 sm:px-10 sm:py-6 sm:text-lg",
                   isLoginPromptActive &&
                     "scale-[1.02] ring-4 ring-white/20 shadow-[0_14px_52px_rgba(255,255,255,0.22)] lg:scale-105 lg:ring-white/35"
                 )}
-                whileHover={reduceMotion ? undefined : { scale: 1.03 }}
-                whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                whileHover={shouldReduceLandingEffects ? undefined : { scale: 1.03 }}
+                whileTap={shouldReduceLandingEffects ? undefined : { scale: 0.98 }}
                 transition={{ type: "tween", duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
               >
-                {isPending && !reduceMotion && (
+                {isPending && !shouldReduceLandingEffects && (
                   <motion.span
                     aria-hidden
                     className="pointer-events-none absolute inset-y-1 left-[-35%] w-1/3 rounded-full bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent)] blur-sm"
@@ -378,12 +390,12 @@ export function PublicHomePage() {
                 <LoginButtonMark pending={isPending} reducedMotion={!!reduceMotion} />
                 <motion.span
                   animate={
-                    isPending && !reduceMotion
+                    isPending && !shouldReduceLandingEffects
                       ? { opacity: [0.72, 1, 0.72] }
                       : { opacity: 1 }
                   }
                   transition={
-                    isPending && !reduceMotion
+                    isPending && !shouldReduceLandingEffects
                       ? { duration: 1.1, repeat: Infinity, ease: "easeInOut" }
                       : { duration: 0.2 }
                   }
@@ -441,9 +453,8 @@ export function PublicHomePage() {
             )}
           </div>
 
-          {/* Right: Announcements Widget */}
           <motion.div
-            className="order-3 lg:col-span-3 panel-float"
+            className={cn("order-3 lg:col-span-3", isDesktopLanding && "panel-float")}
             initial={fadeUp.initial}
             animate={fadeUp.animate}
             transition={{ ...fadeUp.transition, delay: reduceMotion ? 0 : stagger * 6 }}
@@ -452,7 +463,6 @@ export function PublicHomePage() {
           </motion.div>
         </div>
 
-        {/* Bottom Decoration */}
         <div className="typography-label absolute bottom-12 left-1/2 hidden -translate-x-1/2 items-center gap-4 whitespace-nowrap text-slate-100 opacity-60 tracking-[0.5em] lg:flex">
           <span className="w-12 h-[1px] bg-cta-gradient"></span>
           {t("dashboard:exploreBeauty")}

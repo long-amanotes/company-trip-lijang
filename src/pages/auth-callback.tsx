@@ -7,6 +7,7 @@ import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useMediaQuery } from "@/shared/hooks/use-media-query";
 import { writeSessionStartedAt } from "@/utility/auth-session-policy";
 import { supabaseClient } from "@/utility/supabase-client";
 
@@ -46,7 +47,7 @@ type JourneyMilestone = {
   label: string;
 };
 
-function CallbackBackdrop() {
+function CallbackBackdrop({ compact }: { compact: boolean }) {
   return (
     <div aria-hidden className="absolute inset-0 overflow-hidden">
       <div
@@ -59,23 +60,27 @@ function CallbackBackdrop() {
           ].join(", ")
         }}
       />
-      <div className="absolute top-[14%] left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-sky-300/10 blur-[140px]" />
-      <div className="absolute top-[20%] right-[12%] h-40 w-40 rounded-full bg-sky-500/10 blur-[100px]" />
+      {!compact && <div className="absolute top-[14%] left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-sky-300/10 blur-[140px]" />}
+      {!compact && <div className="absolute top-[20%] right-[12%] h-40 w-40 rounded-full bg-sky-500/10 blur-[100px]" />}
       <div className="absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-[#05080c] via-[#071019]/95 to-transparent" />
-      <div
-        className="absolute inset-x-[-10%] bottom-0 h-[38%] opacity-80"
-        style={{
-          clipPath: "polygon(0 100%, 9% 66%, 22% 82%, 36% 44%, 48% 74%, 60% 38%, 73% 80%, 86% 55%, 100% 100%)",
-          background: "linear-gradient(180deg, rgba(18, 28, 40, 0.92) 0%, rgba(4, 7, 11, 1) 100%)"
-        }}
-      />
-      <div
-        className="absolute inset-x-[-16%] bottom-[-4%] h-[32%] opacity-95"
-        style={{
-          clipPath: "polygon(0 100%, 13% 72%, 28% 88%, 41% 55%, 56% 82%, 68% 60%, 82% 87%, 100% 70%, 100% 100%)",
-          background: "linear-gradient(180deg, rgba(8, 12, 18, 0.96) 0%, rgba(1, 3, 6, 1) 100%)"
-        }}
-      />
+      {!compact && (
+        <div
+          className="absolute inset-x-[-10%] bottom-0 h-[38%] opacity-80"
+          style={{
+            clipPath: "polygon(0 100%, 9% 66%, 22% 82%, 36% 44%, 48% 74%, 60% 38%, 73% 80%, 86% 55%, 100% 100%)",
+            background: "linear-gradient(180deg, rgba(18, 28, 40, 0.92) 0%, rgba(4, 7, 11, 1) 100%)"
+          }}
+        />
+      )}
+      {!compact && (
+        <div
+          className="absolute inset-x-[-16%] bottom-[-4%] h-[32%] opacity-95"
+          style={{
+            clipPath: "polygon(0 100%, 13% 72%, 28% 88%, 41% 55%, 56% 82%, 68% 60%, 82% 87%, 100% 70%, 100% 100%)",
+            background: "linear-gradient(180deg, rgba(8, 12, 18, 0.96) 0%, rgba(1, 3, 6, 1) 100%)"
+          }}
+        />
+      )}
       <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black via-black/80 to-transparent" />
       <div
         className="absolute inset-0"
@@ -88,13 +93,15 @@ function CallbackBackdrop() {
 }
 
 function StatusHalo({
+  compact,
   reducedMotion,
   status
 }: {
+  compact: boolean;
   reducedMotion: boolean;
   status: CallbackStatus;
 }) {
-  const showOrbit = status !== "error" && !reducedMotion;
+  const showOrbit = status !== "error" && !reducedMotion && !compact;
   const isLoading = status === "loading" && !reducedMotion;
   const isSuccess = status === "success" && !reducedMotion;
 
@@ -282,10 +289,53 @@ function JourneyProgress({
   );
 }
 
+function CompactJourneyProgress({
+  activeIndex,
+  milestones,
+  status
+}: {
+  activeIndex: number;
+  milestones: JourneyMilestone[];
+  status: CallbackStatus;
+}) {
+  return (
+    <div className="grid grid-cols-3 gap-3">
+      {milestones.map(({ icon: Icon, label }, index) => {
+        const reached = status === "success" || index < activeIndex;
+        const active = status === "loading" ? index === activeIndex : status === "success" ? index === activeIndex : false;
+
+        return (
+          <div key={label} className="flex flex-col items-center gap-2 text-center">
+            <div
+              className={cn(
+                "flex h-10 w-10 items-center justify-center rounded-full border transition-colors",
+                reached || active
+                  ? "border-sky-300/45 bg-sky-300/12 text-sky-100"
+                  : "border-white/10 bg-white/[0.03] text-slate-400"
+              )}
+            >
+              <Icon className="h-4 w-4" />
+            </div>
+            <span
+              className={cn(
+                "max-w-[5rem] text-[10px] font-semibold uppercase tracking-[0.08em] leading-[1.3]",
+                reached || active ? "text-slate-100" : "text-slate-400"
+              )}
+            >
+              {label}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function AuthCallbackPage() {
   const { t } = useTranslation(["auth", "common", "dashboard"]);
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
+  const isCompactMobile = useMediaQuery("(max-width: 640px)");
   const [status, setStatus] = useState<CallbackStatus>("loading");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorPayload, setErrorPayload] = useState<CallbackErrorPayload | null>(null);
@@ -458,15 +508,17 @@ export function AuthCallbackPage() {
   const showDebugSection = Boolean(errorMessage || errorPayload?.stage || errorPayload?.hint || errorPayload?.details);
 
   return (
-    <div className="signin-glass-theme relative min-h-screen overflow-hidden bg-[#02060a] text-slate-100">
-      <CallbackBackdrop />
+    <div className="signin-glass-theme min-h-app-screen relative overflow-hidden bg-[#02060a] text-slate-100">
+      <CallbackBackdrop compact={isCompactMobile} />
 
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute top-[18%] left-[12%] h-28 w-28 rounded-full bg-white/5 blur-3xl" />
-        <div className="absolute right-[8%] bottom-[20%] h-36 w-36 rounded-full bg-sky-400/8 blur-[100px]" />
-      </div>
+      {!isCompactMobile && (
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute top-[18%] left-[12%] h-28 w-28 rounded-full bg-white/5 blur-3xl" />
+          <div className="absolute right-[8%] bottom-[20%] h-36 w-36 rounded-full bg-sky-400/8 blur-[100px]" />
+        </div>
+      )}
 
-      <main className="relative z-10 flex min-h-screen items-center justify-center p-4 sm:p-6">
+      <main className="min-h-app-screen relative z-10 flex items-center justify-center px-4 pb-[calc(1rem+var(--app-safe-bottom))] pt-[calc(var(--app-safe-top)+1rem)] sm:p-6">
         <div className="w-full max-w-4xl">
           <div className="mb-4 hidden items-center justify-between px-4 lg:flex">
             <div className="typography-label flex items-center gap-3 tracking-[0.34em] text-slate-300/80">
@@ -476,9 +528,9 @@ export function AuthCallbackPage() {
             <p className="typography-label tracking-[0.34em] text-slate-400">Amanotes</p>
           </div>
 
-          <section className="glass-dark relative overflow-hidden rounded-[2rem] border border-white/10 px-6 py-8 shadow-[0_28px_80px_rgba(0,0,0,0.52)] sm:px-10 sm:py-12">
+          <section className="glass-dark relative overflow-hidden rounded-[1.75rem] border border-white/10 px-5 py-7 shadow-[0_20px_56px_rgba(0,0,0,0.42)] sm:rounded-[2rem] sm:px-10 sm:py-12 sm:shadow-[0_28px_80px_rgba(0,0,0,0.52)]">
             <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/45 to-transparent" />
-            {status !== "error" && !reduceMotion && (
+            {status !== "error" && !reduceMotion && !isCompactMobile && (
               <motion.div
                 aria-hidden
                 className={cn(
@@ -515,7 +567,7 @@ export function AuthCallbackPage() {
                       : { duration: 0.2 }
                 }
                 className={cn(
-                  "relative mb-6 flex h-20 w-20 items-center justify-center rounded-full border",
+                  "relative mb-5 flex h-18 w-18 items-center justify-center rounded-full border sm:mb-6 sm:h-20 sm:w-20",
                   status === "error"
                     ? "border-rose-400/30 bg-rose-400/10 text-rose-100"
                     : status === "success"
@@ -523,21 +575,21 @@ export function AuthCallbackPage() {
                       : "border-sky-300/30 bg-sky-300/10 text-sky-100"
                 )}
               >
-                <StatusHalo reducedMotion={!!reduceMotion} status={status} />
+                <StatusHalo compact={isCompactMobile} reducedMotion={!!reduceMotion} status={status} />
                 {statusIcon}
               </motion.div>
 
-              <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">{headline}</h1>
+              <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">{headline}</h1>
 
               <div
                 aria-live="polite"
                 role={status === "error" ? "alert" : "status"}
-                className="mt-4 min-h-[3.5rem] max-w-xl"
+                className="mt-4 min-h-[2.75rem] max-w-xl sm:min-h-[3.5rem]"
               >
                 {reduceMotion ? (
                   <p
                     className={cn(
-                      "font-ui text-base leading-relaxed sm:text-lg",
+                      "font-ui text-sm leading-relaxed sm:text-lg",
                       status === "error"
                         ? "text-rose-100/90"
                         : status === "success"
@@ -556,7 +608,7 @@ export function AuthCallbackPage() {
                       exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
                       transition={{ duration: status === "success" ? 0.45 : 0.3, ease: "easeOut" }}
                       className={cn(
-                        "font-ui text-base leading-relaxed sm:text-lg",
+                        "font-ui text-sm leading-relaxed sm:text-lg",
                         status === "error"
                           ? "text-rose-100/90"
                           : status === "success"
@@ -571,12 +623,20 @@ export function AuthCallbackPage() {
               </div>
 
               <div className="mt-8 w-full max-w-xl">
-                <JourneyProgress
-                  activeIndex={status === "success" ? milestones.length - 1 : loadingStepIndex}
-                  milestones={milestones}
-                  reducedMotion={!!reduceMotion}
-                  status={status}
-                />
+                {isCompactMobile ? (
+                  <CompactJourneyProgress
+                    activeIndex={status === "success" ? milestones.length - 1 : loadingStepIndex}
+                    milestones={milestones}
+                    status={status}
+                  />
+                ) : (
+                  <JourneyProgress
+                    activeIndex={status === "success" ? milestones.length - 1 : loadingStepIndex}
+                    milestones={milestones}
+                    reducedMotion={!!reduceMotion}
+                    status={status}
+                  />
+                )}
               </div>
 
               {status !== "error" && (
